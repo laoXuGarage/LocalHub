@@ -1,0 +1,44 @@
+{
+  "id": "20261128T152347Z-b48a29e4",
+  "parallel_results": [
+    [
+      409,
+      {
+        "error": "remote_busy",
+        "message": "该备份正在上传，请稍后再试"
+      }
+    ],
+    [
+      202,
+      {
+        "id": "20261128T152347Z-b48a29e4",
+        "status": "success",
+        "trigger": "manual",
+        "started_at": "2026-11-28T15:23:47.924157995Z",
+        "finished_at": "2026-11-28T15:23:47.950614644Z",
+        "file_name": "localhub-backup-20261128T152347Z-b48a29e4.tar.gz",
+        "size_bytes": 4814,
+        "sha256": "da3f0c46a11a74a924de862dc6cf42102ccda330884a258148811d934c93b01e",
+        "schema_version": 10,
+        "app_version": "dev",
+        "remote_status": "pending",
+        "remote_path": "http://127.0.0.1:18095/remote/localhub-backup-20261128T152347Z-b48a29e4.tar.gz",
+        "remote_size_bytes": 0,
+        "remote_attempt_at": "2026-11-28T15:23:49.0036926Z",
+        "remote_attempts": 1
+      }
+    ]
+  ],
+  "remote_status": "success",
+  "remote_attempts": 2,
+  "local_runs_unchanged": true,
+  "remote_files_before": 1,
+  "remote_files_after": 2,
+  "repeat_after_success": [
+    409,
+    {
+      "error": "remote_already_success",
+      "message": "该版本已上传成功，无需重试"
+    }
+  ]
+}

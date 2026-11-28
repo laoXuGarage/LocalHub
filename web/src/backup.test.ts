@@ -22,3 +22,27 @@ describe('backup presentation', () => {
     expect(formatBackupBytes(1536)).toBe('1.5 KB')
   })
 })
+
+import { remoteStatusLabel, remoteStatusTone, remoteSummary, webdavStateLabel } from './backup'
+
+describe('P6.2 remote backup presentation', () => {
+  it('labels all five remote states', () => {
+    expect(remoteStatusLabel('not_configured')).toBe('未配置')
+    expect(remoteStatusLabel('pending')).toBe('等待上传')
+    expect(remoteStatusLabel('uploading')).toBe('上传中')
+    expect(remoteStatusLabel('success')).toBe('上传成功')
+    expect(remoteStatusLabel('failed')).toBe('上传失败')
+    expect(remoteStatusLabel(undefined)).toBe('未上传')
+  })
+
+  it('keeps local success visible when remote failed', () => {
+    const failedRemote = { status: 'success', remote_status: 'failed' } as const
+    expect(remoteSummary(failedRemote as never)).toBe('本地备份成功，异地备份失败')
+    expect(remoteStatusTone('failed')).toBe('danger')
+  })
+
+  it('labels WebDAV connection states', () => {
+    expect(webdavStateLabel('connected')).toBe('连接正常')
+    expect(webdavStateLabel('disabled')).toBe('未启用')
+  })
+})

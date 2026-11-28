@@ -3,6 +3,7 @@ package backup
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -28,6 +29,9 @@ type Manager struct {
 
 	mu      sync.Mutex
 	running bool
+
+	WebDAV   *WebDAVManager
+	remoteMu sync.Mutex
 }
 
 // NewManager 初始化设置、恢复重启前未完成记录，并清理遗留临时文件。
@@ -48,6 +52,17 @@ func NewManager(ctx context.Context, dataDir, allowedRoot string, database *db.D
 		m.Log.Warn("检测到重启前未完成的备份", slog.Int("count", n))
 	}
 	m.cleanupPartialFiles(ctx)
+	if n, err := m.Store.RecoverRemoteInterrupted(ctx, time.Now()); err != nil {
+		m.Log.Warn("恢复中断远程上传失败", slog.String("error", err.Error()))
+	} else if n > 0 {
+		m.Log.Warn("检测到重启前未完成的远程上传", slog.Int("count", n))
+	}
+	// 密钥或配置初始化失败不能阻止本地备份；WebDAV 功能会单独显示为不可用。
+	if store, err := NewWebDAVStore(dataDir, database); err != nil {
+		m.Log.Warn("WebDAV 配置初始化失败，本地备份继续可用", slog.String("error", err.Error()))
+	} else {
+		m.WebDAV = newWebDAVManager(store, log)
+	}
 	return m, nil
 }
 
@@ -186,6 +201,8 @@ func (m *Manager) execute(run Run, settings Settings, preflight string) {
 	if err := m.cleanupRetention(ctx); err != nil {
 		m.Log.Warn("清理旧备份失败", slog.String("error", err.Error()))
 	}
+	// 固定顺序：本地归档完成、完整性已验证、记录为 success 之后才允许远程上传。
+	m.uploadAfterLocalSuccess(ctx, run.ID)
 }
 
 func (m *Manager) finishFailed(id, reason string) {
@@ -193,6 +210,193 @@ func (m *Manager) finishFailed(id, reason string) {
 		m.Log.Error("记录备份失败状态失败", slog.String("id", id), slog.String("error", err.Error()))
 	}
 	m.Log.Warn("本地备份失败", slog.String("id", id), slog.String("reason", reason))
+}
+
+func (m *Manager) uploadAfterLocalSuccess(ctx context.Context, id string) {
+	if m.WebDAV == nil {
+		if err := m.Store.SetRemoteNotConfigured(ctx, id, time.Now()); err != nil {
+			m.Log.Warn("记录远程未配置失败", slog.String("id", id), slog.String("error", err.Error()))
+		}
+		return
+	}
+	cfg, err := m.WebDAV.Store.GetConfig(ctx)
+	if err != nil {
+		m.finishRemoteFailure(ctx, id, "", "读取 WebDAV 配置失败："+err.Error())
+		return
+	}
+	if !cfg.Enabled {
+		if err := m.Store.SetRemoteNotConfigured(ctx, id, time.Now()); err != nil {
+			m.Log.Warn("记录远程未配置失败", slog.String("id", id), slog.String("error", err.Error()))
+		}
+		return
+	}
+	target, err := webDAVRemoteURL(cfg, backupFileName(id))
+	if err != nil {
+		m.finishRemoteFailure(ctx, id, "", "构造远程路径失败："+err.Error())
+		return
+	}
+	if err := m.Store.PrepareRemote(ctx, id, target, time.Now()); err != nil {
+		m.finishRemoteFailure(ctx, id, target, "准备远程上传失败："+err.Error())
+		return
+	}
+	m.remoteMu.Lock()
+	defer m.remoteMu.Unlock()
+	if err := m.uploadRunLocked(ctx, id, cfg, target); err != nil {
+		m.Log.Warn("远程上传失败，本地备份保持成功", slog.String("id", id), slog.String("reason", err.Error()))
+	}
+}
+
+// RetryRemote 针对单个本地成功版本手动重试；不创建新的本地备份。
+func (m *Manager) RetryRemote(ctx context.Context, id string) (Run, error) {
+	if m.WebDAV == nil {
+		return Run{}, ErrWebDAVUnavailable
+	}
+	run, err := m.Store.GetRun(ctx, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return Run{}, ErrRunNotFound
+		}
+		return Run{}, err
+	}
+	if run.Status != StatusSuccess {
+		return Run{}, fmt.Errorf("%w：只有本地备份成功的版本才能重试远程上传", ErrBackupIntegrity)
+	}
+	if run.RemoteStatus == RemoteSuccess {
+		return Run{}, ErrRemoteAlreadySuccess
+	}
+	if run.RemoteStatus == RemoteUploading {
+		return Run{}, ErrRemoteBusy
+	}
+	cfg, err := m.WebDAV.Store.GetConfig(ctx)
+	if err != nil {
+		return Run{}, err
+	}
+	if !cfg.Enabled {
+		return Run{}, ErrWebDAVDisabled
+	}
+	if cfg.PasswordCipher == "" {
+		return Run{}, fmt.Errorf("%w：WebDAV 密码未配置", ErrWebDAVUnavailable)
+	}
+	if _, _, _, err := m.validateLocalRun(ctx, *run); err != nil {
+		return Run{}, err
+	}
+	target, err := webDAVRemoteURL(cfg, backupFileName(id))
+	if err != nil {
+		return Run{}, fmt.Errorf("%w：%v", ErrInvalidWebDAV, err)
+	}
+	if !m.remoteMu.TryLock() {
+		return Run{}, ErrRemoteBusy
+	}
+	locked := true
+	defer func() {
+		if locked {
+			m.remoteMu.Unlock()
+		}
+	}()
+	if err := m.Store.PrepareRemote(ctx, id, target, time.Now()); err != nil {
+		return Run{}, err
+	}
+	updated, err := m.Store.GetRun(ctx, id)
+	if err != nil {
+		return Run{}, err
+	}
+	locked = false
+	go func() {
+		defer m.remoteMu.Unlock()
+		uploadCtx, cancel := context.WithTimeout(context.Background(), backupOperationTimeout)
+		defer cancel()
+		if err := m.uploadRunLocked(uploadCtx, id, cfg, target); err != nil {
+			m.Log.Warn("手动重试远程上传失败", slog.String("id", id), slog.String("reason", err.Error()))
+		}
+	}()
+	return *updated, nil
+}
+
+func (m *Manager) uploadRunLocked(ctx context.Context, id string, cfg webDAVConfig, target string) error {
+	run, err := m.Store.GetRun(ctx, id)
+	if err != nil {
+		return err
+	}
+	if run.Status != StatusSuccess {
+		return fmt.Errorf("%w：本地备份未处于成功状态", ErrBackupIntegrity)
+	}
+	localPath, sum, size, err := m.validateLocalRun(ctx, *run)
+	if err != nil {
+		m.finishRemoteFailure(ctx, id, target, err.Error())
+		return err
+	}
+	if _, err := m.Store.MarkRemoteUploading(ctx, id, target, time.Now()); err != nil {
+		m.finishRemoteFailure(ctx, id, target, "占用远程上传状态失败："+err.Error())
+		return err
+	}
+	password, err := m.WebDAV.Store.decrypt(cfg.PasswordCipher)
+	if err != nil {
+		reason := "读取 WebDAV 密码失败：" + err.Error()
+		m.finishRemoteFailure(ctx, id, target, reason)
+		return fmt.Errorf("%w：%s", ErrWebDAVUnavailable, reason)
+	}
+	remotePath, remoteSize, remoteSHA, err := m.WebDAV.Upload(ctx, cfg, password, localPath, backupFileName(id), sum, size)
+	if err != nil {
+		m.finishRemoteFailure(ctx, id, target, err.Error())
+		return err
+	}
+	if remotePath == "" {
+		remotePath = target
+	}
+	if err := m.Store.FinishRemoteSuccess(ctx, id, remotePath, remoteSize, remoteSHA, time.Now()); err != nil {
+		return err
+	}
+	m.Log.Info("远程备份完成", slog.String("id", id), slog.String("path", remotePath), slog.Int64("size", remoteSize))
+	return nil
+}
+
+func (m *Manager) validateLocalRun(ctx context.Context, run Run) (string, string, int64, error) {
+	if run.FileName == "" {
+		return "", "", 0, fmt.Errorf("%w：备份记录缺少文件名", ErrBackupIntegrity)
+	}
+	name := filepath.Base(run.FileName)
+	if name != run.FileName || !strings.HasPrefix(name, "localhub-backup-") || !strings.HasSuffix(name, ".tar.gz") {
+		return "", "", 0, fmt.Errorf("%w：备份文件名非法", ErrBackupIntegrity)
+	}
+	settings, err := m.Store.Get(ctx)
+	if err != nil {
+		return "", "", 0, err
+	}
+	dir, err := ensureBackupDir(m.AllowedRoot, settings.BackupDir)
+	if err != nil {
+		return "", "", 0, err
+	}
+	localPath := filepath.Join(dir, name)
+	st, err := os.Stat(localPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", "", 0, fmt.Errorf("%w：本地备份文件不存在", ErrBackupFileMissing)
+		}
+		return "", "", 0, fmt.Errorf("读取本地备份文件失败：%v", err)
+	}
+	if !st.Mode().IsRegular() {
+		return "", "", 0, fmt.Errorf("%w：本地备份不是普通文件", ErrBackupIntegrity)
+	}
+	if run.SizeBytes > 0 && st.Size() != run.SizeBytes {
+		return "", "", 0, fmt.Errorf("%w：本地备份大小与记录不一致", ErrBackupIntegrity)
+	}
+	if _, err := verifyBackupArchive(localPath, run.ID); err != nil {
+		return "", "", 0, fmt.Errorf("%w：%v", ErrBackupIntegrity, err)
+	}
+	sum, size, err := hashFile(localPath)
+	if err != nil {
+		return "", "", 0, fmt.Errorf("计算本地备份校验值失败：%v", err)
+	}
+	if run.SHA256 != "" && !strings.EqualFold(run.SHA256, sum) {
+		return "", "", 0, fmt.Errorf("%w：本地备份 SHA-256 与记录不一致", ErrBackupIntegrity)
+	}
+	return localPath, sum, size, nil
+}
+
+func (m *Manager) finishRemoteFailure(ctx context.Context, id, path, reason string) {
+	if err := m.Store.FinishRemoteFailed(ctx, id, path, reason, time.Now()); err != nil {
+		m.Log.Warn("记录远程失败状态失败", slog.String("id", id), slog.String("error", err.Error()))
+	}
 }
 
 // cleanupRetention 只删除超过保留数量的成功版本，失败版本不占名额，最新成功版本永不删除。
@@ -282,9 +486,16 @@ func (m *Manager) Overview(ctx context.Context) (Overview, error) {
 	if err != nil {
 		return Overview{}, err
 	}
+	webdav := WebDAVSettings{State: WebDAVUnavailable}
+	if m.WebDAV != nil {
+		if st, err := m.WebDAV.Settings(ctx); err == nil {
+			webdav = st
+		}
+	}
 	out := Overview{
 		Settings:     settings,
 		Directory:    InspectDirectory(settings, m.AllowedRoot),
+		WebDAV:       webdav,
 		LastRun:      last,
 		Timezone:     backupTimezone,
 		SuccessCount: success,

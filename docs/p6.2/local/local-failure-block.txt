@@ -1,0 +1,6 @@
+P6.2 本地失败阻断上传（11204）
+版本：20261128T150828Z-c1ea23dd
+本地状态：failed
+错误：备份目录不可写：创建探测文件失败：open /tmp/p62-ci-data/backups/.writetest-...: permission denied
+远程状态：空（未上传）
+远程文件数：验证前后均为 1，未产生上传

@@ -1,0 +1,11 @@
+{
+  "id": "20261128T152347Z-b48a29e4",
+  "status": "success",
+  "remote_status": "failed",
+  "remote_error": "WebDAV 请求失败：Mkcol \"http://127.0.0.1:18095/remote\": dial tcp 127.0.0.1:18095: connect: connection refused",
+  "local_sha256": "da3f0c46a11a74a924de862dc6cf42102ccda330884a258148811d934c93b01e",
+  "local_file_exists": true,
+  "health": 200,
+  "bookmarks": 200,
+  "docker": 200
+}

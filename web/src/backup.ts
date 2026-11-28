@@ -1,4 +1,4 @@
-import type { BackupRun, BackupScheduleMode, BackupStatus, BackupTrigger } from './types'
+import type { BackupRun, BackupScheduleMode, BackupStatus, BackupTrigger, RemoteStatus, WebDAVState } from './types'
 
 export type BackupTone = 'ok' | 'warn' | 'danger' | 'running' | 'muted'
 
@@ -84,4 +84,84 @@ export function formatBackupBytes(value: number): string {
 
 export function isBackupRunTerminal(run: BackupRun | undefined): boolean {
   return run?.status === 'success' || run?.status === 'failed'
+}
+
+export type RemoteTone = 'ok' | 'warn' | 'danger' | 'running' | 'muted'
+
+export function remoteStatusLabel(status?: RemoteStatus): string {
+  switch (status) {
+    case 'not_configured':
+      return '未配置'
+    case 'pending':
+      return '等待上传'
+    case 'uploading':
+      return '上传中'
+    case 'success':
+      return '上传成功'
+    case 'failed':
+      return '上传失败'
+    default:
+      return '未上传'
+  }
+}
+
+export function remoteStatusTone(status?: RemoteStatus): RemoteTone {
+  switch (status) {
+    case 'success':
+      return 'ok'
+    case 'failed':
+      return 'danger'
+    case 'uploading':
+      return 'running'
+    case 'pending':
+      return 'warn'
+    default:
+      return 'muted'
+  }
+}
+
+export function remoteSummary(run: BackupRun): string {
+  if (run.status !== 'success') return '本地备份失败，未上传'
+  if (run.remote_status === 'failed') return '本地备份成功，异地备份失败'
+  if (run.remote_status === 'success') return '本地备份成功，异地备份成功'
+  if (run.remote_status === 'uploading') return '本地备份成功，正在上传异地'
+  if (run.remote_status === 'pending') return '本地备份成功，等待上传'
+  if (run.remote_status === 'not_configured') return '本地备份成功，WebDAV 未启用'
+  return '本地备份成功，未上传'
+}
+
+export function webdavStateLabel(state?: WebDAVState): string {
+  switch (state) {
+    case 'disabled':
+      return '未启用'
+    case 'incomplete':
+      return '配置不完整'
+    case 'untested':
+      return '待测试'
+    case 'connected':
+      return '连接正常'
+    case 'failed':
+      return '连接失败'
+    case 'unavailable':
+      return '配置服务不可用'
+    default:
+      return '未知'
+  }
+}
+
+export function webdavStateTone(state?: WebDAVState): RemoteTone {
+  switch (state) {
+    case 'connected':
+      return 'ok'
+    case 'failed':
+      return 'danger'
+    case 'untested':
+    case 'incomplete':
+      return 'warn'
+    case 'disabled':
+    case 'unavailable':
+      return 'muted'
+    default:
+      return 'muted'
+  }
 }

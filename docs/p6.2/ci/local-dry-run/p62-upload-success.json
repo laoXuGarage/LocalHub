@@ -1,0 +1,8 @@
+{
+  "id": "20261128T152345Z-86b1e1a0",
+  "size": 4364,
+  "sha256": "f07541607c3306fd8745da68970958d64bac593267d6a3b9615dd15c9c38e031",
+  "remote_path": "http://127.0.0.1:18095/remote/localhub-backup-20261128T152345Z-86b1e1a0.tar.gz",
+  "remote_attempts": 1,
+  "local_unchanged": false
+}

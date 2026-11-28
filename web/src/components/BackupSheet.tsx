@@ -3,8 +3,11 @@ import {
   APIError,
   loadBackupOverview,
   loadBackupRuns,
+  retryBackupRemote,
   runBackup,
   saveBackupSettings,
+  saveBackupWebDAV,
+  testBackupWebDAV,
 } from '../api'
 import {
   backupStatusLabel,
@@ -12,20 +15,35 @@ import {
   backupTriggerLabel,
   formatBackupBytes,
   formatBackupTime,
+  remoteStatusLabel,
+  remoteStatusTone,
+  remoteSummary,
   scheduleModeLabel,
   scheduleSummary,
+  webdavStateLabel,
+  webdavStateTone,
 } from '../backup'
 import type {
   BackupOverview,
   BackupRunsResponse,
   BackupScheduleMode,
   BackupSettingsInput,
+  WebDAVSettings,
+  WebDAVSettingsInput,
 } from '../types'
 import { ArchiveIcon, CloseIcon, RefreshIcon, ShieldIcon } from './Icons'
 
 type Props = {
   isAdmin: boolean
   onClose: () => void
+}
+
+type WebDAVFormState = {
+  enabled: boolean
+  url: string
+  username: string
+  password: string
+  remoteDir: string
 }
 
 type FormState = {
@@ -72,18 +90,45 @@ function scheduleHint(form: FormState): string {
   return scheduleSummary(form.mode, form.time, Number(form.weekday), Number(form.interval))
 }
 
+function webdavFormFromSettings(settings?: WebDAVSettings): WebDAVFormState {
+  return {
+    enabled: Boolean(settings?.enabled),
+    url: settings?.url || '',
+    username: settings?.username || '',
+    password: '',
+    remoteDir: settings?.remote_dir || '/localhub-backups',
+  }
+}
+
+function webdavInput(form: WebDAVFormState): WebDAVSettingsInput {
+  return {
+    enabled: form.enabled,
+    url: form.url.trim(),
+    username: form.username.trim(),
+    password: form.password,
+    remote_dir: form.remoteDir.trim(),
+  }
+}
+
 
 export function BackupSheet({ isAdmin, onClose }: Props) {
   const [overview, setOverview] = useState<BackupOverview | null>(null)
   const [runs, setRuns] = useState<BackupRunsResponse | null>(null)
   const [form, setForm] = useState<FormState>({ backupDir: '', retention: '7', mode: 'daily', time: '03:00', weekday: '7', interval: '1440' })
+  const [webdavForm, setWebdavForm] = useState<WebDAVFormState>(webdavFormFromSettings())
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [webdavSaving, setWebdavSaving] = useState(false)
+  const [webdavTesting, setWebdavTesting] = useState(false)
+  const [retrying, setRetrying] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const [webdavError, setWebdavError] = useState('')
+  const [webdavNote, setWebdavNote] = useState('')
   const firstButton = useRef<HTMLButtonElement>(null)
   const formTouched = useRef(false)
+  const webdavTouched = useRef(false)
   const inFlight = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -120,6 +165,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
         if (ovResult.status === 'fulfilled') {
           setOverview(ovResult.value)
           if (!formTouched.current) setForm(formFromOverview(ovResult.value))
+          if (!webdavTouched.current) setWebdavForm(webdavFormFromSettings(ovResult.value.webdav))
           if (!starting && !saving) setError('')
         } else {
           setError(messageFor(ovResult.reason))
@@ -168,11 +214,27 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
     Number(form.interval) !== overview.settings.interval_minutes
   ))
 
+  const webdavDirty = Boolean(overview && (
+    webdavForm.enabled !== overview.webdav.enabled ||
+    webdavForm.url.trim() !== overview.webdav.url ||
+    webdavForm.username.trim() !== overview.webdav.username ||
+    webdavForm.remoteDir.trim() !== overview.webdav.remote_dir ||
+    webdavForm.password !== ''
+  ))
+  const webdavState = overview?.webdav.state
+  const webdavStatusTone = webdavStateTone(webdavState)
+  const webdavStatusText = webdavStateLabel(webdavState)
+
   const visibleRuns = useMemo(() => history.slice(0, 12), [history])
 
   function updateForm(patch: Partial<FormState>) {
     formTouched.current = true
     setForm((prev) => ({ ...prev, ...patch }))
+  }
+
+  function updateWebDAV(patch: Partial<WebDAVFormState>) {
+    webdavTouched.current = true
+    setWebdavForm((prev) => ({ ...prev, ...patch }))
   }
 
   async function startNow() {
@@ -214,6 +276,57 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
       setError(messageFor(err))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function saveWebDAVConfig() {
+    if (webdavSaving) return
+    setWebdavSaving(true)
+    setWebdavError('')
+    setWebdavNote('')
+    try {
+      const saved = await saveBackupWebDAV(webdavInput(webdavForm))
+      webdavTouched.current = false
+      setWebdavForm(webdavFormFromSettings(saved))
+      setWebdavNote('WebDAV 配置已保存；留空的密码不会被覆盖')
+      await refresh(false)
+    } catch (err) {
+      setWebdavError(messageFor(err))
+    } finally {
+      setWebdavSaving(false)
+    }
+  }
+
+  async function testWebDAVConfig() {
+    if (webdavTesting) return
+    setWebdavTesting(true)
+    setWebdavError('')
+    setWebdavNote('')
+    try {
+      const result = await testBackupWebDAV(webdavInput(webdavForm))
+      if (result.ok) setWebdavNote(result.message)
+      else setWebdavError(result.message)
+      await refresh(false)
+    } catch (err) {
+      setWebdavError(messageFor(err))
+    } finally {
+      setWebdavTesting(false)
+    }
+  }
+
+  async function retryRemote(runId: string) {
+    if (retrying) return
+    setRetrying(runId)
+    setError('')
+    setNote('')
+    try {
+      await retryBackupRemote(runId)
+      setNote('已提交异地备份重试，使用原本地备份文件')
+      await refresh(false)
+    } catch (err) {
+      setError(messageFor(err))
+    } finally {
+      setRetrying('')
     }
   }
 
@@ -411,10 +524,32 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                             <div className="backup-run-main">
                               <strong>{run.status === 'success' ? formatBackupBytes(run.size_bytes) : backupStatusLabel(run.status)}</strong>
                               <span>{backupTriggerLabel(run.trigger)} · {formatBackupTime(run.finished_at || run.started_at)}</span>
+                              {run.status === 'success' && (
+                                <div className="backup-run-remote">
+                                  <span className="backup-remote-badge" data-tone={remoteStatusTone(run.remote_status)}>
+                                    {remoteStatusLabel(run.remote_status)}
+                                  </span>
+                                  {run.remote_status === 'failed' && <em>{remoteSummary(run)}</em>}
+                                  {run.remote_status === 'success' && run.remote_path && (
+                                    <small className="backup-run-remote-path" title={run.remote_path}>{run.remote_path}</small>
+                                  )}
+                                </div>
+                              )}
+                              {run.remote_error && <small className="backup-remote-error">{run.remote_error}</small>}
                               {run.error && <small>{run.error}</small>}
                             </div>
                             <div className="backup-run-side">
                               <span className="backup-run-status" data-tone={tone}>{backupStatusLabel(run.status)}</span>
+                              {run.status === 'success' && run.remote_status === 'failed' && (
+                                <button
+                                  type="button"
+                                  className="ghost-button backup-retry-button"
+                                  onClick={() => void retryRemote(run.id)}
+                                  disabled={Boolean(retrying)}
+                                >
+                                  {retrying === run.id ? '重试中…' : '重试上传'}
+                                </button>
+                              )}
                               {run.status === 'success' && <small>{run.schema_version ? `schema v${run.schema_version}` : run.id}</small>}
                             </div>
                           </article>
@@ -427,6 +562,120 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                   </p>
                 </section>
               </div>
+            )}
+
+            {overview && (
+              <section className="backup-panel backup-webdav-panel" aria-labelledby="backup-webdav-title">
+                <div className="backup-panel-head backup-webdav-head">
+                  <div>
+                    <span className="eyebrow">REMOTE COPY</span>
+                    <h3 id="backup-webdav-title">WebDAV 异地备份</h3>
+                  </div>
+                  <div className="backup-webdav-head-side">
+                    <span className="backup-webdav-state" data-tone={webdavStatusTone}>
+                      <span className="backup-state-dot" data-tone={webdavStatusTone === 'ok' ? 'ok' : webdavStatusTone === 'danger' ? 'danger' : webdavStatusTone === 'running' ? 'running' : 'muted'} aria-hidden="true" />
+                      {webdavStatusText}
+                    </span>
+                    <label className="backup-webdav-switch">
+                      <input
+                        type="checkbox"
+                        checked={webdavForm.enabled}
+                        onChange={(event) => updateWebDAV({ enabled: event.target.checked })}
+                      />
+                      <span>启用</span>
+                    </label>
+                  </div>
+                </div>
+
+                <p className="backup-webdav-intro">
+                  可选能力，默认关闭。启用后只有本地备份成功并通过完整性校验，才会自动上传；远程失败不会改变本地备份状态。
+                </p>
+
+                <div className="backup-webdav-fields">
+                  <label className="backup-field backup-webdav-url">
+                    <span>服务器地址</span>
+                    <input
+                      value={webdavForm.url}
+                      onChange={(event) => updateWebDAV({ url: event.target.value })}
+                      placeholder="http://192.168.1.10:5005/dav"
+                      spellCheck={false}
+                      autoComplete="off"
+                    />
+                    <small>只允许 http/https；会拒绝内嵌凭据、查询参数、云元数据与链路本地地址。</small>
+                  </label>
+                  <label className="backup-field">
+                    <span>用户名</span>
+                    <input
+                      value={webdavForm.username}
+                      onChange={(event) => updateWebDAV({ username: event.target.value })}
+                      placeholder="WebDAV 用户名"
+                      autoComplete="username"
+                      spellCheck={false}
+                    />
+                  </label>
+                  <label className="backup-field">
+                    <span>密码</span>
+                    <input
+                      type="password"
+                      value={webdavForm.password}
+                      onChange={(event) => updateWebDAV({ password: event.target.value })}
+                      placeholder={overview.webdav.password_set ? '已设置，留空不修改' : '输入 WebDAV 密码'}
+                      autoComplete="new-password"
+                    />
+                    <small>{overview.webdav.password_set ? '密码已加密保存，接口不会返回明文。' : '密码仅用于 WebDAV 请求，保存时加密。'}</small>
+                  </label>
+                  <label className="backup-field">
+                    <span>远程备份目录</span>
+                    <input
+                      value={webdavForm.remoteDir}
+                      onChange={(event) => updateWebDAV({ remoteDir: event.target.value })}
+                      placeholder="/localhub-backups"
+                      spellCheck={false}
+                    />
+                    <small>相对于服务器地址的路径；不存在时会尝试创建。</small>
+                  </label>
+                </div>
+
+                {(webdavError || webdavNote) && (
+                  <div className={webdavError ? 'network-targets-error' : 'backup-note'} role={webdavError ? 'alert' : 'status'}>
+                    {webdavError ? <strong>WebDAV 操作未完成</strong> : null}
+                    <p>{webdavError || webdavNote}</p>
+                  </div>
+                )}
+
+                <div className="backup-webdav-status-row">
+                  <div>
+                    <strong>{webdavStatusText}</strong>
+                    <span>
+                      {overview.webdav.last_test_at
+                        ? `最近测试：${formatBackupTime(overview.webdav.last_test_at)}`
+                        : '尚未执行连接测试'}
+                      {overview.webdav.last_test_error ? ` · ${overview.webdav.last_test_error}` : ''}
+                    </span>
+                  </div>
+                  <div className="backup-webdav-actions">
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      onClick={() => void testWebDAVConfig()}
+                      disabled={webdavTesting || !webdavForm.url.trim() || !webdavForm.username.trim() || (!webdavForm.password && !overview.webdav.password_set)}
+                    >
+                      {webdavTesting ? '测试中…' : '测试连接'}
+                    </button>
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => void saveWebDAVConfig()}
+                      disabled={webdavSaving || !webdavDirty}
+                    >
+                      {webdavSaving ? '保存中…' : '保存配置'}
+                    </button>
+                  </div>
+                </div>
+                <p className="backup-panel-note">
+                  远程状态独立记录在本地版本：未配置、等待上传、上传中、上传成功、上传失败。失败版本可单版本重试，不会重新创建本地备份。
+                </p>
+              </section>
             )}
           </>
         )}

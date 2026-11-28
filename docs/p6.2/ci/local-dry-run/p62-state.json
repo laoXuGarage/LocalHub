@@ -1,0 +1,23 @@
+{
+  "config": {
+    "enabled": true,
+    "url": "http://127.0.0.1:18095/",
+    "username": "nas",
+    "remote_dir": "/remote",
+    "password_set": true,
+    "state": "connected",
+    "last_test_at": "2026-11-28T15:23:48.99526409Z",
+    "last_test_ok": true,
+    "last_test_error": "连接成功，远程目录可访问",
+    "updated_at": "2026-11-28T15:23:48.99526409Z"
+  },
+  "run_count": 3,
+  "success_id": "20261128T152345Z-86b1e1a0",
+  "failed_id": "20261128T152347Z-b48a29e4",
+  "remote_files": 2,
+  "remote_statuses": {
+    "20261128T152347Z-b48a29e4": "success",
+    "20261128T152347Z-e892fd52": "",
+    "20261128T152345Z-86b1e1a0": "success"
+  }
+}

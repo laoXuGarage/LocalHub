@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "url": "",
+  "username": "",
+  "remote_dir": "/localhub-backups",
+  "password_set": false,
+  "state": "disabled",
+  "last_test_ok": false,
+  "updated_at": "2026-11-28T15:23:44Z"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "20261128T152347Z-e892fd52",
+  "status": "failed",
+  "error": "备份目录不可写：创建探测文件失败：open /tmp/p62-fresh2-data/backups/.writetest-ecf79d4e9a939e01: permission denied",
+  "remote_status": "",
+  "remote_files": 1
+}

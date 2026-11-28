@@ -1,0 +1,15 @@
+{
+  "webdav_config_persisted": true,
+  "password_set": true,
+  "last_test_at": "2026-11-28T15:23:48.99526409Z",
+  "run_count": 3,
+  "remote_files": 2,
+  "remote_statuses": {
+    "20261128T152347Z-b48a29e4": "success",
+    "20261128T152347Z-e892fd52": "",
+    "20261128T152345Z-86b1e1a0": "success"
+  },
+  "health": 200,
+  "bookmarks": 200,
+  "docker": 200
+}

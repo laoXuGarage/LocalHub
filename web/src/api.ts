@@ -17,6 +17,9 @@ import type {
   NetworkProbeStatus,
   NetworkProbeTargets,
   NetworkTargetInput,
+  WebDAVSettings,
+  WebDAVSettingsInput,
+  WebDAVTestResult,
 } from './types'
 
 export class APIError extends Error {
@@ -178,4 +181,21 @@ export function runBackup(): Promise<BackupRun> {
 
 export function saveBackupSettings(input: BackupSettingsInput): Promise<BackupSettings> {
   return sendJSON<BackupSettings>('/api/admin/backup/settings', 'PUT', input)
+}
+
+// P6.2 WebDAV：密码只提交，读取配置永远不返回密码。
+export function loadBackupWebDAV(signal?: AbortSignal): Promise<WebDAVSettings> {
+  return getJSON<WebDAVSettings>('/api/admin/backup/webdav', signal)
+}
+
+export function saveBackupWebDAV(input: WebDAVSettingsInput): Promise<WebDAVSettings> {
+  return sendJSON<WebDAVSettings>('/api/admin/backup/webdav', 'PUT', input)
+}
+
+export function testBackupWebDAV(input: WebDAVSettingsInput): Promise<WebDAVTestResult> {
+  return postJSON<WebDAVTestResult>('/api/admin/backup/webdav/test', input)
+}
+
+export function retryBackupRemote(id: string): Promise<BackupRun> {
+  return postJSON<BackupRun>(`/api/admin/backup/runs/${encodeURIComponent(id)}/remote-retry`, {})
 }

@@ -217,6 +217,8 @@ export type BackupSettings = {
   updated_at: string
 }
 
+export type RemoteStatus = '' | 'not_configured' | 'pending' | 'uploading' | 'success' | 'failed'
+
 export type BackupRun = {
   id: string
   status: BackupStatus
@@ -229,6 +231,46 @@ export type BackupRun = {
   schema_version: number
   app_version?: string
   error?: string
+  remote_status?: RemoteStatus
+  remote_path?: string
+  remote_started_at?: string
+  remote_finished_at?: string
+  remote_size_bytes?: number
+  remote_sha256?: string
+  remote_error?: string
+  remote_attempt_at?: string
+  remote_attempts?: number
+}
+
+export type WebDAVState = 'disabled' | 'incomplete' | 'untested' | 'connected' | 'failed' | 'unavailable'
+
+export type WebDAVSettings = {
+  enabled: boolean
+  url: string
+  username: string
+  remote_dir: string
+  password_set: boolean
+  state: WebDAVState
+  last_test_at?: string
+  last_test_ok: boolean
+  last_test_error?: string
+  updated_at: string
+}
+
+export type WebDAVSettingsInput = {
+  enabled: boolean
+  url: string
+  username: string
+  password: string
+  clear_password?: boolean
+  remote_dir: string
+}
+
+export type WebDAVTestResult = {
+  ok: boolean
+  state: WebDAVState
+  message: string
+  tested_at: string
 }
 
 export type BackupDirectoryStatus = {
@@ -241,6 +283,7 @@ export type BackupDirectoryStatus = {
 export type BackupOverview = {
   settings: BackupSettings
   directory: BackupDirectoryStatus
+  webdav: WebDAVSettings
   last_run?: BackupRun
   running?: BackupRun
   next_run_at?: string

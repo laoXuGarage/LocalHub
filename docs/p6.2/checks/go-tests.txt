@@ -1,0 +1,485 @@
+?   	github.com/laoXuHome/LocalHub/cmd/localhub	[no test files]
+?   	github.com/laoXuHome/LocalHub/internal/buildinfo	[no test files]
+?   	github.com/laoXuHome/LocalHub/internal/initrole	[no test files]
+?   	github.com/laoXuHome/LocalHub/internal/logging	[no test files]
+?   	github.com/laoXuHome/LocalHub/internal/static	[no test files]
+=== RUN   TestPublicRoutesAccessibleToVisitor
+--- PASS: TestPublicRoutesAccessibleToVisitor (0.28s)
+=== RUN   TestAdminAPIRejectsVisitor
+--- PASS: TestAdminAPIRejectsVisitor (0.24s)
+=== RUN   TestLoginLogoutFlow
+--- PASS: TestLoginLogoutFlow (0.69s)
+=== RUN   TestExpiredSessionRejected
+--- PASS: TestExpiredSessionRejected (0.49s)
+=== RUN   TestLoginLockout
+--- PASS: TestLoginLockout (0.94s)
+=== RUN   TestChangePasswordRevokesOthers
+--- PASS: TestChangePasswordRevokesOthers (2.18s)
+=== RUN   TestPasswordNotStoredInPlaintext
+--- PASS: TestPasswordNotStoredInPlaintext (0.52s)
+=== RUN   TestNeedsSetupWhenNoAdmin
+--- PASS: TestNeedsSetupWhenNoAdmin (0.06s)
+=== RUN   TestCrossOriginWriteRejected
+--- PASS: TestCrossOriginWriteRejected (0.26s)
+=== RUN   TestBackupAdminAPIAndManualRun
+--- PASS: TestBackupAdminAPIAndManualRun (0.57s)
+=== RUN   TestBackupWebDAVAdminAPI
+--- PASS: TestBackupWebDAVAdminAPI (0.82s)
+=== RUN   TestBookmarkAdminCRUDAndReorder
+--- PASS: TestBookmarkAdminCRUDAndReorder (0.48s)
+=== RUN   TestBookmarkValidationRejected
+--- PASS: TestBookmarkValidationRejected (0.53s)
+=== RUN   TestBookmarkPermissionBoundaries
+--- PASS: TestBookmarkPermissionBoundaries (0.49s)
+=== RUN   TestDockerStatusRequiresAdminAndRedacts
+--- PASS: TestDockerStatusRequiresAdminAndRedacts (0.49s)
+=== RUN   TestDockerStatusPermissionDenied
+--- PASS: TestDockerStatusPermissionDenied (0.50s)
+=== RUN   TestDockerContainersRequiresAdminAndReturnsRealFixture
+--- PASS: TestDockerContainersRequiresAdminAndReturnsRealFixture (0.64s)
+=== RUN   TestDockerBookmarkLinksAdminMissingAndOutage
+--- PASS: TestDockerBookmarkLinksAdminMissingAndOutage (0.51s)
+=== RUN   TestIconUploadReadReplaceDelete
+--- PASS: TestIconUploadReadReplaceDelete (0.46s)
+=== RUN   TestIconUploadValidationAndLimits
+--- PASS: TestIconUploadValidationAndLimits (0.47s)
+=== RUN   TestIconPermissionBoundaries
+--- PASS: TestIconPermissionBoundaries (0.46s)
+=== RUN   TestIconDeletedWithBookmarkAndMissingFileTolerated
+--- PASS: TestIconDeletedWithBookmarkAndMissingFileTolerated (0.46s)
+=== RUN   TestIconRemovedWhenIconTypeChanges
+--- PASS: TestIconRemovedWhenIconTypeChanges (0.46s)
+=== RUN   TestFaviconEndpointSuccessFailureAndAsync
+--- PASS: TestFaviconEndpointSuccessFailureAndAsync (0.50s)
+=== RUN   TestLayoutPermissionsAndPersistence
+--- PASS: TestLayoutPermissionsAndPersistence (0.46s)
+=== RUN   TestNetworkTargetsAdminOnlyAndValidation
+--- PASS: TestNetworkTargetsAdminOnlyAndValidation (0.46s)
+=== RUN   TestNetworkProbePermissionsAndPublicRedaction
+--- PASS: TestNetworkProbePermissionsAndPublicRedaction (0.02s)
+=== RUN   TestNetworkProbeAdminRunRedactionAndDedup
+--- PASS: TestNetworkProbeAdminRunRedactionAndDedup (0.46s)
+=== RUN   TestPublicNetworkProbeTargetsMinimal
+--- PASS: TestPublicNetworkProbeTargetsMinimal (0.47s)
+=== RUN   TestImportPreviewThenExecuteWithDuplicates
+--- PASS: TestImportPreviewThenExecuteWithDuplicates (0.47s)
+=== RUN   TestLocalHubJSONExportImportWithIcon
+--- PASS: TestLocalHubJSONExportImportWithIcon (0.47s)
+=== RUN   TestImportPartialFailureAndGuards
+--- PASS: TestImportPartialFailureAndGuards (0.45s)
+=== RUN   TestImportInvalidIconDoesNotBlockBookmark
+--- PASS: TestImportInvalidIconDoesNotBlockBookmark (0.47s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/approle	17.282s
+=== RUN   TestValidatePassword
+--- PASS: TestValidatePassword (0.00s)
+=== RUN   TestHashAndCompare
+--- PASS: TestHashAndCompare (1.11s)
+=== RUN   TestTokenHashIsStableAndUnique
+--- PASS: TestTokenHashIsStableAndUnique (0.00s)
+=== RUN   TestSingleAdminConstraint
+--- PASS: TestSingleAdminConstraint (0.31s)
+=== RUN   TestSessionLifecycle
+--- PASS: TestSessionLifecycle (0.24s)
+=== RUN   TestRevokeOthersKeepsCurrent
+--- PASS: TestRevokeOthersKeepsCurrent (0.24s)
+=== RUN   TestLimiterLockAndRecover
+--- PASS: TestLimiterLockAndRecover (0.02s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/auth	1.948s
+=== RUN   TestManualBackupIsConsistentAndExcludesSecrets
+--- PASS: TestManualBackupIsConsistentAndExcludesSecrets (0.07s)
+=== RUN   TestRetentionKeepsOnlySuccessfulVersions
+--- PASS: TestRetentionKeepsOnlySuccessfulVersions (0.15s)
+=== RUN   TestFailureDoesNotDestroyExistingBackup
+--- PASS: TestFailureDoesNotDestroyExistingBackup (0.08s)
+=== RUN   TestDirectoryMustStayUnderAllowedRoot
+--- PASS: TestDirectoryMustStayUnderAllowedRoot (0.00s)
+=== RUN   TestScheduleDailyWeeklyIntervalInShanghai
+--- PASS: TestScheduleDailyWeeklyIntervalInShanghai (0.00s)
+=== RUN   TestWebDAVConfigEncryptsAndRedactsPassword
+--- PASS: TestWebDAVConfigEncryptsAndRedactsPassword (0.02s)
+=== RUN   TestWebDAVAutomaticUploadAndRetryIsolation
+--- PASS: TestWebDAVAutomaticUploadAndRetryIsolation (0.06s)
+=== RUN   TestWebDAVLocalFailureDoesNotUploadAndRemoteRetryUsesExistingFile
+--- PASS: TestWebDAVLocalFailureDoesNotUploadAndRemoteRetryUsesExistingFile (0.15s)
+=== RUN   TestWebDAVRejectsUnsafeAddresses
+--- PASS: TestWebDAVRejectsUnsafeAddresses (0.02s)
+=== RUN   TestWebDAVLocalFailureDoesNotUpload
+--- PASS: TestWebDAVLocalFailureDoesNotUpload (0.04s)
+=== RUN   TestWebDAVConcurrentRetryIsLimited
+--- PASS: TestWebDAVConcurrentRetryIsLimited (0.52s)
+=== RUN   TestWebDAVConfigAndRemoteStateSurviveRestart
+--- PASS: TestWebDAVConfigAndRemoteStateSurviveRestart (0.07s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/backup	1.215s
+=== RUN   TestValidationRules
+=== RUN   TestValidationRules/合法最小
+=== RUN   TestValidationRules/名称为空
+=== RUN   TestValidationRules/无任何_URL
+=== RUN   TestValidationRules/javascript_协议被拒
+=== RUN   TestValidationRules/无主机
+=== RUN   TestValidationRules/名称超长
+=== RUN   TestValidationRules/描述超长
+=== RUN   TestValidationRules/visibility_非法
+=== RUN   TestValidationRules/visibility=disabled_不可写入
+=== RUN   TestValidationRules/open_mode_非法
+=== RUN   TestValidationRules/icon_url_非法
+=== RUN   TestValidationRules/icon_none_带值
+=== RUN   TestValidationRules/排序负数
+=== RUN   TestValidationRules/docker_超长
+=== RUN   TestValidationRules/默认值补齐
+=== RUN   TestValidationRules/合法文件夹
+=== RUN   TestValidationRules/文件夹含斜杠名称
+=== RUN   TestValidationRules/文件夹层级过深
+=== RUN   TestValidationRules/文件夹名称为空
+=== RUN   TestValidationRules/文件夹名称超长
+=== RUN   TestValidationRules/文件夹名称含换行
+--- PASS: TestValidationRules (0.00s)
+    --- PASS: TestValidationRules/合法最小 (0.00s)
+    --- PASS: TestValidationRules/名称为空 (0.00s)
+    --- PASS: TestValidationRules/无任何_URL (0.00s)
+    --- PASS: TestValidationRules/javascript_协议被拒 (0.00s)
+    --- PASS: TestValidationRules/无主机 (0.00s)
+    --- PASS: TestValidationRules/名称超长 (0.00s)
+    --- PASS: TestValidationRules/描述超长 (0.00s)
+    --- PASS: TestValidationRules/visibility_非法 (0.00s)
+    --- PASS: TestValidationRules/visibility=disabled_不可写入 (0.00s)
+    --- PASS: TestValidationRules/open_mode_非法 (0.00s)
+    --- PASS: TestValidationRules/icon_url_非法 (0.00s)
+    --- PASS: TestValidationRules/icon_none_带值 (0.00s)
+    --- PASS: TestValidationRules/排序负数 (0.00s)
+    --- PASS: TestValidationRules/docker_超长 (0.00s)
+    --- PASS: TestValidationRules/默认值补齐 (0.00s)
+    --- PASS: TestValidationRules/合法文件夹 (0.00s)
+    --- PASS: TestValidationRules/文件夹含斜杠名称 (0.00s)
+    --- PASS: TestValidationRules/文件夹层级过深 (0.00s)
+    --- PASS: TestValidationRules/文件夹名称为空 (0.00s)
+    --- PASS: TestValidationRules/文件夹名称超长 (0.00s)
+    --- PASS: TestValidationRules/文件夹名称含换行 (0.00s)
+=== RUN   TestEffectiveVisibilityAndAccess
+--- PASS: TestEffectiveVisibilityAndAccess (0.00s)
+=== RUN   TestStoreCRUDAndOrder
+--- PASS: TestStoreCRUDAndOrder (0.02s)
+=== RUN   TestUpdateChangesOnlyProvidedFields
+--- PASS: TestUpdateChangesOnlyProvidedFields (0.02s)
+=== RUN   TestMigrationIsRepeatableAndKeepsData
+--- PASS: TestMigrationIsRepeatableAndKeepsData (0.02s)
+=== RUN   TestFolderPathPersistsAcrossReopen
+--- PASS: TestFolderPathPersistsAcrossReopen (0.02s)
+=== RUN   TestValidContainerIDRejectsName
+--- PASS: TestValidContainerIDRejectsName (0.00s)
+=== RUN   TestLayoutReplaceAndRead
+--- PASS: TestLayoutReplaceAndRead (0.02s)
+=== RUN   TestLayoutValidation
+--- PASS: TestLayoutValidation (0.02s)
+=== RUN   TestLayoutDeleteForBookmark
+--- PASS: TestLayoutDeleteForBookmark (0.02s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/bookmark	0.167s
+=== RUN   TestDefaults
+--- PASS: TestDefaults (0.00s)
+=== RUN   TestInvalidConfigIsRejected
+=== RUN   TestInvalidConfigIsRejected/端口非法
+=== RUN   TestInvalidConfigIsRejected/数据目录必须绝对
+=== RUN   TestInvalidConfigIsRejected/数据库越界
+=== RUN   TestInvalidConfigIsRejected/日志级别非法
+=== RUN   TestInvalidConfigIsRejected/PUID_为_0_被拒
+=== RUN   TestInvalidConfigIsRejected/PUID_非法
+=== RUN   TestInvalidConfigIsRejected/布尔值非法
+=== RUN   TestInvalidConfigIsRejected/初始口令过短
+=== RUN   TestInvalidConfigIsRejected/用户名含空白
+=== RUN   TestInvalidConfigIsRejected/会话时长非法
+=== RUN   TestInvalidConfigIsRejected/失败阈值非法
+=== RUN   TestInvalidConfigIsRejected/窗口时长非法
+=== RUN   TestInvalidConfigIsRejected/锁定时长非法
+=== RUN   TestInvalidConfigIsRejected/Cookie_布尔非法
+--- PASS: TestInvalidConfigIsRejected (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/端口非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/数据目录必须绝对 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/数据库越界 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/日志级别非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/PUID_为_0_被拒 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/PUID_非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/布尔值非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/初始口令过短 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/用户名含空白 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/会话时长非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/失败阈值非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/窗口时长非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/锁定时长非法 (0.00s)
+    --- PASS: TestInvalidConfigIsRejected/Cookie_布尔非法 (0.00s)
+=== RUN   TestAllowRootExplicit
+--- PASS: TestAllowRootExplicit (0.00s)
+=== RUN   TestListenAddr
+--- PASS: TestListenAddr (0.00s)
+=== RUN   TestDockerConfigDefaultsAndNormalization
+--- PASS: TestDockerConfigDefaultsAndNormalization (0.00s)
+=== RUN   TestDockerConfigRejectsUnsafeValues
+=== RUN   TestDockerConfigRejectsUnsafeValues/Unix_Socket_被拒
+=== RUN   TestDockerConfigRejectsUnsafeValues/非_HTTP_协议
+=== RUN   TestDockerConfigRejectsUnsafeValues/带路径
+=== RUN   TestDockerConfigRejectsUnsafeValues/带用户信息
+=== RUN   TestDockerConfigRejectsUnsafeValues/超时过短
+=== RUN   TestDockerConfigRejectsUnsafeValues/超时过长
+=== RUN   TestDockerConfigRejectsUnsafeValues/刷新过短
+=== RUN   TestDockerConfigRejectsUnsafeValues/刷新过长
+--- PASS: TestDockerConfigRejectsUnsafeValues (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/Unix_Socket_被拒 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/非_HTTP_协议 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/带路径 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/带用户信息 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/超时过短 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/超时过长 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/刷新过短 (0.00s)
+    --- PASS: TestDockerConfigRejectsUnsafeValues/刷新过长 (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/config	0.010s
+=== RUN   TestWithin
+--- PASS: TestWithin (0.00s)
+=== RUN   TestResolveRejectsSymlinkEscape
+--- PASS: TestResolveRejectsSymlinkEscape (0.00s)
+=== RUN   TestCheckWrite
+--- PASS: TestCheckWrite (0.00s)
+=== RUN   TestCheckWriteUnwritable
+--- PASS: TestCheckWriteUnwritable (0.00s)
+=== RUN   TestEnsureDirs
+--- PASS: TestEnsureDirs (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/datadir	0.012s
+=== RUN   TestMigrateIdempotent
+--- PASS: TestMigrateIdempotent (0.03s)
+=== RUN   TestPing
+--- PASS: TestPing (0.00s)
+=== RUN   TestFolderMigrationPreservesP22Rows
+--- PASS: TestFolderMigrationPreservesP22Rows (0.02s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/db	0.071s
+=== RUN   TestListContainersMapsStatusesAndCounts
+--- PASS: TestListContainersMapsStatusesAndCounts (0.00s)
+=== RUN   TestListContainersPermissionAndConnectionFailure
+--- PASS: TestListContainersPermissionAndConnectionFailure (0.00s)
+=== RUN   TestListContainersNotConfiguredAndInvalidBody
+--- PASS: TestListContainersNotConfiguredAndInvalidBody (0.00s)
+=== RUN   TestContainerStatusDoesNotBlindlyMapDockerState
+--- PASS: TestContainerStatusDoesNotBlindlyMapDockerState (0.00s)
+=== RUN   TestNewRejectsUnsafeURLs
+--- PASS: TestNewRejectsUnsafeURLs (0.00s)
+=== RUN   TestNewNormalizesTCPAndEmpty
+--- PASS: TestNewNormalizesTCPAndEmpty (0.00s)
+=== RUN   TestCheckMapsStatuses
+=== RUN   TestCheckMapsStatuses/连接成功
+=== RUN   TestCheckMapsStatuses/权限不足_401
+=== RUN   TestCheckMapsStatuses/权限不足_403
+=== RUN   TestCheckMapsStatuses/代理_502
+=== RUN   TestCheckMapsStatuses/服务_503
+=== RUN   TestCheckMapsStatuses/其他异常
+=== RUN   TestCheckMapsStatuses/响应不是_Docker_version
+=== RUN   TestCheckMapsStatuses/响应不是_JSON
+--- PASS: TestCheckMapsStatuses (0.00s)
+    --- PASS: TestCheckMapsStatuses/连接成功 (0.00s)
+    --- PASS: TestCheckMapsStatuses/权限不足_401 (0.00s)
+    --- PASS: TestCheckMapsStatuses/权限不足_403 (0.00s)
+    --- PASS: TestCheckMapsStatuses/代理_502 (0.00s)
+    --- PASS: TestCheckMapsStatuses/服务_503 (0.00s)
+    --- PASS: TestCheckMapsStatuses/其他异常 (0.00s)
+    --- PASS: TestCheckMapsStatuses/响应不是_Docker_version (0.00s)
+    --- PASS: TestCheckMapsStatuses/响应不是_JSON (0.00s)
+=== RUN   TestCheckConnectionRefusedAndTimeout
+--- PASS: TestCheckConnectionRefusedAndTimeout (2.00s)
+=== RUN   TestCheckNotConfigured
+--- PASS: TestCheckNotConfigured (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/dockerclient	2.029s
+=== RUN   TestFetchRejectsUnsafeTargets
+=== RUN   TestFetchRejectsUnsafeTargets/IPv4_回环
+=== RUN   TestFetchRejectsUnsafeTargets/IPv6_回环
+=== RUN   TestFetchRejectsUnsafeTargets/localhost_解析到回环
+=== RUN   TestFetchRejectsUnsafeTargets/A_类私有
+=== RUN   TestFetchRejectsUnsafeTargets/B_类私有
+=== RUN   TestFetchRejectsUnsafeTargets/C_类私有
+=== RUN   TestFetchRejectsUnsafeTargets/云元数据_169.254.169.254
+=== RUN   TestFetchRejectsUnsafeTargets/阿里云元数据_100.100.100.200
+=== RUN   TestFetchRejectsUnsafeTargets/未指定地址
+=== RUN   TestFetchRejectsUnsafeTargets/IPv6_ULA
+=== RUN   TestFetchRejectsUnsafeTargets/IPv6_链路本地
+=== RUN   TestFetchRejectsUnsafeTargets/IPv4_映射回环
+=== RUN   TestFetchRejectsUnsafeTargets/运营商级_NAT
+=== RUN   TestFetchRejectsUnsafeTargets/DNS_重绑到回环
+=== RUN   TestFetchRejectsUnsafeTargets/DNS_混合公私地址
+=== RUN   TestFetchRejectsUnsafeTargets/只允许_http/https
+=== RUN   TestFetchRejectsUnsafeTargets/file_协议
+=== RUN   TestFetchRejectsUnsafeTargets/gopher_协议
+--- PASS: TestFetchRejectsUnsafeTargets (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/IPv4_回环 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/IPv6_回环 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/localhost_解析到回环 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/A_类私有 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/B_类私有 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/C_类私有 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/云元数据_169.254.169.254 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/阿里云元数据_100.100.100.200 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/未指定地址 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/IPv6_ULA (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/IPv6_链路本地 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/IPv4_映射回环 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/运营商级_NAT (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/DNS_重绑到回环 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/DNS_混合公私地址 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/只允许_http/https (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/file_协议 (0.00s)
+    --- PASS: TestFetchRejectsUnsafeTargets/gopher_协议 (0.00s)
+=== RUN   TestFetchSuccessFromHTMLIconLink
+--- PASS: TestFetchSuccessFromHTMLIconLink (0.00s)
+=== RUN   TestFetchFallbackFaviconICO
+--- PASS: TestFetchFallbackFaviconICO (0.00s)
+=== RUN   TestFetchDirectImageURL
+--- PASS: TestFetchDirectImageURL (0.00s)
+=== RUN   TestFetchBlocksRedirectToPrivate
+--- PASS: TestFetchBlocksRedirectToPrivate (0.00s)
+=== RUN   TestFetchBlocksRedirectScheme
+--- PASS: TestFetchBlocksRedirectScheme (0.00s)
+=== RUN   TestFetchRejectsOversizeAndInvalidContent
+--- PASS: TestFetchRejectsOversizeAndInvalidContent (0.01s)
+=== RUN   TestIconLinks
+--- PASS: TestIconLinks (0.00s)
+=== RUN   TestFetchBlocksIconLinkToPrivate
+--- PASS: TestFetchBlocksIconLinkToPrivate (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/favicon	0.041s
+=== RUN   TestValidate
+=== RUN   TestValidate/png
+=== RUN   TestValidate/ico
+=== RUN   TestValidate/空文件
+=== RUN   TestValidate/html_伪装
+=== RUN   TestValidate/svg
+=== RUN   TestValidate/随机字节
+=== RUN   TestValidate/超尺寸
+=== RUN   TestValidate/png_头损坏
+=== RUN   TestValidate/太大
+--- PASS: TestValidate (0.00s)
+    --- PASS: TestValidate/png (0.00s)
+    --- PASS: TestValidate/ico (0.00s)
+    --- PASS: TestValidate/空文件 (0.00s)
+    --- PASS: TestValidate/html_伪装 (0.00s)
+    --- PASS: TestValidate/svg (0.00s)
+    --- PASS: TestValidate/随机字节 (0.00s)
+    --- PASS: TestValidate/超尺寸 (0.00s)
+    --- PASS: TestValidate/png_头损坏 (0.00s)
+    --- PASS: TestValidate/太大 (0.00s)
+=== RUN   TestStoreSaveReadDelete
+--- PASS: TestStoreSaveReadDelete (0.00s)
+=== RUN   TestStoreRejectsTraversalAndBadName
+--- PASS: TestStoreRejectsTraversalAndBadName (0.00s)
+=== RUN   TestDeleteForIDCleansOldVersions
+--- PASS: TestDeleteForIDCleansOldVersions (0.00s)
+=== RUN   TestStorePersistsAcrossReopen
+--- PASS: TestStorePersistsAcrossReopen (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/icon	0.018s
+=== RUN   TestValidateAddress
+--- PASS: TestValidateAddress (0.00s)
+=== RUN   TestDefaultTargetsSatisfyInvariant
+--- PASS: TestDefaultTargetsSatisfyInvariant (0.00s)
+=== RUN   TestNormalize
+--- PASS: TestNormalize (0.00s)
+=== RUN   TestStorePersistsAcrossReopen
+--- PASS: TestStorePersistsAcrossReopen (0.03s)
+=== RUN   TestStoreInvalidSaveDoesNotPartiallyWrite
+--- PASS: TestStoreInvalidSaveDoesNotPartiallyWrite (0.02s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/network	0.066s
+=== RUN   TestProbeSuccessAndHTTPError
+--- PASS: TestProbeSuccessAndHTTPError (0.00s)
+=== RUN   TestProbeDoesNotFollowRedirect
+--- PASS: TestProbeDoesNotFollowRedirect (0.00s)
+=== RUN   TestProbeTimeoutAndConnectionFailure
+--- PASS: TestProbeTimeoutAndConnectionFailure (0.25s)
+=== RUN   TestProbeBodyLimitAndInvalidTarget
+--- PASS: TestProbeBodyLimitAndInvalidTarget (0.00s)
+=== RUN   TestProbeDisabledDoesNotRequest
+--- PASS: TestProbeDisabledDoesNotRequest (0.00s)
+=== RUN   TestProbeFallsBackToHTTPSOnConnectionFailure
+--- PASS: TestProbeFallsBackToHTTPSOnConnectionFailure (0.00s)
+=== RUN   TestManagerDeduplicatesAndPersistsRun
+--- PASS: TestManagerDeduplicatesAndPersistsRun (0.10s)
+=== RUN   TestManagerSkipsDisabledTargets
+--- PASS: TestManagerSkipsDisabledTargets (0.08s)
+=== RUN   TestResultPersistsAndSurvivesReopen
+--- PASS: TestResultPersistsAndSurvivesReopen (0.03s)
+=== RUN   TestLatestInvalidatesChangedAndDisabledTargets
+--- PASS: TestLatestInvalidatesChangedAndDisabledTargets (0.03s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/probe	0.507s
+=== RUN   TestNormalizeURL
+=== RUN   TestNormalizeURL/空值
+=== RUN   TestNormalizeURL/大小写与末尾斜杠
+=== RUN   TestNormalizeURL/根路径归一
+=== RUN   TestNormalizeURL/默认端口去除
+=== RUN   TestNormalizeURL/非默认端口保留
+=== RUN   TestNormalizeURL/查询参数保留
+=== RUN   TestNormalizeURL/片段保留
+=== RUN   TestNormalizeURL/非_URL_文本小写
+=== RUN   TestNormalizeURL/http_默认端口
+=== RUN   TestNormalizeURL/LAN_地址
+=== RUN   TestNormalizeURL/仅主机
+--- PASS: TestNormalizeURL (0.00s)
+    --- PASS: TestNormalizeURL/空值 (0.00s)
+    --- PASS: TestNormalizeURL/大小写与末尾斜杠 (0.00s)
+    --- PASS: TestNormalizeURL/根路径归一 (0.00s)
+    --- PASS: TestNormalizeURL/默认端口去除 (0.00s)
+    --- PASS: TestNormalizeURL/非默认端口保留 (0.00s)
+    --- PASS: TestNormalizeURL/查询参数保留 (0.00s)
+    --- PASS: TestNormalizeURL/片段保留 (0.00s)
+    --- PASS: TestNormalizeURL/非_URL_文本小写 (0.00s)
+    --- PASS: TestNormalizeURL/http_默认端口 (0.00s)
+    --- PASS: TestNormalizeURL/LAN_地址 (0.00s)
+    --- PASS: TestNormalizeURL/仅主机 (0.00s)
+=== RUN   TestURLKeys
+--- PASS: TestURLKeys (0.00s)
+=== RUN   TestDetectFormat
+=== RUN   TestDetectFormat/HTML_doctype
+=== RUN   TestDetectFormat/HTML_dl_片段
+=== RUN   TestDetectFormat/LocalHub_JSON
+=== RUN   TestDetectFormat/Sun-Panel_JSON
+=== RUN   TestDetectFormat/显式_HTML
+--- PASS: TestDetectFormat (0.03s)
+    --- PASS: TestDetectFormat/HTML_doctype (0.00s)
+    --- PASS: TestDetectFormat/HTML_dl_片段 (0.00s)
+    --- PASS: TestDetectFormat/LocalHub_JSON (0.00s)
+    --- PASS: TestDetectFormat/Sun-Panel_JSON (0.00s)
+    --- PASS: TestDetectFormat/显式_HTML (0.00s)
+=== RUN   TestParseChromeAndEdgeHTML
+=== RUN   TestParseChromeAndEdgeHTML/Chrome
+=== RUN   TestParseChromeAndEdgeHTML/Edge
+--- PASS: TestParseChromeAndEdgeHTML (0.00s)
+    --- PASS: TestParseChromeAndEdgeHTML/Chrome (0.00s)
+    --- PASS: TestParseChromeAndEdgeHTML/Edge (0.00s)
+=== RUN   TestParseHTMLLocalHubAttrs
+--- PASS: TestParseHTMLLocalHubAttrs (0.00s)
+=== RUN   TestBuildHTMLRoundTrip
+--- PASS: TestBuildHTMLRoundTrip (0.00s)
+=== RUN   TestParseSunPanelNested
+--- PASS: TestParseSunPanelNested (0.00s)
+=== RUN   TestSunPanelRejectsInvalid
+--- PASS: TestSunPanelRejectsInvalid (0.00s)
+=== RUN   TestLocalHubJSONRoundTripWithIcon
+--- PASS: TestLocalHubJSONRoundTripWithIcon (0.00s)
+=== RUN   TestLocalHubJSONMissingIcon
+--- PASS: TestLocalHubJSONMissingIcon (0.00s)
+=== RUN   TestLocalHubJSONRejectsBadVersionAndOversize
+--- PASS: TestLocalHubJSONRejectsBadVersionAndOversize (0.00s)
+=== RUN   TestAnalyzeRecords
+--- PASS: TestAnalyzeRecords (0.00s)
+=== RUN   TestParseSunPanelGroupFolder
+--- PASS: TestParseSunPanelGroupFolder (0.00s)
+=== RUN   TestLocalHubJSONV1StillImports
+--- PASS: TestLocalHubJSONV1StillImports (0.00s)
+=== RUN   TestLocalHubJSONRootFolderRoundTrip
+--- PASS: TestLocalHubJSONRootFolderRoundTrip (0.00s)
+=== RUN   TestParseSunPanelUnnamedGroupWarns
+--- PASS: TestParseSunPanelUnnamedGroupWarns (0.00s)
+=== RUN   TestParseMinifiedNestedHTML
+--- PASS: TestParseMinifiedNestedHTML (0.00s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/transfer	0.061s

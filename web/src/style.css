@@ -4587,3 +4587,213 @@ img {
     gap: 4px 10px;
   }
 }
+
+/* ============ P6.2 WebDAV remote backup ============ */
+
+.backup-webdav-panel {
+  margin-top: 13px;
+}
+
+.backup-webdav-head {
+  align-items: center;
+}
+
+.backup-webdav-head-side {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.backup-webdav-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--muted-strong);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.backup-webdav-state[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.backup-webdav-state[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.backup-webdav-state[data-tone="warn"] { background: var(--accent-soft); color: var(--accent); }
+
+.backup-webdav-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-strong);
+  font-size: 11px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.backup-webdav-switch input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.backup-webdav-intro {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.backup-webdav-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 0 10px;
+}
+
+.backup-webdav-fields .backup-field {
+  margin-bottom: 0;
+}
+
+.backup-webdav-url {
+  grid-column: span 2;
+}
+
+.backup-webdav-status-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.backup-webdav-status-row > div:first-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.backup-webdav-status-row strong {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.backup-webdav-status-row span {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.backup-webdav-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.backup-run-remote {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.backup-remote-badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--muted-strong);
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.backup-remote-badge[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.backup-remote-badge[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.backup-remote-badge[data-tone="running"] { background: var(--accent-soft); color: var(--accent); }
+.backup-remote-badge[data-tone="warn"] { background: var(--accent-soft); color: var(--accent); }
+
+.backup-run-remote em {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--danger);
+  font-size: 9.5px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-run-remote-path {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-family: "SF Mono", "Cascadia Code", monospace;
+  font-size: 8.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-remote-error {
+  overflow-wrap: anywhere;
+  color: var(--danger) !important;
+}
+
+.backup-retry-button {
+  min-height: 24px;
+  padding: 4px 7px;
+  font-size: 9px;
+}
+
+@media (max-width: 900px) {
+  .backup-webdav-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .backup-webdav-url {
+    grid-column: span 2;
+  }
+
+  .backup-webdav-status-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .backup-webdav-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 520px) {
+  .backup-webdav-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .backup-webdav-url {
+    grid-column: span 1;
+  }
+
+  .backup-webdav-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .backup-webdav-head-side {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .backup-webdav-actions {
+    justify-content: stretch;
+  }
+
+  .backup-webdav-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}

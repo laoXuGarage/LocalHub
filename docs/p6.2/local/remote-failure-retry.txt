@@ -1,0 +1,7 @@
+P6.2 远程失败隔离与重试（11204）
+版本：20261128T150903Z-5e6f9fef
+本地状态：success；本地大小 4853；SHA-256 96b5ca72ec0a56b7cd26f347395a30e1cd28d4f88576fad7970526565c83085a
+远程状态：failed；错误：WebDAV 请求失败：Mkcol ... dial tcp 127.0.0.1:18095: connect: connection refused
+远程文件数：未增加，原有成功归档未被修改
+重试：POST /api/admin/backup/runs/20261128T150903Z-5e6f9fef/remote-retry -> 202 pending
+重试后：remote_status=success，remote_attempts=2；本地版本数仍为 4，未新增本地备份

@@ -176,7 +176,9 @@ func (s *Store) RecoverInterrupted(ctx context.Context, now time.Time) (int, err
 func (s *Store) GetRun(ctx context.Context, id string) (*Run, error) {
 	r, err := scanRun(s.DB.SQL.QueryRowContext(ctx, `
 		SELECT id, status, trigger, started_at, finished_at, file_name, size_bytes,
-		       sha256, schema_version, app_version, error
+		       sha256, schema_version, app_version, error,
+		       remote_status, remote_path, remote_started_at, remote_finished_at,
+		       remote_size_bytes, remote_sha256, remote_error, remote_attempt_at, remote_attempts
 		FROM backup_runs WHERE id = ?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -191,7 +193,9 @@ func scanRun(sc interface{ Scan(...any) error }) (*Run, error) {
 	var r Run
 	var status, trigger string
 	err := sc.Scan(&r.ID, &status, &trigger, &r.StartedAt, &r.FinishedAt, &r.FileName,
-		&r.SizeBytes, &r.SHA256, &r.SchemaVersion, &r.AppVersion, &r.Error)
+		&r.SizeBytes, &r.SHA256, &r.SchemaVersion, &r.AppVersion, &r.Error,
+		&r.RemoteStatus, &r.RemotePath, &r.RemoteStartedAt, &r.RemoteFinishedAt,
+		&r.RemoteSizeBytes, &r.RemoteSHA256, &r.RemoteError, &r.RemoteAttemptAt, &r.RemoteAttempts)
 	if err != nil {
 		return nil, err
 	}
@@ -204,7 +208,9 @@ func scanRun(sc interface{ Scan(...any) error }) (*Run, error) {
 func (s *Store) LastRun(ctx context.Context) (*Run, error) {
 	r, err := scanRun(s.DB.SQL.QueryRowContext(ctx, `
 		SELECT id, status, trigger, started_at, finished_at, file_name, size_bytes,
-		       sha256, schema_version, app_version, error
+		       sha256, schema_version, app_version, error,
+		       remote_status, remote_path, remote_started_at, remote_finished_at,
+		       remote_size_bytes, remote_sha256, remote_error, remote_attempt_at, remote_attempts
 		FROM backup_runs ORDER BY started_at DESC, created_at DESC LIMIT 1`))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -222,7 +228,9 @@ func (s *Store) ListRuns(ctx context.Context, limit int) ([]Run, error) {
 	}
 	rows, err := s.DB.SQL.QueryContext(ctx, `
 		SELECT id, status, trigger, started_at, finished_at, file_name, size_bytes,
-		       sha256, schema_version, app_version, error
+		       sha256, schema_version, app_version, error,
+		       remote_status, remote_path, remote_started_at, remote_finished_at,
+		       remote_size_bytes, remote_sha256, remote_error, remote_attempt_at, remote_attempts
 		FROM backup_runs ORDER BY started_at DESC, created_at DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("读取备份历史失败：%w", err)
@@ -246,7 +254,9 @@ func (s *Store) SuccessRuns(ctx context.Context, limit int) ([]Run, error) {
 	}
 	rows, err := s.DB.SQL.QueryContext(ctx, `
 		SELECT id, status, trigger, started_at, finished_at, file_name, size_bytes,
-		       sha256, schema_version, app_version, error
+		       sha256, schema_version, app_version, error,
+		       remote_status, remote_path, remote_started_at, remote_finished_at,
+		       remote_size_bytes, remote_sha256, remote_error, remote_attempt_at, remote_attempts
 		FROM backup_runs WHERE status = 'success'
 		ORDER BY finished_at DESC, started_at DESC LIMIT ?`, limit)
 	if err != nil {
@@ -268,6 +278,104 @@ func (s *Store) SuccessRuns(ctx context.Context, limit int) ([]Run, error) {
 func (s *Store) DeleteRun(ctx context.Context, id string) error {
 	if _, err := s.DB.SQL.ExecContext(ctx, `DELETE FROM backup_runs WHERE id = ? AND status = 'success'`, id); err != nil {
 		return fmt.Errorf("删除旧备份记录失败：%w", err)
+	}
+	return nil
+}
+
+// RecoverRemoteInterrupted 将重启前停在 uploading 的远程状态标为失败，不触碰本地 success。
+func (s *Store) RecoverRemoteInterrupted(ctx context.Context, now time.Time) (int, error) {
+	res, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'failed', remote_finished_at = ?, remote_error = ?
+		WHERE remote_status = 'uploading'`, ts(now), "服务重启，远程上传中断")
+	if err != nil {
+		return 0, fmt.Errorf("恢复中断远程上传失败：%w", err)
+	}
+	n, _ := res.RowsAffected()
+	return int(n), nil
+}
+
+// SetRemoteNotConfigured 在本地成功后、WebDAV 未启用时记录“未配置”，不发起网络请求。
+func (s *Store) SetRemoteNotConfigured(ctx context.Context, id string, now time.Time) error {
+	if _, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'not_configured', remote_path = '',
+			remote_started_at = '', remote_finished_at = '', remote_size_bytes = 0,
+			remote_sha256 = '', remote_error = '', remote_attempt_at = ?, remote_attempts = 0
+		WHERE id = ? AND status = 'success'`, ts(now), id); err != nil {
+		return fmt.Errorf("记录远程未配置状态失败：%w", err)
+	}
+	return nil
+}
+
+// PrepareRemote 在本地 success 后记录等待上传及目标路径。
+func (s *Store) PrepareRemote(ctx context.Context, id, remotePath string, now time.Time) error {
+	res, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'pending', remote_path = ?,
+			remote_started_at = '', remote_finished_at = '', remote_size_bytes = 0,
+			remote_sha256 = '', remote_error = '', remote_attempt_at = ?
+		WHERE id = ? AND status = 'success' AND remote_status IN ('', 'not_configured', 'failed', 'pending')`,
+		remotePath, ts(now), id)
+	if err != nil {
+		return fmt.Errorf("记录等待远程上传失败：%w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("备份记录 %s 不可进入等待上传状态", id)
+	}
+	return nil
+}
+
+// MarkRemoteUploading 原子占用该版本的上传状态；重复请求会得到 ErrRemoteBusy。
+func (s *Store) MarkRemoteUploading(ctx context.Context, id, remotePath string, now time.Time) (Run, error) {
+	res, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'uploading', remote_path = ?,
+			remote_started_at = ?, remote_finished_at = '', remote_error = '',
+			remote_attempt_at = ?, remote_attempts = remote_attempts + 1
+		WHERE id = ? AND status = 'success' AND remote_status IN ('pending', 'failed')`,
+		remotePath, ts(now), ts(now), id)
+	if err != nil {
+		return Run{}, fmt.Errorf("记录远程上传开始失败：%w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return Run{}, ErrRemoteBusy
+	}
+	run, err := s.GetRun(ctx, id)
+	if err != nil {
+		return Run{}, err
+	}
+	return *run, nil
+}
+
+// FinishRemoteSuccess 只更新远程字段；本地 status 保持不变。
+func (s *Store) FinishRemoteSuccess(ctx context.Context, id, remotePath string, size int64, sha string, now time.Time) error {
+	res, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'success', remote_path = ?,
+			remote_finished_at = ?, remote_size_bytes = ?, remote_sha256 = ?, remote_error = ''
+		WHERE id = ? AND status = 'success' AND remote_status = 'uploading'`,
+		remotePath, ts(now), size, sha, id)
+	if err != nil {
+		return fmt.Errorf("记录远程上传成功失败：%w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("备份记录 %s 不在上传中", id)
+	}
+	return nil
+}
+
+// FinishRemoteFailed 只更新远程字段；本地 success 与本地文件不会被修改。
+func (s *Store) FinishRemoteFailed(ctx context.Context, id, remotePath, reason string, now time.Time) error {
+	reason = strings.TrimSpace(reason)
+	if len([]rune(reason)) > 300 {
+		reason = string([]rune(reason)[:300])
+	}
+	res, err := s.DB.SQL.ExecContext(ctx, `
+		UPDATE backup_runs SET remote_status = 'failed', remote_path = ?,
+			remote_finished_at = ?, remote_error = ?
+		WHERE id = ? AND status = 'success' AND remote_status IN ('pending', 'uploading')`,
+		remotePath, ts(now), reason, id)
+	if err != nil {
+		return fmt.Errorf("记录远程上传失败失败：%w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("备份记录 %s 不可记录远程失败", id)
 	}
 	return nil
 }

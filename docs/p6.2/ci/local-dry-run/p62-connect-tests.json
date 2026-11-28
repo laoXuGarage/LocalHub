@@ -1,0 +1,14 @@
+{
+  "success": {
+    "ok": true,
+    "state": "connected",
+    "message": "连接成功，远程目录可访问",
+    "tested_at": "2026-11-28T15:23:45.58904846Z"
+  },
+  "wrong": {
+    "ok": false,
+    "state": "failed",
+    "message": "创建远程目录失败：认证或权限不足（HTTP 401）",
+    "tested_at": "2026-11-28T15:23:45.632930005Z"
+  }
+}

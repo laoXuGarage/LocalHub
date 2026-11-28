@@ -1,0 +1,36 @@
+{
+  "local": [
+    {
+      "file": "localhub-backup-20261128T150823Z-089c793b.tar.gz",
+      "size_bytes": 4198,
+      "sha256": "b0688288b2755fa9b3efd42cc34746e7714866435890c363e5ebb1db787294aa"
+    },
+    {
+      "file": "localhub-backup-20261128T150835Z-067d8a17.tar.gz",
+      "size_bytes": 4655,
+      "sha256": "1933cb25fa25fd3331646111988ddfbf3806652ce00658af9930d4e5ec9b3513"
+    },
+    {
+      "file": "localhub-backup-20261128T150903Z-5e6f9fef.tar.gz",
+      "size_bytes": 4853,
+      "sha256": "96b5ca72ec0a56b7cd26f347395a30e1cd28d4f88576fad7970526565c83085a"
+    }
+  ],
+  "remote": [
+    {
+      "file": "localhub-backup-20261128T150823Z-089c793b.tar.gz",
+      "size_bytes": 4198,
+      "sha256": "b0688288b2755fa9b3efd42cc34746e7714866435890c363e5ebb1db787294aa"
+    },
+    {
+      "file": "localhub-backup-20261128T150835Z-067d8a17.tar.gz",
+      "size_bytes": 4655,
+      "sha256": "1933cb25fa25fd3331646111988ddfbf3806652ce00658af9930d4e5ec9b3513"
+    },
+    {
+      "file": "localhub-backup-20261128T150903Z-5e6f9fef.tar.gz",
+      "size_bytes": 4853,
+      "sha256": "96b5ca72ec0a56b7cd26f347395a30e1cd28d4f88576fad7970526565c83085a"
+    }
+  ]
+}
