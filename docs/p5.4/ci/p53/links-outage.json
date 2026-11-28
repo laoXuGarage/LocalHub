@@ -1,9 +1,9 @@
 {
   "status": "connection_failed",
-  "checked_at": "2026-11-28T12:54:04Z",
+  "checked_at": "2026-11-28T13:24:13Z",
   "message": "无法连接 Docker 服务",
   "read_only": true,
   "containers": [],
   "missing": [],
-  "unlinked": 2
+  "unlinked": 3
 }

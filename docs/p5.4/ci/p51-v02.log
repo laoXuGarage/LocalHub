@@ -2,8 +2,8 @@
 Unable to find image 'curlimages/curl:8.11.1' locally
 8.11.1: Pulling from curlimages/curl
 4ca545ee6d5d: Pulling fs layer
-fa22e15491be: Pulling fs layer
 38a8310d387e: Pulling fs layer
+fa22e15491be: Pulling fs layer
 4ca545ee6d5d: Download complete
 38a8310d387e: Download complete
 fa22e15491be: Download complete
@@ -26,10 +26,10 @@ POST   /v1.52/containers/p51fixture/start                   -> 405 Method Not Al
 DELETE /v1.52/images/alpine:latest                          -> 405 Method Not Allowed 
 === read-only allowlist checks ===
 GET    /version                                             -> 200 {"Platform":{"Name":"Docker Engine - Community"},"Version":"29.4.2","ApiVersion":"1.54","MinAPIVersion":"1.40","Os":"linux","Arch":"amd64","
-GET    /containers/json                                     -> 200 [{"Id":"8371f8b29decf3efb6b18e2de855350187d97aa4100425f2d0556268a682698f","Names":["/zen_morse"],"Image":"curlimages/curl:8.11.1","ImageID":
+GET    /containers/json                                     -> 200 [{"Id":"5ed975b46dc72d253d111470070c0a1c19ac961db22c7fa52e26bd216c76ea7a","Names":["/pensive_haslett"],"Image":"curlimages/curl:8.11.1","Ima
 GET    /images/json                                         -> 403 Forbidden 
 GET    /containers/p51fixture/logs                          -> 403 Forbidden 
 pass=15 fail=0
 base_url=http://docker-socket-proxy:2375
-checked_at=2026-11-28T12:54:37Z
+checked_at=2026-11-28T13:24:11Z
 V-02 PASS: all write requests denied; read allowlist as expected

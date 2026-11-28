@@ -1,7 +1,7 @@
 {
   "running": "p52-running",
   "stopped": "p52-stopped",
-  "error": "p54-restarting",
+  "error": "p54-unhealthy",
   "unknown": "仅单元测试覆盖，未在真实 Docker 中构造",
   "counts": {
     "total": 6,

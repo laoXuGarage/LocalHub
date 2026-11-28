@@ -1,16 +1,16 @@
-CI run: 46146740489
-URL: https://github.com/laoXuHome/LocalHub/actions/runs/46146740489
-Commit: af22334f213bf6fef8b8305acd30942606028cfb
+CI run: 46149223919
+URL: https://github.com/laoXuHome/LocalHub/actions/runs/46149223919
+Commit: da17508e3ee91cb672a32317b807ecd18d79fd39
 Conclusion: success
-Created: 2026-11-28T12:51:43Z
-Updated: 2026-11-28T12:54:47Z
+Created: 2026-11-28T13:16:55Z
+Updated: 2026-11-28T13:19:42Z
 
 Jobs:
-- 前端构建: success (job 140984340222)
-- Go 质量与测试: success (job 140984340482)
-- P5.4 AMD64 集成验收: success (job 140984515477)
-- 多架构镜像与 T12 验证: success (job 140984515558)
+- 前端构建: success (job 140991886126)
+- Go 质量与测试: success (job 140991886381)
+- P5.4 AMD64 集成验收: success (job 140992111954)
+- 多架构镜像与 T12 验证: success (job 140992111986)
 
 Artifacts:
-- p54-verification-af22334f213bf6fef8b8305acd30942606028cfb (artifact 15263747282)
-- verification-af22334f213bf6fef8b8305acd30942606028cfb (artifact 15264111731)
+- p54-verification-da17508e3ee91cb672a32317b807ecd18d79fd39 (artifact 15264838686)
+- verification-da17508e3ee91cb672a32317b807ecd18d79fd39 (artifact 15265280331)

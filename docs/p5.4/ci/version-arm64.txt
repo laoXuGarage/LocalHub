@@ -1,1 +1,1 @@
-localhub v0.1.0-p0 commit=af22334f213bf6fef8b8305acd30942606028cfb build_time=2026-11-28T12:53:45Z
+localhub v0.1.0-p0 commit=da17508e3ee91cb672a32317b807ecd18d79fd39 build_time=2026-11-28T13:23:19Z

@@ -1,0 +1,5 @@
+{"time":"2026-11-28T21:23:48.128266645+08:00","level":"INFO","msg":"init 启动","role":"init","service":"localhub","pid":1,"euid":0,"egid":0,"data_dir":"/data","allowed_root":"/data","puid":1000,"pgid":1000,"allow_root":false}
+{"time":"2026-11-28T21:23:48.128403633+08:00","level":"INFO","msg":"数据目录校验通过","role":"init","service":"localhub","realpath":"/data","allowed_root":"/data"}
+{"time":"2026-11-28T21:23:48.128534844+08:00","level":"INFO","msg":"属主修正完成","role":"init","service":"localhub","uid":1000,"gid":1000,"recursive":false}
+{"time":"2026-11-28T21:23:48.128547447+08:00","level":"INFO","msg":"启动业务进程","role":"init","service":"localhub","exec":"/localhub","args":"--role=app","puid":1000,"pgid":1000}
+{"time":"2026-11-28T21:23:48.128791973+08:00","level":"ERROR","msg":"业务进程启动失败","role":"init","service":"localhub","error":"fork/exec /localhub: operation not permitted","code":"PRIVILEGE_DENIED","hint":"降权失败：切换到 PUID/PGID 需要 CAP_SETUID 与 CAP_SETGID，两者缺一不可；请勿使用 cap_drop: ALL"}

@@ -1,11 +1,11 @@
 {
   "status": "connected",
-  "checked_at": "2026-11-28T12:53:48Z",
+  "checked_at": "2026-11-28T13:23:57Z",
   "message": "Docker 容器列表已更新",
   "read_only": true,
   "containers": [
     {
-      "id": "901133423d14b0eb4e7c2073e44cc5743f039d778ce00a869bd5c463606b6b78",
+      "id": "989dcb59d9f46245e57e9da66b6222921629abd09119bb7dccce522abe93f6c6",
       "name": "p52-stopped",
       "status": "stopped",
       "bookmarks": [
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "id": "287dbf016a33ce2c12d6c2e35221271cc99ab828d2d46b90125ef156b062b9d3",
+      "id": "1bc5ecf4fbc3c0ed5e4b9167231e9971e47918c557f6d9d41a0d5a5e6f727c1d",
       "name": "p52-running",
       "status": "running",
       "bookmarks": [
@@ -31,20 +31,26 @@
       ]
     },
     {
-      "id": "d8f7e18723a18033fbf50fb9912a0772939cbe7b242b8b5daffa4e593e587e7f",
+      "id": "761dc1a36963c436ce95520db881e31daa0bda67fc92500070627326b904255c",
       "name": "localhub",
       "status": "running",
       "bookmarks": []
     },
     {
-      "id": "b64b876093ba287a932a250beeeabb0906e9f1fce3b727a731b3dfb15855a79e",
+      "id": "0bcaebe01cad5bce0013bb321001b91fedb0425f2938d41cbcbbb18fd763a1bc",
       "name": "localhub-docker-socket-proxy",
       "status": "running",
       "bookmarks": []
     },
     {
-      "id": "1323d581d1eabbaa605a8bbcaafef1a5559b540c78ed56ec91a77ac0457db362",
-      "name": "buildx_buildkit_builder-2b14951e-10e2-4a4f-bcbd-a889c19d21350",
+      "id": "c13b78c5d66aec7d7e6a95a855e29b23b93f8f9b402962a4f3c0b41d53322b10",
+      "name": "lh-arm64",
+      "status": "stopped",
+      "bookmarks": []
+    },
+    {
+      "id": "7e81ba748c6b7f24c0053eb5fd476c4df986b978fc84d18e81f84e1e8344f5f7",
+      "name": "buildx_buildkit_builder-65a7a4ca-24dd-4210-82eb-cdfbd3b2392f0",
       "status": "running",
       "bookmarks": []
     }

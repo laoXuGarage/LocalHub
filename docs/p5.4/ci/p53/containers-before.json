@@ -1,71 +1,71 @@
 {
   "status": "connected",
-  "checked_at": "2026-11-28T12:53:48Z",
+  "checked_at": "2026-11-28T13:23:57Z",
   "message": "Docker 容器列表已更新",
   "read_only": true,
   "refresh_interval_seconds": 30,
   "containers": [
     {
-      "id": "901133423d14b0eb4e7c2073e44cc5743f039d778ce00a869bd5c463606b6b78",
+      "id": "989dcb59d9f46245e57e9da66b6222921629abd09119bb7dccce522abe93f6c6",
       "name": "p52-stopped",
       "image": "alpine:3.20",
       "status": "stopped",
-      "created_at": "2026-11-28T12:53:48Z",
+      "created_at": "2026-11-28T13:23:57Z",
       "ports": [],
       "labels": {}
     },
     {
-      "id": "287dbf016a33ce2c12d6c2e35221271cc99ab828d2d46b90125ef156b062b9d3",
+      "id": "1bc5ecf4fbc3c0ed5e4b9167231e9971e47918c557f6d9d41a0d5a5e6f727c1d",
       "name": "p52-running",
       "image": "alpine:3.20",
       "status": "running",
-      "created_at": "2026-11-28T12:53:48Z",
-      "started_at": "2026-11-28T12:53:48Z",
+      "created_at": "2026-11-28T13:23:57Z",
+      "started_at": "2026-11-28T13:23:57Z",
       "ports": [],
       "labels": {}
     },
     {
-      "id": "d8f7e18723a18033fbf50fb9912a0772939cbe7b242b8b5daffa4e593e587e7f",
+      "id": "761dc1a36963c436ce95520db881e31daa0bda67fc92500070627326b904255c",
       "name": "localhub",
       "image": "localhub:amd64",
       "status": "running",
-      "created_at": "2026-11-28T12:53:45Z",
-      "started_at": "2026-11-28T12:53:45Z",
+      "created_at": "2026-11-28T13:23:54Z",
+      "started_at": "2026-11-28T13:23:54Z",
       "ports": [
-        "*:18091->11030/tcp",
-        "*:18091->11030/tcp"
+        "*:18090->11030/tcp",
+        "*:18090->11030/tcp"
       ],
       "labels": {
-        "com.docker.compose.config-hash": "0f6db0288a5f251931b4a7c7578edf456deaba10ab1f9b14b986602fe360098f",
+        "com.docker.compose.config-hash": "f0f068f20bb61a9dfc37b1e6a59208cec59b010186d40d460784c6314f3979f4",
         "com.docker.compose.container-number": "1",
         "com.docker.compose.depends_on": "docker-socket-proxy:service_started:false",
-        "com.docker.compose.image": "sha256:1cfda2b210014470201786cf0fdd64d6ba193127ca055a9c7eb1c0764d7caca4",
+        "com.docker.compose.image": "sha256:ae7138d7835b4986d64f4c1a007c4a671f50f4d75eca299956bb6fe8765d115c",
         "com.docker.compose.oneoff": "False",
         "com.docker.compose.project": "localhub",
         "com.docker.compose.project.config_files": "/home/runner/work/LocalHub/LocalHub/docker-compose.yml",
         "com.docker.compose.project.working_dir": "/home/runner/work/LocalHub/LocalHub",
         "com.docker.compose.service": "localhub",
         "com.docker.compose.version": "5.1.3",
-        "org.opencontainers.image.created": "2026-11-28T12:52:52Z",
+        "org.opencontainers.image.created": "2026-11-28T13:22:42Z",
         "org.opencontainers.image.description": "本地优先的 NAS 书签与服务面板（P0 基础设施）",
-        "org.opencontainers.image.revision": "af22334f213bf6fef8b8305acd30942606028cfb",
+        "org.opencontainers.image.revision": "da17508e3ee91cb672a32317b807ecd18d79fd39",
         "org.opencontainers.image.source": "https://github.com/laoXuHome/LocalHub",
         "org.opencontainers.image.title": "LocalHub",
         "org.opencontainers.image.version": "v0.1.0-p0"
       }
     },
     {
-      "id": "b64b876093ba287a932a250beeeabb0906e9f1fce3b727a731b3dfb15855a79e",
+      "id": "0bcaebe01cad5bce0013bb321001b91fedb0425f2938d41cbcbbb18fd763a1bc",
       "name": "localhub-docker-socket-proxy",
       "image": "wollomatic/socket-proxy:1.14.0",
       "status": "running",
-      "created_at": "2026-11-28T12:53:45Z",
-      "started_at": "2026-11-28T12:53:45Z",
+      "created_at": "2026-11-28T13:23:54Z",
+      "started_at": "2026-11-28T13:23:54Z",
       "ports": [
         "2375/tcp"
       ],
       "labels": {
-        "com.docker.compose.config-hash": "f1d49b6d38ac76f305319a853ee2cbd4708b8c6735beb5e22d7e88fabc79d8a5",
+        "com.docker.compose.config-hash": "9325244203dbde160806e7199832a287a1192f85eb90c07d7f62705fb3339251",
         "com.docker.compose.container-number": "1",
         "com.docker.compose.depends_on": "",
         "com.docker.compose.image": "sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045",
@@ -84,20 +84,37 @@
       }
     },
     {
-      "id": "1323d581d1eabbaa605a8bbcaafef1a5559b540c78ed56ec91a77ac0457db362",
-      "name": "buildx_buildkit_builder-2b14951e-10e2-4a4f-bcbd-a889c19d21350",
+      "id": "c13b78c5d66aec7d7e6a95a855e29b23b93f8f9b402962a4f3c0b41d53322b10",
+      "name": "lh-arm64",
+      "image": "localhub:arm64",
+      "status": "stopped",
+      "created_at": "2026-11-28T13:23:50Z",
+      "started_at": "2026-11-28T13:23:50Z",
+      "ports": [],
+      "labels": {
+        "org.opencontainers.image.created": "2026-11-28T13:23:19Z",
+        "org.opencontainers.image.description": "本地优先的 NAS 书签与服务面板（P0 基础设施）",
+        "org.opencontainers.image.revision": "da17508e3ee91cb672a32317b807ecd18d79fd39",
+        "org.opencontainers.image.source": "https://github.com/laoXuHome/LocalHub",
+        "org.opencontainers.image.title": "LocalHub",
+        "org.opencontainers.image.version": "v0.1.0-p0"
+      }
+    },
+    {
+      "id": "7e81ba748c6b7f24c0053eb5fd476c4df986b978fc84d18e81f84e1e8344f5f7",
+      "name": "buildx_buildkit_builder-65a7a4ca-24dd-4210-82eb-cdfbd3b2392f0",
       "image": "moby/buildkit:buildx-stable-1",
       "status": "running",
-      "created_at": "2026-11-28T12:52:51Z",
-      "started_at": "2026-11-28T12:52:51Z",
+      "created_at": "2026-11-28T13:22:42Z",
+      "started_at": "2026-11-28T13:22:42Z",
       "ports": [],
       "labels": {}
     }
   ],
   "counts": {
-    "total": 5,
+    "total": 6,
     "running": 4,
-    "stopped": 1,
+    "stopped": 2,
     "error": 0,
     "unknown": 0
   }

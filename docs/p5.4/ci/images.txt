@@ -1,5 +1,5 @@
-localhub:arm64 15174d7fb777 5.27MB
-localhub:amd64 ece9b4bab91b 22.4MB
+localhub:arm64 087d2d5e1df8 5.27MB
+localhub:amd64 ae7138d7835b 22.4MB
 ghcr.io/github/gh-aw-mcpg:latest 3223d0c57522 270MB
 ghcr.io/github/gh-aw-firewall/squid:latest 00fa6db859de 85.4MB
 ghcr.io/github/gh-aw-firewall/agent:latest 271aa6f147ef 1.47GB

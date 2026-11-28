@@ -4,8 +4,8 @@
 |---|---|---|---|
 | P5.1 | LocalHub 只通过 Socket Proxy 访问 Docker API | 通过；Compose 仅 Proxy 挂载 `/var/run/docker.sock:ro` | `docs/p5.1-docker-proxy.md`、`ci/p54/compose-config.txt` |
 | P5.1 | LocalHub 不挂载/不直接访问 Socket | 通过；`docker-compose.yml` 中 LocalHub 无 Socket volume | `ci/p54/compose-config.txt` |
-| P5.1 | Proxy 只读最小权限 | 通过；GET `version/_ping/containers`，写方法未配置 | `ci/p51-v02.log`、`ci/p51-v02/v02-matrix.txt` |
-| P5.1 | Docker 写操作全部拒绝 | 15 PASS / 0 FAIL | `ci/p51-v02.log` |
+| P5.1 | Proxy 只读最小权限 | 通过；GET `version/_ping/containers`，写方法未配置 | `ci/p54/p51-v02.log`、`ci/p54/v02/v02-matrix.txt` |
+| P5.1 | Docker 写操作全部拒绝 | 15 PASS / 0 FAIL | `ci/p54/p51-v02.log` |
 | P5.1 | 连接状态、错误提示、恢复 | 通过；connected → connection_failed → connected | `ci/p54/p5.4-outage.json`、`ci/p53/links-recovered.json` |
 | P5.1 | Docker 不可用不影响其他模块 | 通过；health/bookmarks/auth 均 200 | `ci/p54/p5.4-outage.json`、`ci/p51-outage.log` |
 | P5.2 | 发现运行与停止容器 | 通过；真实 p52-running / p52-stopped | `ci/p53/containers-before.json` |

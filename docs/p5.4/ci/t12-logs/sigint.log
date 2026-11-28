@@ -1,0 +1,14 @@
+{"time":"2026-11-28T21:23:48.884824236+08:00","level":"INFO","msg":"init 启动","role":"init","service":"localhub","pid":1,"euid":0,"egid":0,"data_dir":"/data","allowed_root":"/data","puid":1000,"pgid":1000,"allow_root":false}
+{"time":"2026-11-28T21:23:48.884935936+08:00","level":"INFO","msg":"数据目录校验通过","role":"init","service":"localhub","realpath":"/data","allowed_root":"/data"}
+{"time":"2026-11-28T21:23:48.885058134+08:00","level":"INFO","msg":"属主修正完成","role":"init","service":"localhub","uid":1000,"gid":1000,"recursive":false}
+{"time":"2026-11-28T21:23:48.885070761+08:00","level":"INFO","msg":"启动业务进程","role":"init","service":"localhub","exec":"/localhub","args":"--role=app","puid":1000,"pgid":1000}
+{"time":"2026-11-28T21:23:48.88550453+08:00","level":"INFO","msg":"业务进程已启动","role":"init","service":"localhub","app_pid":12,"puid":1000,"pgid":1000}
+{"time":"2026-11-28T21:23:48.887473492+08:00","level":"INFO","msg":"app 启动","role":"app","service":"localhub","pid":12,"uid":1000,"gid":1000,"version":"v0.1.0-p0 (da17508e3ee91cb672a32317b807ecd18d79fd39)","data_realpath":"/data","tz":"Asia/Shanghai"}
+{"time":"2026-11-28T21:23:48.895548567+08:00","level":"INFO","msg":"数据库就绪","role":"app","service":"localhub","path":"/data/localhub.db","schema_version":8}
+{"time":"2026-11-28T21:23:48.895686902+08:00","level":"WARN","msg":"管理员尚未初始化","role":"app","service":"localhub","code":"ADMIN_NOT_INITIALIZED","hint":"设置 LOCALHUB_ADMIN_PASSWORD（12-72 字节）后重启容器完成首次初始化；已初始化后该变量可移除"}
+{"time":"2026-11-28T21:23:48.89607787+08:00","level":"INFO","msg":"HTTP 服务监听","role":"app","service":"localhub","addr":"0.0.0.0:11030"}
+{"time":"2026-11-28T21:23:48.896792687+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/health","status":200,"duration":87306}
+{"time":"2026-11-28T21:23:48.915128795+08:00","level":"INFO","msg":"收到信号，转发给业务进程","role":"init","service":"localhub","signal":"interrupt","app_pid":12}
+{"time":"2026-11-28T21:23:48.915238026+08:00","level":"INFO","msg":"收到信号，开始优雅关闭","role":"app","service":"localhub","signal":"interrupt"}
+{"time":"2026-11-28T21:23:48.915348545+08:00","level":"INFO","msg":"HTTP 服务已关闭","role":"app","service":"localhub"}
+{"time":"2026-11-28T21:23:48.918441411+08:00","level":"INFO","msg":"业务进程正常退出","role":"init","service":"localhub","exit_code":0}
