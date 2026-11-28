@@ -67,6 +67,17 @@ export function UserIcon(props: IconProps) {
   )
 }
 
+
+export function ArchiveIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 7.5h16v12H4z" />
+      <path d="M3 4.5h18v3H3z" />
+      <path d="M9.5 11.5h5" />
+    </Svg>
+  )
+}
+
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <Svg {...props}>

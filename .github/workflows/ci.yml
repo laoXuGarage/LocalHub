@@ -187,6 +187,95 @@ jobs:
           path: ci-artifacts
           if-no-files-found: warn
 
+  p61:
+    name: P6.1 AMD64 本地备份验收
+    needs: [go, web, p54]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: 构建 linux/amd64 镜像
+        run: |
+          docker buildx build --platform linux/amd64 --load \
+            --build-arg VERSION="$VERSION" \
+            --build-arg COMMIT="${{ github.sha }}" \
+            --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --cache-from type=gha,scope=amd64 --cache-to type=gha,mode=max,scope=amd64 \
+            -t localhub:amd64 .
+      - name: Compose 启动与健康检查
+        run: |
+          rm -rf .p61-compose && mkdir -p .p61-compose ci-artifacts/p61
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18092
+          export LOCALHUB_DATA_DIR="$PWD/.p61-compose"
+          export LOCALHUB_ADMIN_PASSWORD="P61-Smoke-Passw0rd!2026"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose config > ci-artifacts/p61/compose-config.txt
+          docker compose up -d 2>&1 | tee ci-artifacts/p61/compose-up.txt
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 2 -o ci-artifacts/p61/health.json -w '%{http_code}' http://127.0.0.1:18092/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker compose ps -a | tee ci-artifacts/p61/compose-ps.txt
+          echo "p61 /health HTTP $code" | tee ci-artifacts/p61/health.txt
+          test "$code" = "200"
+      - name: P6.1 真实备份验收
+        env:
+          P61_BASE: http://127.0.0.1:18092
+          P61_ARTIFACT_DIR: ci-artifacts/p61
+          LOCALHUB_ADMIN_PASSWORD: P61-Smoke-Passw0rd!2026
+        run: |
+          P61_DATA_DIR="$PWD/.p61-compose" python3 scripts/p61-ci.py verify 2>&1 | tee ci-artifacts/p61/verify.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: 容器重启持久化
+        env:
+          P61_BASE: http://127.0.0.1:18092
+          P61_ARTIFACT_DIR: ci-artifacts/p61
+          LOCALHUB_ADMIN_PASSWORD: P61-Smoke-Passw0rd!2026
+        run: |
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18092
+          export LOCALHUB_DATA_DIR="$PWD/.p61-compose"
+          export LOCALHUB_ADMIN_PASSWORD="P61-Smoke-Passw0rd!2026"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose restart >/dev/null 2>&1
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 2 -o ci-artifacts/p61/health-restart.json -w '%{http_code}' http://127.0.0.1:18092/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          echo "after restart /health HTTP $code" | tee -a ci-artifacts/p61/health.txt
+          test "$code" = "200"
+          P61_DATA_DIR="$PWD/.p61-compose" python3 scripts/p61-ci.py after-restart 2>&1 | tee -a ci-artifacts/p61/verify.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: 清理与日志
+        if: always()
+        run: |
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18092
+          export LOCALHUB_DATA_DIR="$PWD/.p61-compose"
+          export LOCALHUB_ADMIN_PASSWORD="P61-Smoke-Passw0rd!2026"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose logs --no-color localhub > ci-artifacts/p61/app.log 2>&1 || true
+          docker compose down 2>&1 | tee -a ci-artifacts/p61/compose-up.txt || true
+      - name: 上传 P6.1 验收记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p61-verification-${{ github.sha }}
+          path: ci-artifacts
+          if-no-files-found: warn
+
   image:
     name: 多架构镜像与 T12 验证
     needs: [go, web]

@@ -1,0 +1,142 @@
+{"time":"2026-11-28T22:20:47.814134422+08:00","level":"INFO","msg":"app 启动","role":"app","service":"localhub","pid":22938,"uid":1234,"gid":1234,"version":"dev (unknown)","data_realpath":"/tmp/p61-ci-data","tz":"Asia/Singapore"}
+{"time":"2026-11-28T22:20:47.818062998+08:00","level":"INFO","msg":"数据库就绪","role":"app","service":"localhub","path":"/tmp/p61-ci-data/localhub.db","schema_version":9}
+{"time":"2026-11-28T22:20:47.818198831+08:00","level":"WARN","msg":"管理员已存在，忽略 LOCALHUB_ADMIN_PASSWORD（不会覆盖已有账户）","role":"app","service":"localhub"}
+{"time":"2026-11-28T22:20:47.820935494+08:00","level":"INFO","msg":"HTTP 服务监听","role":"app","service":"localhub","addr":"127.0.0.1:11203"}
+{"time":"2026-11-28T22:20:50.136101509+08:00","level":"INFO","msg":"管理员登录成功","role":"app","service":"localhub","username":"admin","ip":"127.0.0.1","session_expires_at":"2026-11-29T10:20:49+08:00"}
+{"time":"2026-11-28T22:20:50.13621018+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/auth/login","status":200,"duration":218643395}
+{"time":"2026-11-28T22:20:50.141952009+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2975512}
+{"time":"2026-11-28T22:20:50.143600333+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":659252}
+{"time":"2026-11-28T22:20:51.019547377+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":401,"duration":269741}
+{"time":"2026-11-28T22:20:51.019837075+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":401,"duration":166896}
+{"time":"2026-11-28T22:20:56.018070487+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":401,"duration":256861}
+{"time":"2026-11-28T22:20:56.018227662+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":401,"duration":270315}
+{"time":"2026-11-28T22:21:01.018300062+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":401,"duration":207740}
+{"time":"2026-11-28T22:21:01.020578564+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":401,"duration":786887}
+{"time":"2026-11-28T22:21:01.806148205+08:00","level":"INFO","msg":"管理员登录成功","role":"app","service":"localhub","username":"admin","ip":"127.0.0.1","session_expires_at":"2026-11-29T10:21:01+08:00"}
+{"time":"2026-11-28T22:21:01.806193035+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/auth/login","status":200,"duration":218229301}
+{"time":"2026-11-28T22:21:01.829115906+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2901231}
+{"time":"2026-11-28T22:21:06.01803637+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":401,"duration":188230}
+{"time":"2026-11-28T22:21:06.019582848+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":401,"duration":154764}
+{"time":"2026-11-28T22:21:06.5943024+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"PUT","path":"/api/admin/backup/settings","status":200,"duration":2096295}
+{"time":"2026-11-28T22:21:11.018854153+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":401,"duration":539441}
+{"time":"2026-11-28T22:21:11.019010592+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":401,"duration":690455}
+{"time":"2026-11-28T22:21:11.906117793+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/network/targets","status":200,"duration":677251}
+{"time":"2026-11-28T22:21:15.621982144+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/","status":200,"duration":6686552}
+{"time":"2026-11-28T22:21:15.641667271+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/assets/index-CAmveNXd.js","status":200,"duration":525911}
+{"time":"2026-11-28T22:21:15.644646417+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/assets/index-C_EFXkbA.css","status":200,"duration":230106}
+{"time":"2026-11-28T22:21:15.696679961+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/network/targets","status":200,"duration":429836}
+{"time":"2026-11-28T22:21:15.702853094+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":464431}
+{"time":"2026-11-28T22:21:15.703038447+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/auth/status","status":200,"duration":96598}
+{"time":"2026-11-28T22:21:15.705190321+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":2085067}
+{"time":"2026-11-28T22:21:15.714721078+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/","status":200,"duration":40493}
+{"time":"2026-11-28T22:21:15.829550777+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/1/icon","status":200,"duration":390945}
+{"time":"2026-11-28T22:21:25.100997428+08:00","level":"INFO","msg":"管理员登录成功","role":"app","service":"localhub","username":"admin","ip":"127.0.0.1","session_expires_at":"2026-11-29T10:21:24+08:00"}
+{"time":"2026-11-28T22:21:25.101050812+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/auth/login","status":200,"duration":248419525}
+{"time":"2026-11-28T22:21:25.1124258+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/auth/status","status":200,"duration":200169}
+{"time":"2026-11-28T22:21:25.116429076+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":497411}
+{"time":"2026-11-28T22:21:25.11678516+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":878805}
+{"time":"2026-11-28T22:21:29.860678303+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":366051}
+{"time":"2026-11-28T22:21:29.863551118+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4124854}
+{"time":"2026-11-28T22:21:34.860646752+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":365605}
+{"time":"2026-11-28T22:21:34.861904334+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3171144}
+{"time":"2026-11-28T22:21:39.859487525+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":839710}
+{"time":"2026-11-28T22:21:39.863665903+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4904538}
+{"time":"2026-11-28T22:21:44.860143467+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":401535}
+{"time":"2026-11-28T22:21:44.86208447+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3151638}
+{"time":"2026-11-28T22:21:49.860325697+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":594320}
+{"time":"2026-11-28T22:21:49.862069877+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3514454}
+{"time":"2026-11-28T22:21:54.860165091+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":888752}
+{"time":"2026-11-28T22:21:54.861969915+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2954409}
+{"time":"2026-11-28T22:21:59.861020407+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":1256891}
+{"time":"2026-11-28T22:21:59.864460177+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":5218101}
+{"time":"2026-11-28T22:22:04.860137954+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":532514}
+{"time":"2026-11-28T22:22:04.86323787+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4218352}
+{"time":"2026-11-28T22:22:09.862704544+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":1630871}
+{"time":"2026-11-28T22:22:09.865071844+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3298577}
+{"time":"2026-11-28T22:22:14.581722031+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":1121743}
+{"time":"2026-11-28T22:22:14.591009495+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142214Z-dfce5094","trigger":"manual"}
+{"time":"2026-11-28T22:22:14.593499663+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3006449}
+{"time":"2026-11-28T22:22:14.605193028+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":12949417}
+{"time":"2026-11-28T22:22:14.662078173+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":484708}
+{"time":"2026-11-28T22:22:14.669607047+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":7199843}
+{"time":"2026-11-28T22:22:15.720886631+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142214Z-dfce5094","size":50353417,"icons":2}
+{"time":"2026-11-28T22:22:15.723056353+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141944Z-e5f2edd9","file":"localhub-backup-20261128T141944Z-e5f2edd9.tar.gz"}
+{"time":"2026-11-28T22:22:15.831674622+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/network/targets","status":200,"duration":346735}
+{"time":"2026-11-28T22:22:19.66136872+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":839619}
+{"time":"2026-11-28T22:22:19.663760415+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3433295}
+{"time":"2026-11-28T22:22:24.661440961+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":943650}
+{"time":"2026-11-28T22:22:24.662720012+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3169118}
+{"time":"2026-11-28T22:22:26.509756622+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":520894}
+{"time":"2026-11-28T22:22:26.513074883+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2195127}
+{"time":"2026-11-28T22:22:26.518947442+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":498485}
+{"time":"2026-11-28T22:22:26.519669045+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":295106}
+{"time":"2026-11-28T22:22:26.520633585+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142226Z-727ce134","trigger":"manual"}
+{"time":"2026-11-28T22:22:26.542460049+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142226Z-727ce134","size":5483,"icons":1}
+{"time":"2026-11-28T22:22:26.544098909+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141945Z-e837095b","file":"localhub-backup-20261128T141945Z-e837095b.tar.gz"}
+{"time":"2026-11-28T22:22:26.721281146+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":598934}
+{"time":"2026-11-28T22:22:26.722887598+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":737109}
+{"time":"2026-11-28T22:22:26.724222546+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":456439}
+{"time":"2026-11-28T22:22:26.724470579+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142226Z-44bbed13","trigger":"manual"}
+{"time":"2026-11-28T22:22:26.74675026+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142226Z-44bbed13","size":5481,"icons":1}
+{"time":"2026-11-28T22:22:26.748405842+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141945Z-b01c0bf6","file":"localhub-backup-20261128T141945Z-b01c0bf6.tar.gz"}
+{"time":"2026-11-28T22:22:26.925957434+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":582738}
+{"time":"2026-11-28T22:22:26.926936774+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":274646}
+{"time":"2026-11-28T22:22:26.927738869+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":345035}
+{"time":"2026-11-28T22:22:26.929177457+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142226Z-6f70053f","trigger":"manual"}
+{"time":"2026-11-28T22:22:26.950589316+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142226Z-6f70053f","size":5488,"icons":1}
+{"time":"2026-11-28T22:22:26.952329732+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141945Z-eb2b4a2c","file":"localhub-backup-20261128T141945Z-eb2b4a2c.tar.gz"}
+{"time":"2026-11-28T22:22:27.129168362+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":488091}
+{"time":"2026-11-28T22:22:27.130379325+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":414329}
+{"time":"2026-11-28T22:22:27.131868672+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":402871}
+{"time":"2026-11-28T22:22:27.132256114+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142227Z-7605dc24","trigger":"manual"}
+{"time":"2026-11-28T22:22:27.155500253+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142227Z-7605dc24","size":5503,"icons":1}
+{"time":"2026-11-28T22:22:27.157077002+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141945Z-37d9ae55","file":"localhub-backup-20261128T141945Z-37d9ae55.tar.gz"}
+{"time":"2026-11-28T22:22:27.333189105+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":477963}
+{"time":"2026-11-28T22:22:27.334269047+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":397724}
+{"time":"2026-11-28T22:22:27.335733497+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":457158}
+{"time":"2026-11-28T22:22:27.336283484+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142227Z-14b8f3c3","trigger":"manual"}
+{"time":"2026-11-28T22:22:27.357432793+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142227Z-14b8f3c3","size":5511,"icons":1}
+{"time":"2026-11-28T22:22:27.359223946+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T141945Z-02dac979","file":"localhub-backup-20261128T141945Z-02dac979.tar.gz"}
+{"time":"2026-11-28T22:22:27.537223519+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":410552}
+{"time":"2026-11-28T22:22:27.538135937+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":271107}
+{"time":"2026-11-28T22:22:27.538849834+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":306781}
+{"time":"2026-11-28T22:22:27.540242503+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142227Z-ff1c9164","trigger":"manual"}
+{"time":"2026-11-28T22:22:27.560160487+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142227Z-ff1c9164","size":5501,"icons":1}
+{"time":"2026-11-28T22:22:27.561424959+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T142039Z-be163ff5","file":"localhub-backup-20261128T142039Z-be163ff5.tar.gz"}
+{"time":"2026-11-28T22:22:27.740189968+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":454743}
+{"time":"2026-11-28T22:22:27.741389561+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":382924}
+{"time":"2026-11-28T22:22:27.742565447+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":312503}
+{"time":"2026-11-28T22:22:27.743015232+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261128T142227Z-b110dab9","trigger":"manual"}
+{"time":"2026-11-28T22:22:27.763072866+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261128T142227Z-b110dab9","size":5486,"icons":1}
+{"time":"2026-11-28T22:22:27.768225209+08:00","level":"INFO","msg":"清理旧备份版本","role":"app","service":"localhub","id":"20261128T142214Z-dfce5094","file":"localhub-backup-20261128T142214Z-dfce5094.tar.gz"}
+{"time":"2026-11-28T22:22:27.944307874+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":597669}
+{"time":"2026-11-28T22:22:27.947184355+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":1980118}
+{"time":"2026-11-28T22:22:29.660870021+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":419697}
+{"time":"2026-11-28T22:22:29.663965421+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3603388}
+{"time":"2026-11-28T22:22:34.659594033+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":492467}
+{"time":"2026-11-28T22:22:34.663429393+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4269448}
+{"time":"2026-11-28T22:22:39.660617562+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":398950}
+{"time":"2026-11-28T22:22:39.664807135+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4654969}
+{"time":"2026-11-28T22:22:44.660915911+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":353706}
+{"time":"2026-11-28T22:22:44.662057368+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2629758}
+{"time":"2026-11-28T22:22:49.660355454+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":343399}
+{"time":"2026-11-28T22:22:49.664234807+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3766079}
+{"time":"2026-11-28T22:22:54.659936636+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":527141}
+{"time":"2026-11-28T22:22:54.661777988+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2308685}
+{"time":"2026-11-28T22:22:59.660680115+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":483386}
+{"time":"2026-11-28T22:22:59.663284062+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3700554}
+{"time":"2026-11-28T22:23:04.660481535+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":491725}
+{"time":"2026-11-28T22:23:04.665603937+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":5610107}
+{"time":"2026-11-28T22:23:09.66022131+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":428817}
+{"time":"2026-11-28T22:23:09.663781364+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":3465206}
+{"time":"2026-11-28T22:23:14.660439987+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":814861}
+{"time":"2026-11-28T22:23:14.664500717+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":5003377}
+{"time":"2026-11-28T22:23:15.963283411+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/network/targets","status":200,"duration":411358}
+{"time":"2026-11-28T22:23:19.661002361+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":606826}
+{"time":"2026-11-28T22:23:19.663617248+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4449362}
+{"time":"2026-11-28T22:23:24.660659312+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":418751}
+{"time":"2026-11-28T22:23:24.662484887+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2724597}
+{"time":"2026-11-28T22:23:29.659784047+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":399103}
+{"time":"2026-11-28T22:23:29.663668189+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":4396775}
+{"time":"2026-11-28T22:23:34.659885095+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":308495}
+{"time":"2026-11-28T22:23:34.662028959+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/overview","status":200,"duration":2946223}

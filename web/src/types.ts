@@ -200,3 +200,64 @@ export type DockerBookmarkLinks = {
   missing: DockerMissingLink[]
   unlinked: number
 }
+
+// P6.1 本地备份。状态与版本信息来自 backup_runs；不包含密码或会话。
+export type BackupStatus = 'running' | 'success' | 'failed'
+export type BackupTrigger = 'manual' | 'daily' | 'weekly' | 'interval'
+export type BackupScheduleMode = BackupTrigger | 'manual'
+
+export type BackupSettings = {
+  backup_dir: string
+  retention: number
+  schedule_mode: BackupScheduleMode
+  schedule_time: string
+  schedule_weekday: number
+  interval_minutes: number
+  last_auto_at?: string
+  updated_at: string
+}
+
+export type BackupRun = {
+  id: string
+  status: BackupStatus
+  trigger: BackupTrigger
+  started_at: string
+  finished_at?: string
+  file_name?: string
+  size_bytes: number
+  sha256?: string
+  schema_version: number
+  app_version?: string
+  error?: string
+}
+
+export type BackupDirectoryStatus = {
+  path: string
+  exists: boolean
+  writable: boolean
+  error?: string
+}
+
+export type BackupOverview = {
+  settings: BackupSettings
+  directory: BackupDirectoryStatus
+  last_run?: BackupRun
+  running?: BackupRun
+  next_run_at?: string
+  timezone: string
+  success_count: number
+  failed_count: number
+  history_limit: number
+  backup_format: string
+}
+
+export type BackupRunsResponse = {
+  items: BackupRun[]
+  total: number
+  limit: number
+}
+
+export type BackupSettingsInput = Pick<
+  BackupSettings,
+  'backup_dir' | 'retention' | 'schedule_mode' | 'schedule_time' | 'schedule_weekday' | 'interval_minutes'
+>

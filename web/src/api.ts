@@ -1,5 +1,10 @@
 import type {
   AuthStatus,
+  BackupOverview,
+  BackupRun,
+  BackupRunsResponse,
+  BackupSettings,
+  BackupSettingsInput,
   Bookmark,
   BookmarkInput,
   BookmarksResponse,
@@ -156,4 +161,21 @@ export function triggerNetworkProbe(): Promise<NetworkProbeRun> {
 
 export function loadNetworkProbeRun(id: string, signal?: AbortSignal): Promise<NetworkProbeRun> {
   return getJSON<NetworkProbeRun>(`/api/admin/network/probes/${encodeURIComponent(id)}`, signal)
+}
+
+// P6.1 本地备份：全部写操作由后端 requireAdmin 校验，前端只做入口收敛。
+export function loadBackupOverview(signal?: AbortSignal): Promise<BackupOverview> {
+  return getJSON<BackupOverview>('/api/admin/backup/overview', signal)
+}
+
+export function loadBackupRuns(signal?: AbortSignal): Promise<BackupRunsResponse> {
+  return getJSON<BackupRunsResponse>('/api/admin/backup/runs', signal)
+}
+
+export function runBackup(): Promise<BackupRun> {
+  return postJSON<BackupRun>('/api/admin/backup/run', {})
+}
+
+export function saveBackupSettings(input: BackupSettingsInput): Promise<BackupSettings> {
+  return sendJSON<BackupSettings>('/api/admin/backup/settings', 'PUT', input)
 }

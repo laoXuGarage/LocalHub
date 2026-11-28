@@ -1,0 +1,7 @@
+{
+  "failed_id": "20261128T141943Z-db986c93",
+  "error": "备份目录不可写：创建探测文件失败：open /tmp/p61-ci-data/backups/.writetest-d7fcfb2677169546: permission denied",
+  "success_count": 7,
+  "health": 200,
+  "bookmarks": 200
+}

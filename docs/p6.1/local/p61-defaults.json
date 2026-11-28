@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "backup_dir": "/tmp/p61-ci-data/backups",
+    "retention": 7,
+    "schedule_mode": "daily",
+    "schedule_time": "03:00",
+    "schedule_weekday": 7,
+    "interval_minutes": 1440,
+    "last_auto_at": "2026-11-28T14:19:39.783061434Z",
+    "updated_at": "2026-11-28T14:19:39.783061434Z"
+  },
+  "directory": {
+    "path": "/tmp/p61-ci-data/backups",
+    "exists": true,
+    "writable": true
+  },
+  "next_run_at": "2026-11-29T03:00:00+08:00"
+}

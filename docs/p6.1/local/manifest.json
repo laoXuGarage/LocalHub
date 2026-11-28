@@ -1,0 +1,28 @@
+{
+    "format": "localhub-backup-v1",
+    "version_id": "20261128T142226Z-44bbed13",
+    "file_name": "localhub-backup-20261128T142226Z-44bbed13.tar.gz",
+    "created_at": "2026-11-28T14:22:26Z",
+    "trigger": "manual",
+    "app_version": "dev",
+    "commit": "unknown",
+    "schema_version": 9,
+    "database": {
+        "path": "database/localhub.db",
+        "size": 131072,
+        "sha256": "f0988aaf4eff61b097efc1ede53107abeb60e4f5b9746c568a8ce43330887b29"
+    },
+    "icons": [
+        {
+            "path": "icons/1-c8de38e5a05555ce.png",
+            "size": 69,
+            "sha256": "c8de38e5a05555ce3016faa2077060a9603e8f9da5aa6518d4906eabbb50edf7"
+        }
+    ],
+    "excluded_tables": [
+        "sessions",
+        "login_attempts"
+    ],
+    "note": "\u7ba1\u7406\u5458\u5bc6\u7801\u4ec5\u4ee5 bcrypt \u54c8\u5e0c\u4fdd\u5b58\uff1bsessions \u4e0e login_attempts \u5df2\u4ece\u6570\u636e\u5e93\u5feb\u7167\u5220\u9664\u3002",
+    "total_bytes": 131141
+}

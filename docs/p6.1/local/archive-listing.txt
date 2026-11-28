@@ -1,0 +1,4 @@
+# archive: localhub-backup-20261128T142226Z-44bbed13.tar.gz
+-rw------- 0/0             822 2026-11-28 22:22 manifest.json
+-rw------- 0/0          131072 2026-11-28 22:22 database/localhub.db
+-rw-r--r-- 0/0              69 2026-11-28 22:22 icons/1-c8de38e5a05555ce.png

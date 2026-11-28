@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/laoXuHome/LocalHub/internal/auth"
+	"github.com/laoXuHome/LocalHub/internal/backup"
 	"github.com/laoXuHome/LocalHub/internal/config"
 	"github.com/laoXuHome/LocalHub/internal/db"
 	"github.com/laoXuHome/LocalHub/internal/dockerclient"
@@ -69,6 +70,11 @@ func newTestServer(t *testing.T, mutate func(*config.Config)) (*server, *httptes
 	s.auth = newAuthState(s)
 	s.probe = probe.NewManager(database)
 	s.docker, _ = dockerclient.New(cfg.DockerAPIURL, cfg.DockerTimeout)
+	bm, err := backup.NewManager(context.Background(), cfg.DataDir, cfg.AllowedRoot, database, log)
+	if err != nil {
+		t.Fatalf("初始化备份失败：%v", err)
+	}
+	s.backup = bm
 	ts := httptest.NewServer(s.logMiddleware(s.routes()))
 	t.Cleanup(ts.Close)
 	return s, ts

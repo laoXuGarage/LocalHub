@@ -33,6 +33,7 @@ import { Toast, type ToastMessage, type ToastTone } from './components/Toast'
 import { BookmarkDrawer } from './components/BookmarkDrawer'
 import { ConfirmDialog, type ConfirmRequest } from './components/ConfirmDialog'
 import { EditToolbar } from './components/EditToolbar'
+import { BackupSheet } from './components/BackupSheet'
 import { DockerSheet } from './components/DockerSheet'
 import { NetworkSheet } from './components/NetworkSheet'
 import { SpotlightSearch } from './components/SpotlightSearch'
@@ -50,6 +51,7 @@ import {
   type Layouts,
 } from './editor'
 import {
+  ArchiveIcon,
   BookmarkIcon,
   BrandMark,
   ChevronLeftIcon,
@@ -73,6 +75,7 @@ const navItems = [
   { id: 'home', label: '首页', icon: HomeIcon },
   { id: 'bookmarks', label: '书签', icon: BookmarkIcon },
   { id: 'services', label: '服务', icon: ServerIcon },
+  { id: 'backup', label: '备份', icon: ArchiveIcon },
   { id: 'search', label: '搜索', icon: SearchIcon },
 ] as const
 
@@ -114,6 +117,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [networkOpen, setNetworkOpen] = useState(false)
   const [dockerOpen, setDockerOpen] = useState(false)
+  const [backupOpen, setBackupOpen] = useState(false)
   const [networkMode, setNetworkMode] = useState<NetworkMode>(readNetworkMode)
   // P4.3 自动判断只在当前浏览器执行；首页渲染与书签加载不等待它。
   const autoDetector = useMemo(() => createAutoDetector({ loadTargets: loadNetworkProbeTargets }), [])
@@ -286,23 +290,37 @@ export default function App() {
   const openAccount = useCallback(() => {
     setSearchOpen(false)
     setNetworkOpen(false)
+    setBackupOpen(false)
     setAccountOpen(true)
   }, [])
   const closeAccount = useCallback(() => setAccountOpen(false), [])
   const openSearch = useCallback(() => {
     setAccountOpen(false)
     setNetworkOpen(false)
+    setBackupOpen(false)
     setSearchOpen(true)
   }, [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
   const openNetwork = useCallback(() => {
     setAccountOpen(false)
     setSearchOpen(false)
+    setBackupOpen(false)
     setNetworkOpen(true)
   }, [])
   const closeNetwork = useCallback(() => setNetworkOpen(false), [])
-  const openDocker = useCallback(() => setDockerOpen(true), [])
+  const openDocker = useCallback(() => {
+    setBackupOpen(false)
+    setDockerOpen(true)
+  }, [])
   const closeDocker = useCallback(() => setDockerOpen(false), [])
+  const openBackup = useCallback(() => {
+    setDockerOpen(false)
+    setAccountOpen(false)
+    setSearchOpen(false)
+    setNetworkOpen(false)
+    setBackupOpen(true)
+  }, [])
+  const closeBackup = useCallback(() => setBackupOpen(false), [])
   const changeNetworkMode = useCallback((next: NetworkMode) => {
     setNetworkMode(next)
     return persistNetworkMode(next)
@@ -645,6 +663,7 @@ export default function App() {
                 onClick={() => {
                   if (item.id === 'search') openSearch()
                   else if (item.id === 'services') openDocker()
+                  else if (item.id === 'backup') openBackup()
                   else if (!active) openNavigation(item.label)
                 }}
               >
@@ -852,6 +871,7 @@ export default function App() {
                 if (item.id === 'account') openAccount()
                 else if (item.id === 'search') openSearch()
                 else if (item.id === 'services') openDocker()
+                else if (item.id === 'backup') openBackup()
                 else if (!active) openNavigation(item.label)
               }}
             >
@@ -874,6 +894,7 @@ export default function App() {
         />
       )}
       {dockerOpen && <DockerSheet isAdmin={isAdmin} onClose={closeDocker} />}
+      {backupOpen && <BackupSheet isAdmin={isAdmin} onClose={closeBackup} />}
       {searchOpen && <SpotlightSearch bookmarks={bookmarks} addressMode={bookmarkAddress} onClose={closeSearch} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
 

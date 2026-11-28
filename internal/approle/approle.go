@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/laoXuHome/LocalHub/internal/auth"
+	"github.com/laoXuHome/LocalHub/internal/backup"
 	"github.com/laoXuHome/LocalHub/internal/buildinfo"
 	"github.com/laoXuHome/LocalHub/internal/config"
 	"github.com/laoXuHome/LocalHub/internal/datadir"
@@ -72,11 +73,16 @@ type server struct {
 
 	// P5.1 Docker 只读连接。未配置或连接失败都不影响启动。
 	docker *dockerclient.Client
+
+	// P6.1 本地备份：设置、执行、保留策略与自动计划。
+	backup *backup.Manager
 }
 
 // Run 执行 app 角色：写自检、打开数据库并迁移、提供 /health 与静态页面。
 func Run(cfg *config.Config, log *slog.Logger) int {
 	app := &server{cfg: cfg, log: log, state: &writeState{}, start: time.Now()}
+	appCtx, appCancel := context.WithCancel(context.Background())
+	defer appCancel()
 
 	// 纵深防御：即使误以 root 直接启动 app，也拒绝运行（ALLOW_ROOT=1 除外）。
 	if os.Geteuid() == 0 && !cfg.AllowRoot {
@@ -164,6 +170,15 @@ func Run(cfg *config.Config, log *slog.Logger) int {
 		app.probe = probe.NewManager(app.db)
 		app.bootstrapAdmin()
 		go app.sessionJanitor()
+
+		// P6.1 备份初始化失败只关闭备份能力，不让主服务退出。
+		bm, berr := backup.NewManager(appCtx, res.Path, cfg.AllowedRoot, app.db, log)
+		if berr != nil {
+			log.Warn("备份子系统初始化失败，Backup 模块将显示不可用", slog.String("error", berr.Error()), slog.String("code", "BACKUP_INIT_FAILED"))
+		} else {
+			app.backup = bm
+			go backup.NewScheduler(bm, log).Run(appCtx)
+		}
 	} else {
 		log.Warn("数据库不可用，认证能力将以不可用状态运行", slog.String("code", "AUTH_UNAVAILABLE"))
 	}
@@ -351,6 +366,13 @@ func (s *server) routes() http.Handler {
 	mux.Handle("GET /api/admin/network/results", s.requireAdmin(http.HandlerFunc(s.handleAdminNetworkResults)))
 	mux.Handle("POST /api/admin/network/probe", s.requireAdmin(http.HandlerFunc(s.handleAdminNetworkProbe)))
 	mux.Handle("GET /api/admin/network/probes/{id}", s.requireAdmin(http.HandlerFunc(s.handleAdminNetworkProbeRun)))
+
+	// P6.1 本地备份：全部接口仅管理员可用。
+	mux.Handle("GET /api/admin/backup/overview", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupOverview)))
+	mux.Handle("GET /api/admin/backup/runs", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupRuns)))
+	mux.Handle("GET /api/admin/backup/settings", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupSettings)))
+	mux.Handle("PUT /api/admin/backup/settings", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupSettings)))
+	mux.Handle("POST /api/admin/backup/run", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupRun)))
 
 	// 其余为公开静态页面（访客可访问），/api/ 下未定义的路径由静态处理器返回 404。
 	mux.Handle("/", s.staticHandler())
