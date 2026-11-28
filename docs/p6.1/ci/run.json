@@ -1,0 +1,20 @@
+{
+  "run_id": 46155170433,
+  "url": "https://github.com/laoXuHome/LocalHub/actions/runs/46155170433",
+  "head_sha": "194a72ae34ee277841ae6237a1638b7fef7b3634",
+  "conclusion": "success",
+  "jobs": {
+    "Go 质量与测试": {"id": 141010122366, "conclusion": "success"},
+    "前端构建": {"id": 141010122727, "conclusion": "success"},
+    "P5.4 AMD64 集成验收": {"id": 141010342573, "conclusion": "success"},
+    "多架构镜像与 T12 验证": {"id": 141010342596, "conclusion": "success"},
+    "P6.1 AMD64 本地备份验收": {"id": 141010772148, "conclusion": "success"}
+  },
+  "artifacts": {
+    "p61-verification": {
+      "id": 15267606326,
+      "name": "p61-verification-194a72ae34ee277841ae6237a1638b7fef7b3634",
+      "size_in_bytes": 10514
+    }
+  }
+}

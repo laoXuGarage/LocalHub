@@ -1,0 +1,2 @@
+p61 /health HTTP 200
+after restart /health HTTP 200

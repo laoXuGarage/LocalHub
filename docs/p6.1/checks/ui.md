@@ -45,18 +45,18 @@
 
 ## 截图预览
 
-![桌面浅色](browser/desktop-light-backup.png)
+![桌面浅色](../browser/desktop-light-backup.png)
 
-![桌面深色](browser/desktop-dark-backup.png)
+![桌面深色](../browser/desktop-dark-backup.png)
 
-![桌面 AUTO](browser/desktop-auto-backup.png)
+![桌面 AUTO](../browser/desktop-auto-backup.png)
 
-![移动 AUTO](browser/mobile-auto-backup.png)
+![移动 AUTO](../browser/mobile-auto-backup.png)
 
-![移动浅色](browser/mobile-light-backup.png)
+![移动浅色](../browser/mobile-light-backup.png)
 
-![移动深色](browser/mobile-dark-backup.png)
+![移动深色](../browser/mobile-dark-backup.png)
 
-![失败](browser/desktop-light-backup-failed.png)
+![失败](../browser/desktop-light-backup-failed.png)
 
-![执行中](browser/desktop-light-backup-running.png)
+![执行中](../browser/desktop-light-backup-running.png)

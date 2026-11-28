@@ -1,0 +1,8 @@
+{
+  "retention": 7,
+  "created": 9,
+  "success_records": 7,
+  "archive_files": 7,
+  "oldest_removed": "localhub-backup-20261128T143536Z-fd0e2e62.tar.gz",
+  "latest_preserved": true
+}

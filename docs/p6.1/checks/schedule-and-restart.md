@@ -85,7 +85,22 @@ timezone = Asia/Shanghai
 
 ## 5. 真实容器重启
 
-本地为进程重启；真实容器重启由 P6.1 CI Job 的 `docker compose restart` + `after-restart` 步骤覆盖。CI 结果待回填到主报告。
+CI P6.1 Job 在 AMD64 Compose 容器中执行 `docker compose restart`，随后运行 `after-restart`：
+
+| 项目 | CI 结果 |
+|---|---|
+| 重启后 `/health` | 200 |
+| 重启后进程 | `uid=1001`、`is_root=false`、`tz=Asia/Shanghai`、schema 9 |
+| 计划模式 | `interval` 保留 |
+| 间隔 | 1 分钟保留 |
+| 保留数量 | 7 保留 |
+| `last_auto_at` | `2026-11-28T14:36:35.152497082Z` 不变 |
+| 历史 | 8 条，成功 7 |
+| 自动 interval 记录 | `20261128T143635Z-065ab33d` success |
+
+见 `docs/p6.1/ci/p61-auto.json`、`docs/p6.1/ci/p61-restart.json`、`docs/p6.1/ci/health-restart.json`、`docs/p6.1/ci/verify.txt`。
+
+CI 运行：[46155170433](https://github.com/laoXuHome/LocalHub/actions/runs/46155170433)，P6.1 Job [141010772148](https://github.com/laoXuHome/LocalHub/actions/runs/46155170433/job/141010772148)，success。
 
 ## 6. 重启恢复
 

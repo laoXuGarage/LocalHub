@@ -1,0 +1,12 @@
+{
+  "id": "20261128T143536Z-7e15f85e",
+  "file": "localhub-backup-20261128T143536Z-7e15f85e.tar.gz",
+  "size_bytes": 4255,
+  "sha256": "970959ec7882555eef6a6c358c54bbe037b8931f68b074ee25bdb3c675dc17cc",
+  "icons": 1,
+  "schema_version": 9,
+  "sessions_excluded": true,
+  "login_attempts_excluded": true,
+  "db_integrity": "ok",
+  "tar_integrity": "ok"
+}

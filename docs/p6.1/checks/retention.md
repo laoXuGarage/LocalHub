@@ -55,3 +55,20 @@
 ## 并发测试大文件版本清理
 
 为构造执行中窗口，曾临时放入 48 MiB 的测试图标文件。该测试版本完成后，又创建 7 个正常版本将其挤出保留窗口；最终本地目录为 7 个约 5.4 KiB 的正常归档，测试大文件归档已被清理。
+
+## CI AMD64 复验
+
+在真实 Compose 容器中同样连续创建 9 个成功版本：
+
+```json
+{
+  "retention": 7,
+  "created": 9,
+  "success_records": 7,
+  "archive_files": 7,
+  "oldest_removed": "localhub-backup-20261128T143536Z-fd0e2e62.tar.gz",
+  "latest_preserved": true
+}
+```
+
+见 `docs/p6.1/ci/p61-retention.json`。CI Job：[141010772148](https://github.com/laoXuHome/LocalHub/actions/runs/46155170433/job/141010772148)，success。

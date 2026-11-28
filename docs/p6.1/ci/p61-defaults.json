@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "backup_dir": "/data/backups",
+    "retention": 7,
+    "schedule_mode": "daily",
+    "schedule_time": "03:00",
+    "schedule_weekday": 7,
+    "interval_minutes": 1440,
+    "last_auto_at": "2026-11-28T14:35:35.150623576Z",
+    "updated_at": "2026-11-28T14:35:35.150623576Z"
+  },
+  "directory": {
+    "path": "/data/backups",
+    "exists": true,
+    "writable": true
+  },
+  "next_run_at": "2026-11-29T03:00:00+08:00"
+}

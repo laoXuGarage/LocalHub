@@ -98,3 +98,23 @@ icons/1-c8de38e5a05555ce.png
 - 敏感会话与登录尝试已排除。
 - 管理员密码以 bcrypt 哈希存在，不包含明文。
 - 完整性校验失败时不会产生成功版本。
+
+## 7. CI AMD64 复验
+
+同一校验脚本在 CI 的真实 AMD64 容器中通过：
+
+```json
+{
+  "id": "20261128T143536Z-7e15f85e",
+  "size_bytes": 4255,
+  "sha256": "970959ec7882555eef6a6c358c54bbe037b8931f68b074ee25bdb3c675dc17cc",
+  "schema_version": 9,
+  "icons": 1,
+  "sessions_excluded": true,
+  "login_attempts_excluded": true,
+  "db_integrity": "ok",
+  "tar_integrity": "ok"
+}
+```
+
+见 `docs/p6.1/ci/p61-manual.json`。

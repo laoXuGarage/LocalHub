@@ -1,0 +1,7 @@
+{
+  "failed_id": "20261128T143538Z-ed60ab3b",
+  "error": "备份目录不可写：创建探测文件失败：open /data/backups/.writetest-a50283fe2e0cb2f8: permission denied",
+  "success_count": 7,
+  "health": 200,
+  "bookmarks": 200
+}

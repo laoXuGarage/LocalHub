@@ -1,0 +1,15 @@
+login PASS
+p61-defaults.json written
+p61-manual.json written
+manual backup PASS localhub-backup-20261128T143536Z-7e15f85e.tar.gz
+p61-retention.json written
+retention 7 PASS
+p61-failure.json written
+failure isolation PASS
+p61-concurrency.json written
+concurrency PASS
+p61-auto.json written
+auto interval PASS
+login PASS
+p61-restart.json written
+restart persistence PASS

@@ -60,6 +60,22 @@ icons/<file>
 
 管理员可以通过真实 API 手动创建完整本地备份；版本记录包含可识别的时间、版本、大小、SHA 与状态；数据库为一致性快照，图标被归档，敏感会话数据被排除。
 
+## CI AMD64 复验
+
+同一 API 在 CI 的 AMD64 Compose 容器中再次通过：
+
+| 项目 | CI 值 |
+|---|---|
+| 版本 ID | `20261128T143536Z-7e15f85e` |
+| 大小 | 4255 bytes |
+| 归档 SHA-256 | `970959ec7882555eef6a6c358c54bbe037b8931f68b074ee25bdb3c675dc17cc` |
+| schema | 9 |
+| 图标 | 1 |
+| 数据库/归档完整性 | `ok` / `ok` |
+| `sessions` / `login_attempts` | 0 / 0 |
+
+见 `docs/p6.1/ci/p61-manual.json`。
+
 ## 并发
 
 在备份仍执行时再次调用同一 API：
