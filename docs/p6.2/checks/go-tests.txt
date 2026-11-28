@@ -4,21 +4,21 @@
 ?   	github.com/laoXuHome/LocalHub/internal/logging	[no test files]
 ?   	github.com/laoXuHome/LocalHub/internal/static	[no test files]
 === RUN   TestPublicRoutesAccessibleToVisitor
---- PASS: TestPublicRoutesAccessibleToVisitor (0.28s)
+--- PASS: TestPublicRoutesAccessibleToVisitor (0.26s)
 === RUN   TestAdminAPIRejectsVisitor
---- PASS: TestAdminAPIRejectsVisitor (0.24s)
+--- PASS: TestAdminAPIRejectsVisitor (0.25s)
 === RUN   TestLoginLogoutFlow
 --- PASS: TestLoginLogoutFlow (0.69s)
 === RUN   TestExpiredSessionRejected
---- PASS: TestExpiredSessionRejected (0.49s)
+--- PASS: TestExpiredSessionRejected (0.48s)
 === RUN   TestLoginLockout
---- PASS: TestLoginLockout (0.94s)
+--- PASS: TestLoginLockout (0.96s)
 === RUN   TestChangePasswordRevokesOthers
---- PASS: TestChangePasswordRevokesOthers (2.18s)
+--- PASS: TestChangePasswordRevokesOthers (2.10s)
 === RUN   TestPasswordNotStoredInPlaintext
 --- PASS: TestPasswordNotStoredInPlaintext (0.52s)
 === RUN   TestNeedsSetupWhenNoAdmin
---- PASS: TestNeedsSetupWhenNoAdmin (0.06s)
+--- PASS: TestNeedsSetupWhenNoAdmin (0.03s)
 === RUN   TestCrossOriginWriteRejected
 --- PASS: TestCrossOriginWriteRejected (0.26s)
 === RUN   TestBackupAdminAPIAndManualRun
@@ -26,31 +26,31 @@
 === RUN   TestBackupWebDAVAdminAPI
 --- PASS: TestBackupWebDAVAdminAPI (0.82s)
 === RUN   TestBookmarkAdminCRUDAndReorder
---- PASS: TestBookmarkAdminCRUDAndReorder (0.48s)
+--- PASS: TestBookmarkAdminCRUDAndReorder (0.46s)
 === RUN   TestBookmarkValidationRejected
---- PASS: TestBookmarkValidationRejected (0.53s)
+--- PASS: TestBookmarkValidationRejected (0.52s)
 === RUN   TestBookmarkPermissionBoundaries
---- PASS: TestBookmarkPermissionBoundaries (0.49s)
+--- PASS: TestBookmarkPermissionBoundaries (0.51s)
 === RUN   TestDockerStatusRequiresAdminAndRedacts
---- PASS: TestDockerStatusRequiresAdminAndRedacts (0.49s)
+--- PASS: TestDockerStatusRequiresAdminAndRedacts (0.51s)
 === RUN   TestDockerStatusPermissionDenied
---- PASS: TestDockerStatusPermissionDenied (0.50s)
+--- PASS: TestDockerStatusPermissionDenied (0.48s)
 === RUN   TestDockerContainersRequiresAdminAndReturnsRealFixture
---- PASS: TestDockerContainersRequiresAdminAndReturnsRealFixture (0.64s)
+--- PASS: TestDockerContainersRequiresAdminAndReturnsRealFixture (0.49s)
 === RUN   TestDockerBookmarkLinksAdminMissingAndOutage
---- PASS: TestDockerBookmarkLinksAdminMissingAndOutage (0.51s)
+--- PASS: TestDockerBookmarkLinksAdminMissingAndOutage (0.46s)
 === RUN   TestIconUploadReadReplaceDelete
 --- PASS: TestIconUploadReadReplaceDelete (0.46s)
 === RUN   TestIconUploadValidationAndLimits
---- PASS: TestIconUploadValidationAndLimits (0.47s)
+--- PASS: TestIconUploadValidationAndLimits (0.46s)
 === RUN   TestIconPermissionBoundaries
---- PASS: TestIconPermissionBoundaries (0.46s)
+--- PASS: TestIconPermissionBoundaries (0.47s)
 === RUN   TestIconDeletedWithBookmarkAndMissingFileTolerated
---- PASS: TestIconDeletedWithBookmarkAndMissingFileTolerated (0.46s)
+--- PASS: TestIconDeletedWithBookmarkAndMissingFileTolerated (0.47s)
 === RUN   TestIconRemovedWhenIconTypeChanges
---- PASS: TestIconRemovedWhenIconTypeChanges (0.46s)
+--- PASS: TestIconRemovedWhenIconTypeChanges (0.47s)
 === RUN   TestFaviconEndpointSuccessFailureAndAsync
---- PASS: TestFaviconEndpointSuccessFailureAndAsync (0.50s)
+--- PASS: TestFaviconEndpointSuccessFailureAndAsync (0.49s)
 === RUN   TestLayoutPermissionsAndPersistence
 --- PASS: TestLayoutPermissionsAndPersistence (0.46s)
 === RUN   TestNetworkTargetsAdminOnlyAndValidation
@@ -60,49 +60,49 @@
 === RUN   TestNetworkProbeAdminRunRedactionAndDedup
 --- PASS: TestNetworkProbeAdminRunRedactionAndDedup (0.46s)
 === RUN   TestPublicNetworkProbeTargetsMinimal
---- PASS: TestPublicNetworkProbeTargetsMinimal (0.47s)
+--- PASS: TestPublicNetworkProbeTargetsMinimal (0.46s)
 === RUN   TestImportPreviewThenExecuteWithDuplicates
---- PASS: TestImportPreviewThenExecuteWithDuplicates (0.47s)
+--- PASS: TestImportPreviewThenExecuteWithDuplicates (0.46s)
 === RUN   TestLocalHubJSONExportImportWithIcon
---- PASS: TestLocalHubJSONExportImportWithIcon (0.47s)
+--- PASS: TestLocalHubJSONExportImportWithIcon (0.46s)
 === RUN   TestImportPartialFailureAndGuards
 --- PASS: TestImportPartialFailureAndGuards (0.45s)
 === RUN   TestImportInvalidIconDoesNotBlockBookmark
---- PASS: TestImportInvalidIconDoesNotBlockBookmark (0.47s)
+--- PASS: TestImportInvalidIconDoesNotBlockBookmark (0.46s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/approle	17.282s
+ok  	github.com/laoXuHome/LocalHub/internal/approle	16.902s
 === RUN   TestValidatePassword
 --- PASS: TestValidatePassword (0.00s)
 === RUN   TestHashAndCompare
---- PASS: TestHashAndCompare (1.11s)
+--- PASS: TestHashAndCompare (1.12s)
 === RUN   TestTokenHashIsStableAndUnique
 --- PASS: TestTokenHashIsStableAndUnique (0.00s)
 === RUN   TestSingleAdminConstraint
---- PASS: TestSingleAdminConstraint (0.31s)
+--- PASS: TestSingleAdminConstraint (0.25s)
 === RUN   TestSessionLifecycle
 --- PASS: TestSessionLifecycle (0.24s)
 === RUN   TestRevokeOthersKeepsCurrent
---- PASS: TestRevokeOthersKeepsCurrent (0.24s)
+--- PASS: TestRevokeOthersKeepsCurrent (0.25s)
 === RUN   TestLimiterLockAndRecover
 --- PASS: TestLimiterLockAndRecover (0.02s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/auth	1.948s
+ok  	github.com/laoXuHome/LocalHub/internal/auth	1.909s
 === RUN   TestManualBackupIsConsistentAndExcludesSecrets
 --- PASS: TestManualBackupIsConsistentAndExcludesSecrets (0.07s)
 === RUN   TestRetentionKeepsOnlySuccessfulVersions
 --- PASS: TestRetentionKeepsOnlySuccessfulVersions (0.15s)
 === RUN   TestFailureDoesNotDestroyExistingBackup
---- PASS: TestFailureDoesNotDestroyExistingBackup (0.08s)
+--- PASS: TestFailureDoesNotDestroyExistingBackup (0.09s)
 === RUN   TestDirectoryMustStayUnderAllowedRoot
 --- PASS: TestDirectoryMustStayUnderAllowedRoot (0.00s)
 === RUN   TestScheduleDailyWeeklyIntervalInShanghai
 --- PASS: TestScheduleDailyWeeklyIntervalInShanghai (0.00s)
 === RUN   TestWebDAVConfigEncryptsAndRedactsPassword
---- PASS: TestWebDAVConfigEncryptsAndRedactsPassword (0.02s)
+--- PASS: TestWebDAVConfigEncryptsAndRedactsPassword (0.03s)
 === RUN   TestWebDAVAutomaticUploadAndRetryIsolation
---- PASS: TestWebDAVAutomaticUploadAndRetryIsolation (0.06s)
+--- PASS: TestWebDAVAutomaticUploadAndRetryIsolation (0.08s)
 === RUN   TestWebDAVLocalFailureDoesNotUploadAndRemoteRetryUsesExistingFile
---- PASS: TestWebDAVLocalFailureDoesNotUploadAndRemoteRetryUsesExistingFile (0.15s)
+--- PASS: TestWebDAVLocalFailureDoesNotUploadAndRemoteRetryUsesExistingFile (0.12s)
 === RUN   TestWebDAVRejectsUnsafeAddresses
 --- PASS: TestWebDAVRejectsUnsafeAddresses (0.02s)
 === RUN   TestWebDAVLocalFailureDoesNotUpload
@@ -112,7 +112,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/auth	1.948s
 === RUN   TestWebDAVConfigAndRemoteStateSurviveRestart
 --- PASS: TestWebDAVConfigAndRemoteStateSurviveRestart (0.07s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/backup	1.215s
+ok  	github.com/laoXuHome/LocalHub/internal/backup	1.229s
 === RUN   TestValidationRules
 === RUN   TestValidationRules/合法最小
 === RUN   TestValidationRules/名称为空
@@ -176,7 +176,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/backup	1.215s
 === RUN   TestLayoutDeleteForBookmark
 --- PASS: TestLayoutDeleteForBookmark (0.02s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/bookmark	0.167s
+ok  	github.com/laoXuHome/LocalHub/internal/bookmark	0.169s
 === RUN   TestDefaults
 --- PASS: TestDefaults (0.00s)
 === RUN   TestInvalidConfigIsRejected
@@ -234,7 +234,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/bookmark	0.167s
     --- PASS: TestDockerConfigRejectsUnsafeValues/刷新过短 (0.00s)
     --- PASS: TestDockerConfigRejectsUnsafeValues/刷新过长 (0.00s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/config	0.010s
+ok  	github.com/laoXuHome/LocalHub/internal/config	0.006s
 === RUN   TestWithin
 --- PASS: TestWithin (0.00s)
 === RUN   TestResolveRejectsSymlinkEscape
@@ -248,13 +248,13 @@ ok  	github.com/laoXuHome/LocalHub/internal/config	0.010s
 PASS
 ok  	github.com/laoXuHome/LocalHub/internal/datadir	0.012s
 === RUN   TestMigrateIdempotent
---- PASS: TestMigrateIdempotent (0.03s)
+--- PASS: TestMigrateIdempotent (0.02s)
 === RUN   TestPing
 --- PASS: TestPing (0.00s)
 === RUN   TestFolderMigrationPreservesP22Rows
 --- PASS: TestFolderMigrationPreservesP22Rows (0.02s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/db	0.071s
+ok  	github.com/laoXuHome/LocalHub/internal/db	0.065s
 === RUN   TestListContainersMapsStatusesAndCounts
 --- PASS: TestListContainersMapsStatusesAndCounts (0.00s)
 === RUN   TestListContainersPermissionAndConnectionFailure
@@ -346,7 +346,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/dockerclient	2.029s
 === RUN   TestFetchBlocksIconLinkToPrivate
 --- PASS: TestFetchBlocksIconLinkToPrivate (0.00s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/favicon	0.041s
+ok  	github.com/laoXuHome/LocalHub/internal/favicon	0.051s
 === RUN   TestValidate
 === RUN   TestValidate/png
 === RUN   TestValidate/ico
@@ -384,11 +384,11 @@ ok  	github.com/laoXuHome/LocalHub/internal/icon	0.018s
 === RUN   TestNormalize
 --- PASS: TestNormalize (0.00s)
 === RUN   TestStorePersistsAcrossReopen
---- PASS: TestStorePersistsAcrossReopen (0.03s)
+--- PASS: TestStorePersistsAcrossReopen (0.02s)
 === RUN   TestStoreInvalidSaveDoesNotPartiallyWrite
 --- PASS: TestStoreInvalidSaveDoesNotPartiallyWrite (0.02s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/network	0.066s
+ok  	github.com/laoXuHome/LocalHub/internal/network	0.060s
 === RUN   TestProbeSuccessAndHTTPError
 --- PASS: TestProbeSuccessAndHTTPError (0.00s)
 === RUN   TestProbeDoesNotFollowRedirect
@@ -402,15 +402,15 @@ ok  	github.com/laoXuHome/LocalHub/internal/network	0.066s
 === RUN   TestProbeFallsBackToHTTPSOnConnectionFailure
 --- PASS: TestProbeFallsBackToHTTPSOnConnectionFailure (0.00s)
 === RUN   TestManagerDeduplicatesAndPersistsRun
---- PASS: TestManagerDeduplicatesAndPersistsRun (0.10s)
+--- PASS: TestManagerDeduplicatesAndPersistsRun (0.08s)
 === RUN   TestManagerSkipsDisabledTargets
---- PASS: TestManagerSkipsDisabledTargets (0.08s)
+--- PASS: TestManagerSkipsDisabledTargets (0.07s)
 === RUN   TestResultPersistsAndSurvivesReopen
 --- PASS: TestResultPersistsAndSurvivesReopen (0.03s)
 === RUN   TestLatestInvalidatesChangedAndDisabledTargets
 --- PASS: TestLatestInvalidatesChangedAndDisabledTargets (0.03s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/probe	0.507s
+ok  	github.com/laoXuHome/LocalHub/internal/probe	0.491s
 === RUN   TestNormalizeURL
 === RUN   TestNormalizeURL/空值
 === RUN   TestNormalizeURL/大小写与末尾斜杠
@@ -443,7 +443,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/probe	0.507s
 === RUN   TestDetectFormat/LocalHub_JSON
 === RUN   TestDetectFormat/Sun-Panel_JSON
 === RUN   TestDetectFormat/显式_HTML
---- PASS: TestDetectFormat (0.03s)
+--- PASS: TestDetectFormat (0.05s)
     --- PASS: TestDetectFormat/HTML_doctype (0.00s)
     --- PASS: TestDetectFormat/HTML_dl_片段 (0.00s)
     --- PASS: TestDetectFormat/LocalHub_JSON (0.00s)
@@ -468,7 +468,7 @@ ok  	github.com/laoXuHome/LocalHub/internal/probe	0.507s
 === RUN   TestLocalHubJSONMissingIcon
 --- PASS: TestLocalHubJSONMissingIcon (0.00s)
 === RUN   TestLocalHubJSONRejectsBadVersionAndOversize
---- PASS: TestLocalHubJSONRejectsBadVersionAndOversize (0.00s)
+--- PASS: TestLocalHubJSONRejectsBadVersionAndOversize (0.01s)
 === RUN   TestAnalyzeRecords
 --- PASS: TestAnalyzeRecords (0.00s)
 === RUN   TestParseSunPanelGroupFolder
@@ -482,4 +482,4 @@ ok  	github.com/laoXuHome/LocalHub/internal/probe	0.507s
 === RUN   TestParseMinifiedNestedHTML
 --- PASS: TestParseMinifiedNestedHTML (0.00s)
 PASS
-ok  	github.com/laoXuHome/LocalHub/internal/transfer	0.061s
+ok  	github.com/laoXuHome/LocalHub/internal/transfer	0.081s

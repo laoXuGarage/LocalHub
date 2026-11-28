@@ -201,6 +201,10 @@ func (m *Manager) execute(run Run, settings Settings, preflight string) {
 	if err := m.cleanupRetention(ctx); err != nil {
 		m.Log.Warn("清理旧备份失败", slog.String("error", err.Error()))
 	}
+	// 本地备份事务在此结束；远程上传使用独立 remoteMu，不能长时间占用本地执行锁。
+	m.mu.Lock()
+	m.running = false
+	m.mu.Unlock()
 	// 固定顺序：本地归档完成、完整性已验证、记录为 success 之后才允许远程上传。
 	m.uploadAfterLocalSuccess(ctx, run.ID)
 }

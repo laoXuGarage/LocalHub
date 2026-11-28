@@ -172,6 +172,18 @@ func TestManualBackupIsConsistentAndExcludesSecrets(t *testing.T) {
 	}
 }
 
+func waitManagerIdle(t *testing.T, m *Manager) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if !m.isRunning() {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("backup manager did not become idle")
+}
+
 func TestRetentionKeepsOnlySuccessfulVersions(t *testing.T) {
 	d, dir := testDB(t)
 	seed(t, d)
@@ -190,6 +202,7 @@ func TestRetentionKeepsOnlySuccessfulVersions(t *testing.T) {
 		if done := waitRun(t, m, run.ID); done.Status != StatusSuccess {
 			t.Fatalf("backup %d failed: %s", i, done.Error)
 		}
+		waitManagerIdle(t, m)
 	}
 	deadline := time.Now().Add(5 * time.Second)
 	var success int
@@ -221,6 +234,7 @@ func TestFailureDoesNotDestroyExistingBackup(t *testing.T) {
 	if done := waitRun(t, m, first.ID); done.Status != StatusSuccess {
 		t.Fatal(done.Error)
 	}
+	waitManagerIdle(t, m)
 	backupDir := filepath.Join(dir, "backups")
 	if err := os.Chmod(backupDir, 0o500); err != nil {
 		t.Fatal(err)
