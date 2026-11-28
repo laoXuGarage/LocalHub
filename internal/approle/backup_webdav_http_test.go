@@ -139,9 +139,15 @@ func TestBackupWebDAVAdminAPI(t *testing.T) {
 		t.Fatalf("WebDAV must default off: %v", d)
 	}
 
-	unsafe := `{"enabled":true,"url":"http://169.254.169.254/dav","username":"nas","password":"` + webdav.password + `","remote_dir":"/remote"}`
-	if r := do(t, ts, "PUT", "/api/admin/backup/webdav", unsafe, ck, nil); r.code != http.StatusBadRequest {
-		t.Fatalf("unsafe URL should 400, got %d %s", r.code, r.body)
+	for _, rawURL := range []string{
+		"http://169.254.169.254/dav",
+		"http://100.100.100.200/dav",
+		"http://[fd00:ec2::254]/dav",
+	} {
+		unsafe := `{"enabled":true,"url":` + strconv.Quote(rawURL) + `,"username":"nas","password":"` + webdav.password + `","remote_dir":"/remote"}`
+		if r := do(t, ts, "PUT", "/api/admin/backup/webdav", unsafe, ck, nil); r.code != http.StatusBadRequest {
+			t.Fatalf("unsafe URL should 400: %s got %d %s", rawURL, r.code, r.body)
+		}
 	}
 	body := fmt.Sprintf(`{"enabled":true,"url":%q,"username":"nas","password":%q,"remote_dir":"/remote"}`, wdTS.URL, webdav.password)
 	saved := do(t, ts, "PUT", "/api/admin/backup/webdav", body, ck, nil)

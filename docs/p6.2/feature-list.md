@@ -12,7 +12,7 @@
 | F-04 | 密码输入脱敏、读取不返回明文 | 通过 | `password_set=true`，无 `password` 字段；`checks/security.md` |
 | F-05 | 密码加密存储 | 通过 | AES-256-GCM；密钥文件 0600 且不进入归档 |
 | F-06 | 地址协议与合法性校验 | 通过 | 仅 http/https；拒绝凭据/query/fragment/`..`；`checks/security.md` |
-| F-07 | 阻断云元数据、链路本地、组播、未指定地址 | 通过 | 169.254 保存返回 400；`p62-connect-tests` 与 Go 测试 |
+| F-07 | 阻断云元数据、链路本地、组播、未指定地址 | 通过 | 169.254/16、100.100.100.200、fd00:ec2::254 保存返回 400；拨号阶段校验；Go 测试 |
 | F-08 | 允许局域网 NAS 与 loopback | 通过 | RFC1918/127.0.0.1 可用；测试端点 `127.0.0.1:18095` |
 | F-09 | 连接测试可区分成功/失败 | 通过 | 正确密码 connected；错误密码 failed；`local/connection-tests.json` |
 | F-10 | 保存连接状态与最近测试结果 | 通过 | `last_test_at`、`last_test_ok`、`last_test_error` 持久化 |

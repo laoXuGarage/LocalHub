@@ -5,16 +5,17 @@
 
  RUN  v2.1.9 /home/user/Doubao/chats/38456931691162882/LocalHub-P0/web
 
- ✓ src/autodetect.test.ts (22 tests) 29ms
+ ✓ src/autodetect.test.ts (22 tests) 31ms
  ✓ src/lib.test.ts (22 tests) 8ms
  ✓ src/network.test.ts (10 tests) 6ms
  ✓ src/editor.test.ts (7 tests) 5ms
- ✓ src/search.test.ts (7 tests) 6ms
- ✓ src/docker.test.ts (5 tests) 5ms
- ✓ src/backup.test.ts (6 tests) 19ms
+ ✓ src/search.test.ts (7 tests) 5ms
+ ✓ src/docker.test.ts (5 tests) 3ms
+ ✓ src/backup.test.ts (6 tests) 18ms
  ✓ src/probe.test.ts (5 tests) 18ms
 
  Test Files  8 passed (8)
       Tests  84 passed (84)
-   Start at  23:19:51
-   Duration  7.45s (transform 245ms, setup 0ms, collect 656ms, tests 96ms, environment 1ms, prepare 4.18s)
+   Start at  00:37:46
+   Duration  7.63s (transform 231ms, setup 0ms, collect 665ms, tests 93ms, environment 1ms, prepare 4.33s)
+

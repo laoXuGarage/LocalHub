@@ -35,7 +35,7 @@
 `internal/backup/webdav_client.go` 使用标准库 HTTP，不引入第三方 WebDAV SDK：
 
 1. `parseWebDAVURL`：只允许 http/https；拒绝内嵌用户名/密码、query、fragment、`..`。
-2. `validatedIPs`：解析域名并逐个 IP 检查；阻断未指定、链路本地、云元数据（169.254/16）、组播、保留地址；允许 RFC1918 私网与 loopback，以支持局域网 NAS。
+2. `validatedIPs`：解析域名并逐个 IP 检查；阻断未指定、链路本地、云元数据（169.254/16、100.100.100.200、fd00:ec2::254）、组播、保留地址；允许 RFC1918 私网与 loopback，以支持局域网 NAS。
 3. `safeDial`：只连接已校验的 IP，避免 DNS rebinding；禁用代理与重定向。
 4. 连接测试：逐级 `MKCOL` 远程目录（405 视为已存在），再 `PROPFIND` 确认可访问。
 5. 上传：先 `GET` 同名远端文件；若大小与 SHA-256 已一致，直接成功，不重复 `PUT`。

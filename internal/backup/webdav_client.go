@@ -150,6 +150,8 @@ func webDAVBlockedReason(ip net.IP) string {
 	}
 	if v4 := ip.To4(); v4 != nil {
 		switch {
+		case v4.Equal(net.IPv4(100, 100, 100, 200)):
+			return "云元数据地址"
 		case v4[0] == 0:
 			return "保留地址"
 		case v4[0] == 169 && v4[1] == 254:
@@ -159,6 +161,9 @@ func webDAVBlockedReason(ip net.IP) string {
 		case v4[0] == 240 || v4[0] == 255:
 			return "保留地址"
 		}
+	}
+	if ip.Equal(net.ParseIP("fd00:ec2::254")) {
+		return "云元数据地址"
 	}
 	return ""
 }

@@ -241,6 +241,8 @@ func TestWebDAVRejectsUnsafeAddresses(t *testing.T) {
 	cases := []string{
 		"ftp://nas.local/dav",
 		"http://169.254.169.254/latest/meta-data",
+		"http://100.100.100.200/latest/meta-data",
+		"http://[fd00:ec2::254]/latest/meta-data",
 		"http://user:pass@nas.local/dav",
 		"http://nas.local/dav?x=1",
 	}
@@ -248,6 +250,29 @@ func TestWebDAVRejectsUnsafeAddresses(t *testing.T) {
 		_, err := m.WebDAV.Save(context.Background(), WebDAVSettingsInput{Enabled: true, URL: raw, Username: "u", Password: "p"})
 		if err == nil {
 			t.Fatalf("unsafe URL accepted: %s", raw)
+		}
+	}
+}
+
+func TestWebDAVCloudMetadataBlockedAtDial(t *testing.T) {
+	c := newWebDAVClient()
+	for _, addr := range []string{
+		"169.254.169.254:80",
+		"100.100.100.200:80",
+		"[fd00:ec2::254]:80",
+	} {
+		if _, err := c.safeDial(context.Background(), "tcp", addr); err == nil {
+			t.Fatalf("metadata address reached dial stage: %s", addr)
+		}
+	}
+}
+
+func TestWebDAVAllowsRFC1918AndLoopback(t *testing.T) {
+	c := newWebDAVClient()
+	for _, host := range []string{"10.0.0.5", "172.16.0.1", "192.168.1.10", "127.0.0.1"} {
+		ips, err := c.validatedIPs(context.Background(), host)
+		if err != nil || len(ips) == 0 {
+			t.Fatalf("legitimate NAS/loopback address rejected: %s (%v)", host, err)
 		}
 	}
 }

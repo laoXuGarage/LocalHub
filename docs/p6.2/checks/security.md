@@ -29,7 +29,9 @@ POST /api/admin/backup/webdav/test（错误密码）→ 消息“认证或权限
 |---|---|
 | `http://127.0.0.1:18095` | 允许（loopback，测试/局域网场景） |
 | RFC1918 `192.168.x.x` / `10.x.x.x` | 允许（局域网 NAS） |
-| `http://169.254.169.254/latest` | 拒绝（云元数据/链路本地），保存返回 400 |
+| `http://169.254.169.254/latest` | 拒绝（IPv4 云元数据/链路本地），保存返回 400 |
+| `http://100.100.100.200/latest` | 拒绝（阿里云元数据），保存返回 400 |
+| `http://[fd00:ec2::254]/latest` | 拒绝（AWS IPv6 元数据），保存返回 400 |
 | 非 http/https | 拒绝 |
 | URL 内嵌用户名/密码 | 拒绝 |
 | query/fragment | 拒绝 |
@@ -38,7 +40,7 @@ POST /api/admin/backup/webdav/test（错误密码）→ 消息“认证或权限
 | 重定向 | 禁止 |
 | 代理 | 禁用 |
 
-每次请求前解析并逐 IP 检查；`DialContext` 只连接已校验 IP，避免 DNS rebinding。
+保存配置时 `Save` 调用 `checkHost`；每次请求前解析并逐 IP 检查，`safeDial` 在拨号前再次校验，且 `DialContext` 只连接已校验 IP，避免 DNS rebinding。新增 `TestWebDAVCloudMetadataBlockedAtDial` 验证三类地址在拨号阶段被拒绝；`TestWebDAVAllowsRFC1918AndLoopback` 验证 RFC1918/loopback 仍被允许。
 
 ## 4. 权限
 
