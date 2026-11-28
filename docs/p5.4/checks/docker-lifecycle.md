@@ -7,7 +7,7 @@
 - `/api/admin/docker/status` → `connected`，`read_only=true`。
 - `/api/admin/docker/containers` → `status=connected`，容器字段完整。
 - 真实计数：`total=6, running=4, stopped=1, error=1, unknown=0`。
-- `p52-running` → `running`；`p52-stopped` → `stopped`；`p54-restarting` → `error`。
+- `p52-running` → `running`；`p52-stopped` → `stopped`；`p54-unhealthy` 容器保持 running，健康检查持续失败并进入 unhealthy，LocalHub 将其映射为 `error`。
 - `p52-running` 关联 2 个书签（`P5.3 运行关联`、`P5.3 共享关联`）。
 - 证据：`ci/p54/p5-docker-four-states-real.json`、`ci/p53/links-setup.json`。
 
