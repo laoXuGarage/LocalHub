@@ -377,6 +377,8 @@ jobs:
           export PGID="$(id -g)"
           export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
           docker compose logs --no-color localhub > ci-artifacts/p62/app.log 2>&1 || true
+          find "$PWD/.p62-compose" -maxdepth 3 -printf '%M %u:%g %s %p\n' > ci-artifacts/p62/host-data-listing.txt 2>&1 || true
+          docker cp localhub:/data/backups ci-artifacts/p62/container-backups 2>&1 || true
           docker compose down 2>&1 | tee -a ci-artifacts/p62/compose-up.txt || true
       - name: 上传 P6.2 验收记录
         if: always()

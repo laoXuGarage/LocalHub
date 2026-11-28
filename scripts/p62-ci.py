@@ -255,6 +255,16 @@ def verify() -> None:
     assert remote["remote_status"] == "success", remote
     local_path = BACKUP_DIR / local["file_name"]
     remote_path = WEBDAV_ROOT / "remote" / local["file_name"]
+    dump("p62-file-check.json", {
+        "data_dir": str(DATA_DIR),
+        "backup_dir": str(BACKUP_DIR),
+        "local": local,
+        "local_path": str(local_path),
+        "local_exists": local_path.exists(),
+        "backup_dir_exists": BACKUP_DIR.exists(),
+        "backup_dir_listing": sorted(x.name for x in BACKUP_DIR.iterdir()) if BACKUP_DIR.is_dir() else [],
+        "remote_exists": remote_path.exists(),
+    })
     assert local_path.is_file() and remote_path.is_file(), (local_path, remote_path)
     assert remote["remote_size_bytes"] == local["size_bytes"] == remote_path.stat().st_size, remote
     assert remote["remote_sha256"] == local["sha256"] == sha256_file(remote_path), remote
