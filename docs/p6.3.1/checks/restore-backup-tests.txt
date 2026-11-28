@@ -1,0 +1,28 @@
+=== RUN   TestRestorePreviewReadyAndContentScopes
+--- PASS: TestRestorePreviewReadyAndContentScopes (0.08s)
+=== RUN   TestRestorePreviewRejectsSHAFileCorruptionAndMissing
+--- PASS: TestRestorePreviewRejectsSHAFileCorruptionAndMissing (0.07s)
+=== RUN   TestRestorePreviewRejectsTruncatedTar
+--- PASS: TestRestorePreviewRejectsTruncatedTar (0.06s)
+=== RUN   TestRestorePreviewRejectsSQLiteIntegrityFailure
+--- PASS: TestRestorePreviewRejectsSQLiteIntegrityFailure (0.02s)
+=== RUN   TestRestorePreviewRejectsSchemaIncompatible
+--- PASS: TestRestorePreviewRejectsSchemaIncompatible (0.09s)
+=== RUN   TestRestorePreviewRejectsPathTraversalAndSymlink
+--- PASS: TestRestorePreviewRejectsPathTraversalAndSymlink (0.09s)
+=== RUN   TestRestorePreviewRejectsMissingRequiredIcon
+--- PASS: TestRestorePreviewRejectsMissingRequiredIcon (0.09s)
+=== RUN   TestRestorePreviewRunNotFoundAndFailed
+--- PASS: TestRestorePreviewRunNotFoundAndFailed (0.04s)
+=== RUN   TestRestorePreviewDoesNotChangeData
+--- PASS: TestRestorePreviewDoesNotChangeData (0.06s)
+=== RUN   TestRestorePreviewMarksOlderSchemaUpgradeable
+--- PASS: TestRestorePreviewMarksOlderSchemaUpgradeable (0.03s)
+=== RUN   TestRestorePreviewRejectsDuplicateEntryAndReportsFailedSeparately
+--- PASS: TestRestorePreviewRejectsDuplicateEntryAndReportsFailedSeparately (0.09s)
+=== RUN   TestRestorePreviewConcurrencyAndInternalFailureState
+--- PASS: TestRestorePreviewConcurrencyAndInternalFailureState (0.04s)
+=== RUN   TestRestorePreviewRejectsSymlinkArchive
+--- PASS: TestRestorePreviewRejectsSymlinkArchive (0.06s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/backup	0.840s

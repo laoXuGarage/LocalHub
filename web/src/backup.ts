@@ -1,4 +1,14 @@
-import type { BackupRun, BackupScheduleMode, BackupStatus, BackupTrigger, RemoteStatus, WebDAVState } from './types'
+import type {
+  BackupRun,
+  BackupScheduleMode,
+  BackupStatus,
+  BackupTrigger,
+  RemoteStatus,
+  RestoreCompatibility,
+  RestoreScope,
+  RestoreState,
+  WebDAVState,
+} from './types'
 
 export type BackupTone = 'ok' | 'warn' | 'danger' | 'running' | 'muted'
 
@@ -163,5 +173,68 @@ export function webdavStateTone(state?: WebDAVState): RemoteTone {
       return 'muted'
     default:
       return 'muted'
+  }
+}
+
+export function restoreStateLabel(state?: RestoreState): string {
+  switch (state) {
+    case 'inspecting':
+      return '检查中'
+    case 'ready':
+      return '可以确认'
+    case 'incompatible':
+      return '版本不兼容'
+    case 'corrupted':
+      return '备份损坏'
+    case 'failed':
+      return '检查异常'
+    default:
+      return '未选择备份'
+  }
+}
+
+export function restoreStateTone(state?: RestoreState): BackupTone {
+  switch (state) {
+    case 'ready':
+      return 'ok'
+    case 'inspecting':
+      return 'running'
+    case 'incompatible':
+      return 'warn'
+    case 'corrupted':
+    case 'failed':
+      return 'danger'
+    default:
+      return 'muted'
+  }
+}
+
+export function restoreCompatibilityLabel(c?: RestoreCompatibility): string {
+  switch (c) {
+    case 'compatible':
+      return '兼容'
+    case 'upgradeable':
+      return '可升级'
+    case 'incompatible':
+      return '不兼容'
+    case 'corrupted':
+      return '损坏'
+    default:
+      return '未检查'
+  }
+}
+
+export function restoreScopeLabel(scope: RestoreScope): string {
+  switch (scope) {
+    case 'all':
+      return '全部恢复'
+    case 'bookmarks_layouts':
+      return '书签与布局'
+    case 'icons':
+      return '图标'
+    case 'config':
+      return '必要配置'
+    default:
+      return scope
   }
 }

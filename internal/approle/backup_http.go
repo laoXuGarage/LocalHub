@@ -187,3 +187,36 @@ func (s *server) handleAdminBackupRemoteRetry(w http.ResponseWriter, r *http.Req
 	}
 	writeJSON(w, http.StatusAccepted, run)
 }
+
+// handleAdminBackupRestorePreview 只读检查备份并生成恢复预览，不执行恢复、不写业务数据。
+func (s *server) handleAdminBackupRestorePreview(w http.ResponseWriter, r *http.Request) {
+	if s.backup == nil {
+		writeError(w, http.StatusServiceUnavailable, "backup_unavailable", "备份子系统不可用")
+		return
+	}
+	var in backup.RestorePreviewInput
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	scope := in.Scope
+	if scope == "" {
+		scope = backup.RestoreScopeAll
+	}
+	preview, err := s.backup.PreviewRestore(r.Context(), r.PathValue("id"), scope)
+	if err != nil {
+		switch {
+		case errors.Is(err, backup.ErrRunNotFound):
+			writeError(w, http.StatusNotFound, "backup_run_not_found", "备份版本不存在")
+		case errors.Is(err, backup.ErrRestoreNotRestorable):
+			writeError(w, http.StatusConflict, "backup_not_restorable", "只有成功的本地备份可以进入恢复预览")
+		case errors.Is(err, backup.ErrRestoreBusy):
+			writeError(w, http.StatusConflict, "restore_busy", "已有恢复预览正在检查，请稍后再试")
+		case errors.Is(err, backup.ErrInvalidRestoreScope):
+			writeError(w, http.StatusBadRequest, "invalid_restore_scope", "恢复内容选择不合法")
+		default:
+			writeError(w, http.StatusInternalServerError, "restore_preview_failed", "恢复预览检查异常")
+		}
+		return
+	}
+	writeJSON(w, http.StatusOK, preview)
+}

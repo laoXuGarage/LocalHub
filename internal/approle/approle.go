@@ -377,6 +377,7 @@ func (s *server) routes() http.Handler {
 	mux.Handle("PUT /api/admin/backup/webdav", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupWebDAV)))
 	mux.Handle("POST /api/admin/backup/webdav/test", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupWebDAVTest)))
 	mux.Handle("POST /api/admin/backup/runs/{id}/remote-retry", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupRemoteRetry)))
+	mux.Handle("POST /api/admin/backup/runs/{id}/restore-preview", s.requireAdmin(http.HandlerFunc(s.handleAdminBackupRestorePreview)))
 
 	// 其余为公开静态页面（访客可访问），/api/ 下未定义的路径由静态处理器返回 404。
 	mux.Handle("/", s.staticHandler())

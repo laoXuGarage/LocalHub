@@ -30,8 +30,9 @@ type Manager struct {
 	mu      sync.Mutex
 	running bool
 
-	WebDAV   *WebDAVManager
-	remoteMu sync.Mutex
+	WebDAV    *WebDAVManager
+	remoteMu  sync.Mutex
+	restoreMu sync.Mutex
 }
 
 // NewManager 初始化设置、恢复重启前未完成记录，并清理遗留临时文件。

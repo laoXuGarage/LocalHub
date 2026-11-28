@@ -17,6 +17,8 @@ import type {
   NetworkProbeStatus,
   NetworkProbeTargets,
   NetworkTargetInput,
+  RestorePreview,
+  RestoreScope,
   WebDAVSettings,
   WebDAVSettingsInput,
   WebDAVTestResult,
@@ -198,4 +200,9 @@ export function testBackupWebDAV(input: WebDAVSettingsInput): Promise<WebDAVTest
 
 export function retryBackupRemote(id: string): Promise<BackupRun> {
   return postJSON<BackupRun>(`/api/admin/backup/runs/${encodeURIComponent(id)}/remote-retry`, {})
+}
+
+// P6.3.1 恢复预览只读检查，不写业务数据。
+export function previewBackupRestore(id: string, scope: RestoreScope): Promise<RestorePreview> {
+  return postJSON<RestorePreview>(`/api/admin/backup/runs/${encodeURIComponent(id)}/restore-preview`, { scope })
 }

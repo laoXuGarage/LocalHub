@@ -3,6 +3,7 @@ import {
   APIError,
   loadBackupOverview,
   loadBackupRuns,
+  previewBackupRestore,
   retryBackupRemote,
   runBackup,
   saveBackupSettings,
@@ -15,6 +16,10 @@ import {
   backupTriggerLabel,
   formatBackupBytes,
   formatBackupTime,
+  restoreCompatibilityLabel,
+  restoreScopeLabel,
+  restoreStateLabel,
+  restoreStateTone,
   remoteStatusLabel,
   remoteStatusTone,
   remoteSummary,
@@ -28,6 +33,8 @@ import type {
   BackupRunsResponse,
   BackupScheduleMode,
   BackupSettingsInput,
+  RestorePreview,
+  RestoreScope,
   WebDAVSettings,
   WebDAVSettingsInput,
 } from '../types'
@@ -122,6 +129,11 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
   const [webdavSaving, setWebdavSaving] = useState(false)
   const [webdavTesting, setWebdavTesting] = useState(false)
   const [retrying, setRetrying] = useState('')
+  const [restoreRunID, setRestoreRunID] = useState('')
+  const [restoreScope, setRestoreScope] = useState<RestoreScope>('all')
+  const [restorePreview, setRestorePreview] = useState<RestorePreview | null>(null)
+  const [restoreBusy, setRestoreBusy] = useState(false)
+  const [restoreError, setRestoreError] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [webdavError, setWebdavError] = useState('')
@@ -224,6 +236,8 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
   const webdavState = overview?.webdav.state
   const webdavStatusTone = webdavStateTone(webdavState)
   const webdavStatusText = webdavStateLabel(webdavState)
+  const restoreTone = restoreStateTone(restorePreview?.state)
+  const restoreStatusText = restoreBusy ? '检查中' : restoreStateLabel(restorePreview?.state)
 
   const visibleRuns = useMemo(() => history.slice(0, 12), [history])
 
@@ -327,6 +341,23 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
       setError(messageFor(err))
     } finally {
       setRetrying('')
+    }
+  }
+
+  async function inspectRestore(runId: string, scope: RestoreScope = restoreScope) {
+    if (restoreBusy) return
+    setRestoreRunID(runId)
+    setRestoreScope(scope)
+    setRestorePreview(null)
+    setRestoreError('')
+    setRestoreBusy(true)
+    try {
+      const result = await previewBackupRestore(runId, scope)
+      setRestorePreview(result)
+    } catch (err) {
+      setRestoreError(messageFor(err))
+    } finally {
+      setRestoreBusy(false)
     }
   }
 
@@ -550,6 +581,16 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                                   {retrying === run.id ? '重试中…' : '重试上传'}
                                 </button>
                               )}
+                              {run.status === 'success' && (
+                                <button
+                                  type="button"
+                                  className="ghost-button backup-restore-button"
+                                  onClick={() => void inspectRestore(run.id)}
+                                  disabled={restoreBusy}
+                                >
+                                  {restoreBusy && restoreRunID === run.id ? '检查中…' : '恢复预览'}
+                                </button>
+                              )}
                               {run.status === 'success' && <small>{run.schema_version ? `schema v${run.schema_version}` : run.id}</small>}
                             </div>
                           </article>
@@ -562,6 +603,192 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                   </p>
                 </section>
               </div>
+            )}
+
+            {restoreRunID && (
+              <section className="backup-panel backup-restore-panel" aria-labelledby="backup-restore-title" aria-busy={restoreBusy}>
+                <div className="backup-panel-head backup-restore-head">
+                  <div>
+                    <span className="eyebrow">RESTORE CHECK</span>
+                    <h3 id="backup-restore-title">恢复预览</h3>
+                    <small className="backup-restore-version">{restoreRunID}</small>
+                  </div>
+                  <div className="backup-restore-head-side">
+                    <span className="backup-restore-state" data-tone={restoreTone}>
+                      <span className="backup-state-dot" data-tone={restoreTone} aria-hidden="true" />
+                      {restoreStatusText}
+                    </span>
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      onClick={() => {
+                        setRestoreRunID('')
+                        setRestorePreview(null)
+                        setRestoreError('')
+                      }}
+                      disabled={restoreBusy}
+                    >
+                      关闭预览
+                    </button>
+                  </div>
+                </div>
+
+                {restoreBusy && (
+                  <div className="backup-restore-loading" role="status">
+                    <span className="backup-running-spinner" aria-hidden="true" />
+                    <p>正在临时目录检查归档、数据库与版本兼容性；不会解压到业务目录。</p>
+                  </div>
+                )}
+
+                {restoreError && (
+                  <div className="network-targets-error" role="alert">
+                    <strong>恢复预览未完成</strong>
+                    <p>{restoreError}</p>
+                  </div>
+                )}
+
+                {restorePreview && (
+                  <>
+                    <div className="backup-restore-summary">
+                      <div>
+                        <span>备份版本</span>
+                        <strong title={restorePreview.run_id}>{restorePreview.run_id}</strong>
+                      </div>
+                      <div>
+                        <span>备份时间</span>
+                        <strong>{formatBackupTime(restorePreview.backup_time)}</strong>
+                      </div>
+                      <div>
+                        <span>文件大小</span>
+                        <strong>{formatBackupBytes(restorePreview.size_bytes)}</strong>
+                      </div>
+                      <div>
+                        <span>SHA-256</span>
+                        <strong data-tone={restorePreview.sha256_ok ? 'ok' : 'danger'}>
+                          {restorePreview.sha256_ok ? '与记录一致' : '不一致'}
+                        </strong>
+                        <small title={restorePreview.sha256}>{restorePreview.sha256 ? `${restorePreview.sha256.slice(0, 16)}…` : '—'}</small>
+                      </div>
+                      <div>
+                        <span>备份格式与 schema</span>
+                        <strong>{restorePreview.format || '未知'} / v{restorePreview.schema_version}</strong>
+                        <small>当前程序 v{restorePreview.current_schema_version}</small>
+                      </div>
+                      <div>
+                        <span>版本兼容性</span>
+                        <strong data-tone={restorePreview.compatibility === 'compatible' || restorePreview.compatibility === 'upgradeable' ? 'ok' : 'danger'}>
+                          {restoreCompatibilityLabel(restorePreview.compatibility)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>书签 / 图标</span>
+                        <strong>{restorePreview.bookmark_count} / {restorePreview.icon_count}</strong>
+                      </div>
+                      <div>
+                        <span>布局</span>
+                        <strong>桌面 {restorePreview.layouts.desktop} · 移动 {restorePreview.layouts.mobile}</strong>
+                      </div>
+                    </div>
+
+                    {restorePreview.state !== 'ready' && (
+                      <div className="backup-restore-stop" data-tone={restoreTone} role="alert">
+                        <strong>{restoreStateLabel(restorePreview.state)}</strong>
+                        <p>{restorePreview.message || '检查未通过，不能进入恢复确认'}</p>
+                      </div>
+                    )}
+
+                    <div className="backup-restore-columns">
+                      <section className="backup-restore-block" aria-labelledby="restore-checks-title">
+                        <h4 id="restore-checks-title">检查结果</h4>
+                        <ul className="backup-restore-checks">
+                          {restorePreview.checks.map((check) => (
+                            <li key={check.key} data-status={check.status}>
+                              <span aria-hidden="true">{check.status === 'pass' ? '✓' : '✕'}</span>
+                              <div>
+                                <strong>{check.label}</strong>
+                                <small>{check.detail}</small>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+
+                      <section className="backup-restore-block" aria-labelledby="restore-content-title">
+                        <h4 id="restore-content-title">可恢复内容</h4>
+                        <ul className="backup-restore-content">
+                          {restorePreview.content.map((item) => (
+                            <li key={item.key} data-available={item.available}>
+                              <div>
+                                <strong>{item.label}</strong>
+                                <small>{item.detail}</small>
+                                {item.requires && item.requires.length > 0 && (
+                                  <em>依赖：{item.requires.map((v) => restorePreview.content.find((c) => c.key === v)?.label || v).join('、')}；不能独立恢复</em>
+                                )}
+                              </div>
+                              <span>{item.available ? item.count : '不可用'}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    </div>
+
+                    {restorePreview.state === 'ready' && (
+                      <section className="backup-restore-select" aria-labelledby="restore-select-title">
+                        <div>
+                          <span className="eyebrow">SELECTION</span>
+                          <h4 id="restore-select-title">恢复内容选择</h4>
+                          <p>只记录选择结果并生成预览；本批不执行恢复、不覆盖数据库或图标。</p>
+                        </div>
+                        <div className="backup-restore-scopes">
+                          {(['all', 'bookmarks_layouts', 'icons', 'config'] as RestoreScope[]).map((scope) => {
+                            const iconItem = restorePreview.content.find((item) => item.key === 'icons')
+                            const disabled = scope === 'icons' && !iconItem?.available
+                            return (
+                              <label key={scope} className="backup-restore-scope" data-disabled={disabled}>
+                                <input
+                                  type="radio"
+                                  name="restore-scope"
+                                  value={scope}
+                                  checked={restoreScope === scope}
+                                  disabled={disabled || restoreBusy}
+                                  onChange={() => void inspectRestore(restoreRunID, scope)}
+                                />
+                                <span>{restoreScopeLabel(scope)}</span>
+                                {scope === 'icons' && disabled && <small>备份不含图标</small>}
+                              </label>
+                            )
+                          })}
+                        </div>
+                        <div className="backup-restore-selected">
+                          <span>已选择</span>
+                          <strong>
+                            {restorePreview.selected.length === 0
+                              ? '无可用内容'
+                              : restorePreview.selected.map((key) => restorePreview.content.find((item) => item.key === key)?.label || key).join('、')}
+                          </strong>
+                          <small>最终检查状态：{restoreStateLabel(restorePreview.state)}</small>
+                        </div>
+                      </section>
+                    )}
+
+                    <div className="backup-restore-excluded">
+                      <h4>不包含的敏感信息</h4>
+                      <ul>
+                        {restorePreview.excluded.map((item) => (
+                          <li key={item.key}>
+                            <strong>{item.label}</strong>
+                            <span>{item.reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <p className="backup-panel-note">
+                      P6.3.1 仅完成选择、完整性校验与恢复预览；不创建快照、不执行回滚，也不修改当前业务数据。
+                    </p>
+                  </>
+                )}
+              </section>
             )}
 
             {overview && (

@@ -1,0 +1,4 @@
+SELECT COUNT(*) FROM bookmarks 1
+SELECT COUNT(*) FROM bookmark_layouts 0
+SELECT COUNT(*) FROM network_targets 3
+icon 1-c8de38e5a05555ce.png c8de38e5a05555ce3016faa2077060a9603e8f9da5aa6518d4906eabbb50edf7

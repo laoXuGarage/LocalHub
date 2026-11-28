@@ -304,3 +304,62 @@ export type BackupSettingsInput = Pick<
   BackupSettings,
   'backup_dir' | 'retention' | 'schedule_mode' | 'schedule_time' | 'schedule_weekday' | 'interval_minutes'
 >
+
+export type RestoreScope = 'all' | 'bookmarks_layouts' | 'icons' | 'config'
+export type RestoreState = 'idle' | 'inspecting' | 'ready' | 'incompatible' | 'corrupted' | 'failed'
+export type RestoreCompatibility = 'compatible' | 'upgradeable' | 'incompatible' | 'corrupted'
+
+export type RestoreCheck = {
+  key: string
+  label: string
+  status: 'pass' | 'fail'
+  detail: string
+}
+
+export type RestoreContent = {
+  key: string
+  label: string
+  available: boolean
+  count: number
+  detail: string
+  requires?: string[]
+  independent: boolean
+}
+
+export type RestoreExcluded = {
+  key: string
+  label: string
+  reason: string
+}
+
+export type RestoreLayouts = {
+  desktop: number
+  mobile: number
+  total: number
+}
+
+export type RestorePreview = {
+  state: RestoreState
+  scope: RestoreScope
+  run_id: string
+  file_name: string
+  backup_time: string
+  size_bytes: number
+  sha256: string
+  sha256_ok: boolean
+  archive_ok: boolean
+  database_ok: boolean
+  format: string
+  schema_version: number
+  current_schema_version: number
+  compatibility: RestoreCompatibility
+  bookmark_count: number
+  icon_count: number
+  layouts: RestoreLayouts
+  content: RestoreContent[]
+  selected: string[]
+  excluded: RestoreExcluded[]
+  checks: RestoreCheck[]
+  message: string
+  inspected_at: string
+}

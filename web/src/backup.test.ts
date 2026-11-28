@@ -46,3 +46,33 @@ describe('P6.2 remote backup presentation', () => {
     expect(webdavStateLabel('disabled')).toBe('未启用')
   })
 })
+
+import { restoreCompatibilityLabel, restoreScopeLabel, restoreStateLabel, restoreStateTone } from './backup'
+
+describe('P6.3.1 restore preview presentation', () => {
+  it('labels all preview states without presenting failure as corruption', () => {
+    expect(restoreStateLabel('idle')).toBe('未选择备份')
+    expect(restoreStateLabel('inspecting')).toBe('检查中')
+    expect(restoreStateLabel('ready')).toBe('可以确认')
+    expect(restoreStateLabel('incompatible')).toBe('版本不兼容')
+    expect(restoreStateLabel('corrupted')).toBe('备份损坏')
+    expect(restoreStateLabel('failed')).toBe('检查异常')
+  })
+
+  it('maps tones and compatibility labels', () => {
+    expect(restoreStateTone('ready')).toBe('ok')
+    expect(restoreStateTone('corrupted')).toBe('danger')
+    expect(restoreStateTone('failed')).toBe('danger')
+    expect(restoreCompatibilityLabel('compatible')).toBe('兼容')
+    expect(restoreCompatibilityLabel('upgradeable')).toBe('可升级')
+    expect(restoreCompatibilityLabel('incompatible')).toBe('不兼容')
+    expect(restoreCompatibilityLabel('corrupted')).toBe('损坏')
+  })
+
+  it('labels scopes', () => {
+    expect(restoreScopeLabel('all')).toBe('全部恢复')
+    expect(restoreScopeLabel('bookmarks_layouts')).toBe('书签与布局')
+    expect(restoreScopeLabel('icons')).toBe('图标')
+    expect(restoreScopeLabel('config')).toBe('必要配置')
+  })
+})

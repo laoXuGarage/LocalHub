@@ -389,6 +389,41 @@ jobs:
           path: ci-artifacts
           if-no-files-found: warn
 
+  p631:
+    name: P6.3.1 恢复预览验收
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: 恢复预览后端证据
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/p631
+          go test ./internal/backup -run 'TestRestore' -v -count=1 2>&1 | tee ci-artifacts/p631/restore-backup-tests.log
+          go test ./internal/approle -run 'TestRestorePreview' -v -count=1 2>&1 | tee ci-artifacts/p631/restore-http-tests.log
+      - name: 生成验收摘要
+        run: |
+          {
+            echo "P6.3.1 Restore Validation & Preview"
+            echo "commit=${{ github.sha }}"
+            echo "run=${{ github.run_id }}"
+            echo "job=p631"
+            grep -E -- '--- PASS: TestRestore|ok  github.com' ci-artifacts/p631/restore-backup-tests.log
+            grep -E -- '--- PASS: TestRestore|ok  github.com' ci-artifacts/p631/restore-http-tests.log
+          } | tee ci-artifacts/p631/summary.txt
+          cp docs/p6.3.1/screenshots/*.png ci-artifacts/p631/ 2>/dev/null || true
+      - name: 上传 P6.3.1 验收记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p631-verification-${{ github.sha }}
+          path: ci-artifacts/p631
+          if-no-files-found: warn
+
   image:
     name: 多架构镜像与 T12 验证
     needs: [go, web]

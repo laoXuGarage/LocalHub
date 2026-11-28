@@ -1,0 +1,6 @@
+=== RUN   TestRestorePreviewAdminOnlyAndContract
+--- PASS: TestRestorePreviewAdminOnlyAndContract (0.57s)
+=== RUN   TestRestorePreviewCorruptionDoesNotBreakOtherAPIs
+--- PASS: TestRestorePreviewCorruptionDoesNotBreakOtherAPIs (0.57s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/approle	1.166s
