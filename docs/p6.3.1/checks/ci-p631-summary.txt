@@ -1,0 +1,19 @@
+P6.3.1 Restore Validation & Preview
+commit=4cf7b6b54de773b90bb5953258df7c1da928a199
+run=46171384900
+job=p631
+--- PASS: TestRestorePreviewReadyAndContentScopes (0.09s)
+--- PASS: TestRestorePreviewRejectsSHAFileCorruptionAndMissing (0.03s)
+--- PASS: TestRestorePreviewRejectsTruncatedTar (0.05s)
+--- PASS: TestRestorePreviewRejectsSQLiteIntegrityFailure (0.01s)
+--- PASS: TestRestorePreviewRejectsSchemaIncompatible (0.07s)
+--- PASS: TestRestorePreviewRejectsPathTraversalAndSymlink (0.05s)
+--- PASS: TestRestorePreviewRejectsMissingRequiredIcon (0.05s)
+--- PASS: TestRestorePreviewRunNotFoundAndFailed (0.05s)
+--- PASS: TestRestorePreviewDoesNotChangeData (0.35s)
+--- PASS: TestRestorePreviewMarksOlderSchemaUpgradeable (0.02s)
+--- PASS: TestRestorePreviewRejectsDuplicateEntryAndReportsFailedSeparately (0.05s)
+--- PASS: TestRestorePreviewConcurrencyAndInternalFailureState (0.15s)
+--- PASS: TestRestorePreviewRejectsSymlinkArchive (0.03s)
+--- PASS: TestRestorePreviewAdminOnlyAndContract (0.88s)
+--- PASS: TestRestorePreviewCorruptionDoesNotBreakOtherAPIs (0.59s)
