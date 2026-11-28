@@ -317,6 +317,7 @@ jobs:
           echo "compose default network=$net" | tee ci-artifacts/p62/webdav-network.txt
           test -n "$net"
           docker run -d --name p62-webdav --network "$net" \
+            --user "$(id -u):$(id -g)" \
             -v "$PWD/scripts:/scripts:ro" \
             -v "$PWD/.p62-webdav:/tmp/p62-webdav" \
             python:3.12-alpine \
