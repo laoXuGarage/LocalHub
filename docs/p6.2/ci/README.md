@@ -41,3 +41,14 @@ Artifact 中的 `verify.log` 显示全部 `PASS`；`p62-restart.json` 显示重�
 - restart persistence PASS
 
 正式容器验收以 GitHub Actions `p62` Job 与上述 Artifact 为准。
+
+## P6.2-R1 整改 CI
+
+- 整改提交：`0c3edd06958ae1303dfb57ee41bb22e85c5927c1`
+- CI 运行：`46166765122`  
+  https://github.com/laoXuHome/LocalHub/actions/runs/46166765122
+- P6.2 Job：`141047107688`，结果成功  
+  https://github.com/laoXuHome/LocalHub/actions/runs/46166765122/job/141047107688
+- Artifact：`p62-verification-0c3edd06958ae1303dfb57ee41bb22e85c5927c1`，ID `15272391491`，大小 `20,941 bytes`  
+  https://github.com/laoXuHome/LocalHub/actions/runs/46166765122/artifacts/15272391491
+- 六个 Job 全部成功；Go Job 中三类云元数据地址保存/拨号拦截与 RFC1918/loopback 放行测试均 PASS；P6.2 容器验收全部 PASS。
