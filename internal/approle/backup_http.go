@@ -220,3 +220,76 @@ func (s *server) handleAdminBackupRestorePreview(w http.ResponseWriter, r *http.
 	}
 	writeJSON(w, http.StatusOK, preview)
 }
+
+// handleAdminBackupRestoreStart 接收管理员二次确认并创建持久化恢复任务。
+// 快照、写入、验证和回滚在后台执行；接口本身不等待完整恢复。
+func (s *server) handleAdminBackupRestoreStart(w http.ResponseWriter, r *http.Request) {
+	if s.backup == nil {
+		writeError(w, http.StatusServiceUnavailable, "backup_unavailable", "备份子系统不可用")
+		return
+	}
+	var in backup.RestoreStartInput
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	if in.Scope == "" {
+		in.Scope = backup.RestoreScopeAll
+	}
+	task, err := s.backup.StartRestore(r.Context(), r.PathValue("id"), in)
+	if err != nil {
+		switch {
+		case errors.Is(err, backup.ErrRestoreConfirmation):
+			writeError(w, http.StatusBadRequest, "restore_confirmation_required", "必须确认恢复计划并提交预览 SHA-256")
+		case errors.Is(err, backup.ErrInvalidRestoreScope):
+			writeError(w, http.StatusBadRequest, "invalid_restore_scope", "恢复内容选择不合法")
+		case errors.Is(err, backup.ErrRunNotFound):
+			writeError(w, http.StatusNotFound, "backup_run_not_found", "备份版本不存在")
+		case errors.Is(err, backup.ErrRestoreNotRestorable):
+			writeError(w, http.StatusConflict, "backup_not_restorable", "备份未通过恢复检查，不能执行")
+		case errors.Is(err, backup.ErrRestoreNoContent):
+			writeError(w, http.StatusConflict, "restore_no_content", "所选范围没有可执行的业务内容")
+		case errors.Is(err, backup.ErrRestoreConflict), errors.Is(err, backup.ErrRestoreBusy), errors.Is(err, backup.ErrBusy):
+			writeError(w, http.StatusConflict, "restore_conflict", "已有备份或恢复正在执行，请稍后再试")
+		default:
+			writeError(w, http.StatusInternalServerError, "restore_start_failed", "恢复任务启动失败")
+		}
+		return
+	}
+	writeJSON(w, http.StatusAccepted, task)
+}
+
+// handleAdminBackupRestores 返回最近恢复任务，支持页面刷新后查询。
+func (s *server) handleAdminBackupRestores(w http.ResponseWriter, r *http.Request) {
+	if s.backup == nil {
+		writeError(w, http.StatusServiceUnavailable, "backup_unavailable", "备份子系统不可用")
+		return
+	}
+	items, err := s.backup.Store.ListRestoreTasks(r.Context(), 20)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "restore_history_failed", "恢复任务读取失败")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items": items,
+		"total": len(items),
+		"limit": 20,
+	})
+}
+
+// handleAdminBackupRestoreTask 返回单个恢复任务的最终或当前状态。
+func (s *server) handleAdminBackupRestoreTask(w http.ResponseWriter, r *http.Request) {
+	if s.backup == nil {
+		writeError(w, http.StatusServiceUnavailable, "backup_unavailable", "备份子系统不可用")
+		return
+	}
+	task, err := s.backup.Store.GetRestoreTask(r.Context(), r.PathValue("id"))
+	if err != nil {
+		if errors.Is(err, backup.ErrRestoreTaskNotFound) {
+			writeError(w, http.StatusNotFound, "restore_task_not_found", "恢复任务不存在")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "restore_task_failed", "恢复任务读取失败")
+		return
+	}
+	writeJSON(w, http.StatusOK, task)
+}

@@ -364,3 +364,60 @@ export type RestorePreview = {
   message: string
   inspected_at: string
 }
+
+// P6.3.2 真实恢复任务。状态由后端持久化，刷新后按任务 ID 查询。
+export type RestoreTaskState =
+  | 'idle'
+  | 'validating'
+  | 'snapshotting'
+  | 'ready'
+  | 'restoring'
+  | 'verifying'
+  | 'rolling_back'
+  | 'succeeded'
+  | 'failed'
+  | 'rollback_failed'
+
+export type RestoreRollbackStatus = '' | 'not_needed' | 'success' | 'failed'
+
+export type RestoreTaskSnapshot = {
+  id: string
+  task_id: string
+  state: string
+  created_at: string
+  verified_at?: string
+  size_bytes: number
+  sha256?: string
+  file_count: number
+  error?: string
+}
+
+export type RestoreTask = {
+  id: string
+  backup_run_id: string
+  scope: RestoreScope
+  state: RestoreTaskState
+  requested: string[]
+  selected: string[]
+  current_step: string
+  error?: string
+  rollback_status?: RestoreRollbackStatus
+  rollback_error?: string
+  snapshot_id?: string
+  started_at: string
+  finished_at?: string
+  created_at: string
+  snapshot?: RestoreTaskSnapshot
+}
+
+export type RestoreTasksResponse = {
+  items: RestoreTask[]
+  total: number
+  limit: number
+}
+
+export type RestoreStartInput = {
+  scope: RestoreScope
+  confirm: true
+  expected_sha256: string
+}

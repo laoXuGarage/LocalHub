@@ -19,6 +19,9 @@ import type {
   NetworkTargetInput,
   RestorePreview,
   RestoreScope,
+  RestoreStartInput,
+  RestoreTask,
+  RestoreTasksResponse,
   WebDAVSettings,
   WebDAVSettingsInput,
   WebDAVTestResult,
@@ -205,4 +208,17 @@ export function retryBackupRemote(id: string): Promise<BackupRun> {
 // P6.3.1 恢复预览只读检查，不写业务数据。
 export function previewBackupRestore(id: string, scope: RestoreScope): Promise<RestorePreview> {
   return postJSON<RestorePreview>(`/api/admin/backup/runs/${encodeURIComponent(id)}/restore-preview`, { scope })
+}
+
+// P6.3.2 真实恢复：启动、轮询和刷新后查询都走后端 requireAdmin。
+export function startBackupRestore(id: string, input: RestoreStartInput): Promise<RestoreTask> {
+  return postJSON<RestoreTask>(`/api/admin/backup/runs/${encodeURIComponent(id)}/restore`, input)
+}
+
+export function loadBackupRestoreTasks(signal?: AbortSignal): Promise<RestoreTasksResponse> {
+  return getJSON<RestoreTasksResponse>('/api/admin/backup/restores', signal)
+}
+
+export function loadBackupRestoreTask(id: string, signal?: AbortSignal): Promise<RestoreTask> {
+  return getJSON<RestoreTask>(`/api/admin/backup/restores/${encodeURIComponent(id)}`, signal)
 }

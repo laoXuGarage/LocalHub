@@ -8,6 +8,8 @@ import type {
   RestoreContent,
   RestoreScope,
   RestoreState,
+  RestoreTaskState,
+  RestoreRollbackStatus,
   WebDAVState,
 } from './types'
 
@@ -256,4 +258,91 @@ export function restoreScopeLabel(scope: RestoreScope): string {
     default:
       return scope
   }
+}
+
+export function restoreTaskStateLabel(state?: RestoreTaskState): string {
+  switch (state) {
+    case 'validating':
+      return '校验中'
+    case 'snapshotting':
+      return '创建快照'
+    case 'ready':
+      return '快照就绪'
+    case 'restoring':
+      return '恢复中'
+    case 'verifying':
+      return '完整性检查'
+    case 'rolling_back':
+      return '回滚中'
+    case 'succeeded':
+      return '恢复成功'
+    case 'failed':
+      return '恢复失败'
+    case 'rollback_failed':
+      return '回滚失败'
+    default:
+      return '等待开始'
+  }
+}
+
+export function restoreTaskStateTone(state?: RestoreTaskState): BackupTone {
+  switch (state) {
+    case 'succeeded':
+      return 'ok'
+    case 'failed':
+      return 'danger'
+    case 'rollback_failed':
+      return 'danger'
+    case 'validating':
+    case 'snapshotting':
+    case 'ready':
+    case 'restoring':
+    case 'verifying':
+    case 'rolling_back':
+      return 'running'
+    default:
+      return 'muted'
+  }
+}
+
+export function restoreStepLabel(step?: string): string {
+  switch (step) {
+    case 'validation':
+      return '校验备份与恢复计划'
+    case 'snapshot':
+      return '创建恢复前快照'
+    case 'snapshot_ready':
+      return '快照完整性检查通过'
+    case 'prepare':
+      return '解压归档到临时工作区'
+    case 'database':
+      return '选择性写入 SQLite 业务表'
+    case 'icons':
+      return '原子替换图标目录'
+    case 'verify':
+      return '恢复后完整性检查'
+    case 'rollback':
+      return '使用快照回滚'
+    case 'done':
+      return '任务结束'
+    default:
+      return step || '等待开始'
+    }
+}
+
+export function restoreRollbackLabel(status?: RestoreRollbackStatus): string {
+  switch (status) {
+    case 'not_needed':
+      return '无需回滚'
+    case 'success':
+      return '已自动回滚'
+    case 'failed':
+      return '回滚失败'
+    default:
+      return '尚未进入回滚'
+  }
+}
+
+export function isRestoreTaskTerminal(state?: RestoreTaskState): boolean {
+  return state === 'succeeded' || state === 'failed' || state === 'rollback_failed'
 }

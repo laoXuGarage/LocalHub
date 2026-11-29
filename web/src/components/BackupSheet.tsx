@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   APIError,
   loadBackupOverview,
+  loadBackupRestoreTask,
+  loadBackupRestoreTasks,
   loadBackupRuns,
   previewBackupRestore,
+  startBackupRestore,
   retryBackupRemote,
   runBackup,
   saveBackupSettings,
@@ -16,11 +19,16 @@ import {
   backupTriggerLabel,
   formatBackupBytes,
   formatBackupTime,
+  isRestoreTaskTerminal,
   restoreCompatibilityLabel,
+  restoreRollbackLabel,
   restoreScopeAvailable,
   restoreScopeLabel,
   restoreStateLabel,
   restoreStateTone,
+  restoreStepLabel,
+  restoreTaskStateLabel,
+  restoreTaskStateTone,
   remoteStatusLabel,
   remoteStatusTone,
   remoteSummary,
@@ -36,6 +44,7 @@ import type {
   BackupSettingsInput,
   RestorePreview,
   RestoreScope,
+  RestoreTask,
   WebDAVSettings,
   WebDAVSettingsInput,
 } from '../types'
@@ -135,6 +144,12 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
   const [restorePreview, setRestorePreview] = useState<RestorePreview | null>(null)
   const [restoreBusy, setRestoreBusy] = useState(false)
   const [restoreError, setRestoreError] = useState('')
+  const [restoreTask, setRestoreTask] = useState<RestoreTask | null>(null)
+  const [restoreTasks, setRestoreTasks] = useState<RestoreTask[]>([])
+  const [restoreConfirm, setRestoreConfirm] = useState(false)
+  const [restoreConfirmed, setRestoreConfirmed] = useState(false)
+  const [restoreStarting, setRestoreStarting] = useState(false)
+  const [restoreActionError, setRestoreActionError] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [webdavError, setWebdavError] = useState('')
@@ -170,9 +185,10 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
       abortRef.current = controller
       if (showLoading) setLoading(true)
       try {
-        const [ovResult, runsResult] = await Promise.allSettled([
+        const [ovResult, runsResult, restoreResult] = await Promise.allSettled([
           loadBackupOverview(controller.signal),
           loadBackupRuns(controller.signal),
+          loadBackupRestoreTasks(controller.signal),
         ])
         if (controller.signal.aborted) return
         if (ovResult.status === 'fulfilled') {
@@ -184,6 +200,16 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
           setError(messageFor(ovResult.reason))
         }
         if (runsResult.status === 'fulfilled') setRuns(runsResult.value)
+        if (restoreResult.status === 'fulfilled') {
+          setRestoreTasks(restoreResult.value.items)
+          setRestoreTask((previous) => {
+            if (previous) {
+              const match = restoreResult.value.items.find((item) => item.id === previous.id)
+              return match || previous
+            }
+            return restoreResult.value.items.find((item) => !isRestoreTaskTerminal(item.state)) || restoreResult.value.items[0] || null
+          })
+        }
       } finally {
         inFlight.current = false
         if (!controller.signal.aborted) setLoading(false)
@@ -202,6 +228,33 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
     const timer = window.setInterval(() => void refresh(false), 5000)
     return () => window.clearInterval(timer)
   }, [isAdmin, refresh])
+
+  // 恢复任务状态来自后端持久化记录；页面只在任务未结束时轮询。
+  useEffect(() => {
+    if (!isAdmin || !restoreTask || isRestoreTaskTerminal(restoreTask.state)) return
+    let cancelled = false
+    const controller = new AbortController()
+    const poll = async () => {
+      try {
+        const next = await loadBackupRestoreTask(restoreTask.id, controller.signal)
+        if (cancelled) return
+        setRestoreTask(next)
+        setRestoreTasks((previous) => [next, ...previous.filter((item) => item.id !== next.id)])
+        if (isRestoreTaskTerminal(next.state)) {
+          void refresh(false)
+        }
+      } catch {
+        if (!cancelled) setRestoreActionError('恢复任务状态查询失败，页面会继续尝试')
+      }
+    }
+    const timer = window.setInterval(() => void poll(), 2000)
+    void poll()
+    return () => {
+      cancelled = true
+      controller.abort()
+      window.clearInterval(timer)
+    }
+  }, [isAdmin, restoreTask, refresh])
 
   const running = overview?.running
   const last = overview?.last_run
@@ -351,6 +404,9 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
     setRestoreScope(scope)
     setRestorePreview(null)
     setRestoreError('')
+    setRestoreActionError('')
+    setRestoreConfirm(false)
+    setRestoreConfirmed(false)
     setRestoreBusy(true)
     try {
       const result = await previewBackupRestore(runId, scope)
@@ -361,6 +417,40 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
       setRestoreBusy(false)
     }
   }
+
+  function askRestoreConfirm() {
+    if (!restorePreview || restorePreview.state !== 'ready' || restoreStarting) return
+    setRestoreActionError('')
+    setRestoreConfirmed(false)
+    setRestoreConfirm(true)
+  }
+
+  async function executeRestore() {
+    if (!restorePreview || restorePreview.state !== 'ready' || !restoreConfirmed || restoreStarting) return
+    if (restoreTask && !isRestoreTaskTerminal(restoreTask.state)) return
+    setRestoreStarting(true)
+    setRestoreActionError('')
+    try {
+      const task = await startBackupRestore(restoreRunID, {
+        scope: restoreScope,
+        confirm: true,
+        expected_sha256: restorePreview.sha256,
+      })
+      setRestoreTask(task)
+      setRestoreTasks((previous) => [task, ...previous.filter((item) => item.id !== task.id)])
+      setRestoreConfirm(false)
+      setRestoreConfirmed(false)
+      setNote('已创建恢复任务；后台正在校验并创建恢复前快照')
+    } catch (err) {
+      setRestoreActionError(messageFor(err))
+    } finally {
+      setRestoreStarting(false)
+    }
+  }
+
+  const restoreTaskTone = restoreTaskStateTone(restoreTask?.state)
+  const restoreActive = Boolean(restoreTask && !isRestoreTaskTerminal(restoreTask.state))
+  const taskLabel = (key: string) => restorePreview?.content.find((item) => item.key === key)?.label || key
 
   return (
     <div className="sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -738,7 +828,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                         <div>
                           <span className="eyebrow">SELECTION</span>
                           <h4 id="restore-select-title">恢复内容选择</h4>
-                          <p>只记录选择结果并生成预览；本批不执行恢复、不覆盖数据库或图标。</p>
+                          <p>切换范围会重新检查归档；确认执行前不会写入任何业务数据。</p>
                         </div>
                         <div className="backup-restore-scopes">
                           {(['all', 'bookmarks_layouts', 'icons', 'config'] as RestoreScope[]).map((scope) => {
@@ -788,6 +878,79 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                           )}
                           <small>最终检查状态：{restoreStateLabel(restorePreview.state)}</small>
                         </div>
+
+                        {!restoreConfirm ? (
+                          <div className="backup-restore-execute">
+                            <div>
+                              <strong>{restoreScopeLabel(restoreScope)}</strong>
+                              <p>执行前自动创建当前数据快照；未选择的数据保持原样，失败时自动回滚。</p>
+                              {restoreActive && <small>已有恢复任务正在执行，结束后才能提交新任务。</small>}
+                            </div>
+                            <button
+                              type="button"
+                              className="primary-button"
+                              onClick={askRestoreConfirm}
+                              disabled={restoreStarting || restoreActive}
+                            >
+                              确认执行恢复
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="backup-restore-confirm" role="group" aria-labelledby="restore-confirm-title">
+                            <div className="backup-restore-confirm-head">
+                              <span className="backup-restore-confirm-icon" aria-hidden="true">
+                                <ShieldIcon size={18} />
+                              </span>
+                              <div>
+                                <strong id="restore-confirm-title">二次确认：将写入当前业务数据</strong>
+                                <p>范围：{restoreScopeLabel(restoreScope)}。实际纳入：{restorePreview.selected.map(taskLabel).join('、')}。</p>
+                              </div>
+                            </div>
+                            <ul>
+                              <li>系统会先创建恢复前快照，并再次校验备份和快照。</li>
+                              <li>只替换所选内容及其依赖，未选择的数据不能被覆盖。</li>
+                              <li>恢复失败会自动回滚；回滚失败时保留快照和证据。</li>
+                              <li>不会恢复管理员密码、历史会话、会话秘密或明文 WebDAV 密码。</li>
+                            </ul>
+                            <label className="backup-restore-confirm-check">
+                              <input
+                                type="checkbox"
+                                checked={restoreConfirmed}
+                                onChange={(event) => setRestoreConfirmed(event.target.checked)}
+                                disabled={restoreStarting}
+                              />
+                              <span>我已核对备份版本、恢复范围与依赖，确认执行恢复。</span>
+                            </label>
+                            {restoreActionError && (
+                              <div className="network-targets-error" role="alert">
+                                <strong>恢复任务未启动</strong>
+                                <p>{restoreActionError}</p>
+                              </div>
+                            )}
+                            <div className="backup-restore-confirm-actions">
+                              <button
+                                type="button"
+                                className="ghost-button"
+                                onClick={() => {
+                                  setRestoreConfirm(false)
+                                  setRestoreConfirmed(false)
+                                  setRestoreActionError('')
+                                }}
+                                disabled={restoreStarting}
+                              >
+                                取消
+                              </button>
+                              <button
+                                type="button"
+                                className="primary-button"
+                                onClick={() => void executeRestore()}
+                                disabled={!restoreConfirmed || restoreStarting || restoreActive}
+                              >
+                                {restoreStarting ? '正在创建任务…' : '创建快照并开始恢复'}
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </section>
                     )}
 
@@ -804,9 +967,143 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                     </div>
 
                     <p className="backup-panel-note">
-                      P6.3.1 仅完成选择、完整性校验与恢复预览；不创建快照、不执行回滚，也不修改当前业务数据。
+                      预览只读取归档与临时数据库。实际恢复必须经过二次确认、恢复前快照和恢复后完整性检查。
                     </p>
                   </>
+                )}
+              </section>
+            )}
+
+            {restoreTask && (
+              <section className="backup-panel backup-restore-task-panel" data-tone={restoreTaskTone} aria-labelledby="restore-task-title" aria-live="polite">
+                <div className="backup-panel-head backup-restore-task-head">
+                  <div>
+                    <span className="eyebrow">RESTORE EXECUTION</span>
+                    <h3 id="restore-task-title">恢复任务</h3>
+                    <small>{restoreTask.id} · 最近 {restoreTasks.length} 个任务</small>
+                  </div>
+                  <div className="backup-restore-task-head-side">
+                    <span className="backup-restore-state" data-tone={restoreTaskTone}>
+                      <span className="backup-state-dot" data-tone={restoreTaskTone} aria-hidden="true" />
+                      {restoreTaskStateLabel(restoreTask.state)}
+                    </span>
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      disabled={restoreTask.snapshot?.state === 'creating'}
+                      onClick={() => {
+                        void loadBackupRestoreTask(restoreTask.id)
+                          .then((next) => setRestoreTask(next))
+                          .catch((err) => setRestoreActionError(messageFor(err)))
+                      }}
+                    >
+                      刷新状态
+                    </button>
+                  </div>
+                </div>
+
+                <div className="backup-restore-summary backup-restore-task-summary">
+                  <div>
+                    <span>备份版本</span>
+                    <strong title={restoreTask.backup_run_id}>{restoreTask.backup_run_id}</strong>
+                  </div>
+                  <div>
+                    <span>恢复范围</span>
+                    <strong>{restoreScopeLabel(restoreTask.scope)}</strong>
+                  </div>
+                  <div>
+                    <span>当前步骤</span>
+                    <strong>{restoreStepLabel(restoreTask.current_step)}</strong>
+                  </div>
+                  <div>
+                    <span>开始时间</span>
+                    <strong>{formatBackupTime(restoreTask.started_at)}</strong>
+                  </div>
+                  <div>
+                    <span>完成时间</span>
+                    <strong>{restoreTask.finished_at ? formatBackupTime(restoreTask.finished_at) : '—'}</strong>
+                  </div>
+                  <div>
+                    <span>恢复前快照</span>
+                    <strong title={restoreTask.snapshot_id}>{restoreTask.snapshot_id || '—'}</strong>
+                    {restoreTask.snapshot && (
+                      <small>
+                        {restoreTask.snapshot.state === 'ready' ? '完整性已通过' : restoreTask.snapshot.state === 'failed' ? '快照失败' : '正在创建'} · {formatBackupBytes(restoreTask.snapshot.size_bytes)}
+                      </small>
+                    )}
+                  </div>
+                </div>
+
+                {restoreTask.snapshot?.sha256 && (
+                  <div className="backup-restore-snapshot">
+                    <div>
+                      <span>快照 SHA-256</span>
+                      <strong title={restoreTask.snapshot.sha256}>{restoreTask.snapshot.sha256.slice(0, 22)}…</strong>
+                    </div>
+                    <div>
+                      <span>快照文件</span>
+                      <strong>{restoreTask.snapshot.file_count} 个</strong>
+                    </div>
+                    <div>
+                      <span>快照状态</span>
+                      <strong data-tone={restoreTask.snapshot.state === 'ready' ? 'ok' : restoreTask.snapshot.state === 'failed' ? 'danger' : 'running'}>
+                        {restoreTask.snapshot.state}
+                      </strong>
+                    </div>
+                  </div>
+                )}
+
+                <div className="backup-restore-task-plan">
+                  <p>
+                    <span>主动选择</span>
+                    <strong>{restoreTask.requested.length ? restoreTask.requested.map(taskLabel).join('、') : '无'}</strong>
+                  </p>
+                  <p>
+                    <span>实际纳入</span>
+                    <strong>{restoreTask.selected.length ? restoreTask.selected.map(taskLabel).join('、') : '无'}</strong>
+                  </p>
+                </div>
+
+                {restoreActive && (
+                  <div className="backup-restore-progress" role="status">
+                    <span className="backup-running-spinner" aria-hidden="true" />
+                    <div>
+                      <strong>后台任务执行中：{restoreStepLabel(restoreTask.current_step)}</strong>
+                      <p>任务已持久化，关闭页面或刷新不会中断；执行期间其他备份与恢复会被后端拒绝。</p>
+                    </div>
+                  </div>
+                )}
+
+                {!restoreActive && restoreTask.state === 'succeeded' && (
+                  <div className="backup-restore-result" data-tone="ok">
+                    <strong>恢复成功</strong>
+                    <p>所选内容已写入并通过数据库、图标、引用关系及原始备份完整性检查；恢复前快照已保留。</p>
+                  </div>
+                )}
+
+                {!restoreActive && restoreTask.state === 'failed' && (
+                  <div className="backup-restore-result" data-tone="danger">
+                    <strong>恢复失败，已自动回滚</strong>
+                    <p>{restoreTask.error || '恢复未达到预期状态。'}</p>
+                    <p>回滚结果：{restoreRollbackLabel(restoreTask.rollback_status)}{restoreTask.rollback_error ? `；${restoreTask.rollback_error}` : ''}</p>
+                    <small>恢复前快照 {restoreTask.snapshot_id || '—'} 已保留，未删除可能用于人工核对的数据。</small>
+                  </div>
+                )}
+
+                {!restoreActive && restoreTask.state === 'rollback_failed' && (
+                  <div className="backup-restore-result" data-tone="danger">
+                    <strong>严重：回滚失败</strong>
+                    <p>{restoreTask.error || '恢复失败，且自动回滚未成功。'}</p>
+                    <p>回滚错误：{restoreTask.rollback_error || '未知错误'}</p>
+                    <small>任务已进入 rollback_failed，恢复前快照和恢复工作区必须保留，等待人工抢救。</small>
+                  </div>
+                )}
+
+                {restoreActionError && (
+                  <div className="network-targets-error" role="alert">
+                    <strong>恢复任务状态</strong>
+                    <p>{restoreActionError}</p>
+                  </div>
                 )}
               </section>
             )}

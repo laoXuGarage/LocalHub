@@ -120,6 +120,9 @@ type RestorePreview struct {
 var (
 	ErrRestoreNotRestorable = errors.New("backup is not restorable")
 	ErrRestoreBusy          = errors.New("restore preview already running")
+	ErrRestoreConflict      = errors.New("backup or restore operation already running")
+	ErrRestoreConfirmation  = errors.New("restore confirmation missing")
+	ErrRestoreNoContent     = errors.New("restore has no selected business content")
 	ErrInvalidRestoreScope  = errors.New("invalid restore scope")
 )
 
@@ -141,7 +144,11 @@ func (m *Manager) PreviewRestore(ctx context.Context, runID string, scope Restor
 		return RestorePreview{}, ErrRestoreBusy
 	}
 	defer m.restoreMu.Unlock()
+	return m.previewRestoreLocked(ctx, runID, scope)
+}
 
+// previewRestoreLocked 假定调用方已持有 restoreMu，供预览与执行启动复用同一套检查。
+func (m *Manager) previewRestoreLocked(ctx context.Context, runID string, scope RestoreScope) (RestorePreview, error) {
 	run, err := m.Store.GetRun(ctx, runID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -467,7 +474,7 @@ func (m *Manager) inspectArchive(ctx context.Context, run *Run, scope RestoreSco
 	p.Content = buildRestoreContent(stats, len(manifest.Icons))
 	p.Requested, p.Selected = selectRestoreContent(p.Content, scope)
 	p.State = RestoreReady
-	p.Message = "检查通过，可以进入后续恢复确认；本批不执行写入"
+	p.Message = "检查通过，可确认执行恢复；执行前将自动创建恢复前快照"
 	p.InspectedAt = ts(time.Now())
 	return p, nil
 }

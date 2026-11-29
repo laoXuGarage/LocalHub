@@ -104,3 +104,44 @@ describe('P6.3.1-R1 restore scope availability', () => {
     expect(restoreScopeAvailable('config', withBookmarks)).toBe(false)
   })
 })
+
+import {
+  isRestoreTaskTerminal,
+  restoreRollbackLabel,
+  restoreStepLabel,
+  restoreTaskStateLabel,
+  restoreTaskStateTone,
+} from './backup'
+
+describe('P6.3.2 restore execution presentation', () => {
+  it('labels every persisted task state and its tone', () => {
+    expect(restoreTaskStateLabel('validating')).toBe('校验中')
+    expect(restoreTaskStateLabel('snapshotting')).toBe('创建快照')
+    expect(restoreTaskStateLabel('ready')).toBe('快照就绪')
+    expect(restoreTaskStateLabel('restoring')).toBe('恢复中')
+    expect(restoreTaskStateLabel('verifying')).toBe('完整性检查')
+    expect(restoreTaskStateLabel('rolling_back')).toBe('回滚中')
+    expect(restoreTaskStateLabel('succeeded')).toBe('恢复成功')
+    expect(restoreTaskStateLabel('failed')).toBe('恢复失败')
+    expect(restoreTaskStateLabel('rollback_failed')).toBe('回滚失败')
+    expect(restoreTaskStateTone('succeeded')).toBe('ok')
+    expect(restoreTaskStateTone('rollback_failed')).toBe('danger')
+    expect(restoreTaskStateTone('restoring')).toBe('running')
+  })
+
+  it('distinguishes terminal states from in-flight states', () => {
+    expect(isRestoreTaskTerminal('succeeded')).toBe(true)
+    expect(isRestoreTaskTerminal('failed')).toBe(true)
+    expect(isRestoreTaskTerminal('rollback_failed')).toBe(true)
+    expect(isRestoreTaskTerminal('restoring')).toBe(false)
+    expect(isRestoreTaskTerminal('ready')).toBe(false)
+  })
+
+  it('labels steps and rollback outcomes without hiding rollback failure', () => {
+    expect(restoreStepLabel('snapshot')).toBe('创建恢复前快照')
+    expect(restoreStepLabel('database')).toBe('选择性写入 SQLite 业务表')
+    expect(restoreRollbackLabel('not_needed')).toBe('无需回滚')
+    expect(restoreRollbackLabel('success')).toBe('已自动回滚')
+    expect(restoreRollbackLabel('failed')).toBe('回滚失败')
+  })
+})

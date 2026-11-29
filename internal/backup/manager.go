@@ -27,12 +27,17 @@ type Manager struct {
 	Store       *Store
 	Log         *slog.Logger
 
-	mu      sync.Mutex
-	running bool
+	mu             sync.Mutex
+	running        bool
+	restoreRunning bool
 
-	WebDAV    *WebDAVManager
-	remoteMu  sync.Mutex
+	WebDAV   *WebDAVManager
+	remoteMu sync.Mutex
+	// restoreMu 保护恢复预览与恢复执行的整条流程；dataMu 进一步保证备份与恢复互斥。
 	restoreMu sync.Mutex
+	dataMu    sync.Mutex
+	// restoreFault 仅供测试注入真实执行路径上的失败；生产环境永远为 nil。
+	restoreFault func(stage string) error
 }
 
 // NewManager 初始化设置、恢复重启前未完成记录，并清理遗留临时文件。
@@ -64,6 +69,12 @@ func NewManager(ctx context.Context, dataDir, allowedRoot string, database *db.D
 	} else {
 		m.WebDAV = newWebDAVManager(store, log)
 	}
+	// 进程可能在恢复写入中途退出；启动时用恢复前快照收尾，避免留下半恢复数据。
+	recoverCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	defer cancel()
+	if err := m.recoverInterruptedRestores(recoverCtx); err != nil {
+		m.Log.Warn("恢复中断恢复任务失败", slog.String("error", err.Error()))
+	}
 	return m, nil
 }
 
@@ -84,6 +95,12 @@ func (m *Manager) cleanupPartialFiles(ctx context.Context) {
 	}
 }
 
+// SetRestoreFaultForTest 只供同进程测试注入真实执行路径故障。
+// 它没有 HTTP、CLI 或配置入口，生产运行不会设置该函数。
+func (m *Manager) SetRestoreFaultForTest(fn func(stage string) error) {
+	m.restoreFault = fn
+}
+
 func (m *Manager) isRunning() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -95,9 +112,19 @@ func (m *Manager) Start(ctx context.Context, trigger Trigger) (Run, error) {
 	if trigger != TriggerManual && trigger != TriggerDaily && trigger != TriggerWeekly && trigger != TriggerInterval {
 		return Run{}, fmt.Errorf("未知备份触发方式：%s", trigger)
 	}
+	// 恢复执行持有 restoreMu + dataMu；备份开始必须与恢复及恢复预览互斥。
+	if !m.restoreMu.TryLock() {
+		return Run{}, ErrBusy
+	}
+	if !m.dataMu.TryLock() {
+		m.restoreMu.Unlock()
+		return Run{}, ErrBusy
+	}
 	m.mu.Lock()
 	if m.running {
 		m.mu.Unlock()
+		m.dataMu.Unlock()
+		m.restoreMu.Unlock()
 		return Run{}, ErrBusy
 	}
 	m.running = true
@@ -107,6 +134,8 @@ func (m *Manager) Start(ctx context.Context, trigger Trigger) (Run, error) {
 		m.mu.Lock()
 		m.running = false
 		m.mu.Unlock()
+		m.dataMu.Unlock()
+		m.restoreMu.Unlock()
 		return Run{}, err
 	}
 
@@ -139,6 +168,13 @@ func (m *Manager) Start(ctx context.Context, trigger Trigger) (Run, error) {
 }
 
 func (m *Manager) execute(run Run, settings Settings, preflight string) {
+	dataLocked := true
+	defer func() {
+		if dataLocked {
+			m.dataMu.Unlock()
+			m.restoreMu.Unlock()
+		}
+	}()
 	defer func() {
 		m.mu.Lock()
 		m.running = false
@@ -206,6 +242,9 @@ func (m *Manager) execute(run Run, settings Settings, preflight string) {
 	m.mu.Lock()
 	m.running = false
 	m.mu.Unlock()
+	dataLocked = false
+	m.dataMu.Unlock()
+	m.restoreMu.Unlock()
 	// 固定顺序：本地归档完成、完整性已验证、记录为 success 之后才允许远程上传。
 	m.uploadAfterLocalSuccess(ctx, run.ID)
 }
