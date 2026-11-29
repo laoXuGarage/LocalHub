@@ -1,0 +1,40 @@
+P6.3.3 Restore Management UI Integration
+commit=5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa
+run=46222176296
+job=p633
+--- PASS: TestRestoreAllSuccessSnapshotAndCredentialIsolation (0.09s)
+--- PASS: TestRestoreSnapshotFailurePreventsWrites (0.06s)
+--- PASS: TestRestoreSecondRequestAndBackupAreRejectedWhileRunning (0.08s)
+--- PASS: TestRestoreDatabaseAndIconFailuresRollBack (0.26s)
+    --- PASS: TestRestoreDatabaseAndIconFailuresRollBack/database (0.08s)
+    --- PASS: TestRestoreDatabaseAndIconFailuresRollBack/icons (0.09s)
+    --- PASS: TestRestoreDatabaseAndIconFailuresRollBack/verify (0.09s)
+--- PASS: TestRestoreRealDatabaseConstraintFailureRollsBack (0.08s)
+--- PASS: TestRestoreRollbackFailureKeepsSnapshotAndWork (0.08s)
+--- PASS: TestRestoreSnapshotSurvivesBackupRetention (0.15s)
+--- PASS: TestRestoreTaskSurvivesManagerRestart (0.09s)
+--- PASS: TestRestoreRejectsMissingConfirmationAndNoContent (0.04s)
+--- PASS: TestRestorePreviewReadyAndContentScopes (0.05s)
+--- PASS: TestRestorePreviewZeroContentAvailabilityAndScopes (0.04s)
+--- PASS: TestRestoreContentScopeDependencies (0.00s)
+--- PASS: TestRestorePreviewRejectsSHAFileCorruptionAndMissing (0.04s)
+--- PASS: TestRestorePreviewRejectsTruncatedTar (0.04s)
+--- PASS: TestRestorePreviewRejectsSQLiteIntegrityFailure (0.02s)
+--- PASS: TestRestorePreviewRejectsSchemaIncompatible (0.06s)
+--- PASS: TestRestorePreviewRejectsPathTraversalAndSymlink (0.06s)
+--- PASS: TestRestorePreviewRejectsMissingRequiredIcon (0.06s)
+--- PASS: TestRestorePreviewRunNotFoundAndFailed (0.12s)
+--- PASS: TestRestorePreviewDoesNotChangeData (0.04s)
+--- PASS: TestRestorePreviewMarksOlderSchemaUpgradeable (0.03s)
+--- PASS: TestRestorePreviewRejectsDuplicateEntryAndReportsFailedSeparately (0.06s)
+--- PASS: TestRestorePreviewConcurrencyAndInternalFailureState (0.04s)
+--- PASS: TestRestorePreviewRejectsSymlinkArchive (0.04s)
+--- PASS: TestRestorePreviewAdminOnlyAndContract (0.67s)
+--- PASS: TestRestorePreviewCorruptionDoesNotBreakOtherAPIs (0.66s)
+--- PASS: TestRestoreExecutionAdminOnlyAndPersistedStatus (0.73s)
+--- PASS: TestRestoreFailureKeepsReadsHealthAndSession (0.73s)
+=== RUN   TestP632R1StartupRecoveryHealthAndBookmarks
+--- PASS: TestP632R1StartupRecoveryHealthAndBookmarks (0.55s)
+p632 regression: login PASS;backup PASS 20261129T035920Z-b5281310 c7da9ab8f4cc9c1d;restore all PASS restore-20261129T035920Z-71a4bf8e;restore bookmarks_layouts PASS restore-20261129T035920Z-4c88179b;restore failure + rollback PASS restore-20261129T035921Z-8b9e61a4;health/read/state persistence PASS;
+e2e: login PASS;empty-icons PASS 20261129T035920Z-b5281310;icon-upload PASS;backup PASS 20261129T035922Z-ea4ab35f 8bba48bcabc78c7d;preview-all PASS icons 1 config 3;restore PASS all restore-20261129T035922Z-50dddcb0;restore PASS icons restore-20261129T035922Z-09e32a6b;restore PASS config restore-20261129T035922Z-568301af;restore-list PASS 6;refresh-query PASS;archive-unchanged PASS 8bba48bcabc78c7d;guest-denied PASS;P633 PASS;
+restart: login PASS;empty-icons PASS 20261129T035920Z-b5281310;icon-upload PASS;backup PASS 20261129T035923Z-f581f41b 8423629683957e20;preview-all PASS icons 1 config 3;restore PASS all restore-20261129T035924Z-ff569afe;restore PASS icons restore-20261129T035924Z-160eecb1;restore PASS config restore-20261129T035924Z-a1211455;restore-list PASS 9;refresh-query PASS;archive-unchanged PASS 8423629683957e20;guest-denied PASS;P633 PASS;

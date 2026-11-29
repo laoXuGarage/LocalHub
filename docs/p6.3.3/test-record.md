@@ -59,6 +59,20 @@ P633 PASS
 - 真实 SQLite 触发器导致任务 failed + rollback success；
 - 健康、书签读取、任务查询通过。
 
+## 4. CI 验收
+
+Run `46222176296`，提交 `5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`，10/10 Job success。
+
+- `Go 质量与测试`：Go 全量通过。
+- `前端构建`：95 tests、TypeScript、构建通过。
+- `多架构镜像与 T12 验证`：AMD64/ARM64 构建、T12 通过；ARM64 QEMU 记录但不阻塞。
+- `P6.1`、`P6.2`、`P6.3.1`、`P6.3.1-R1`、`P6.3.2`：全部回归通过。
+- `P6.3.3`：真实镜像与 Compose，`p632-ci.py` 回归后执行 `p633-ci.py`，重启容器后再次执行，全部 PASS。
+
+Artifact `p633-verification-5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`，ID `15294871030`。
+
+CI 摘要与 e2e 日志复制到 `docs/p6.3.3/evidence/ci/`。
+
 ## 4. 验收项对照
 
 | 验收项 | 结果 | 证据 |
