@@ -120,7 +120,12 @@ python3 scripts/p7-ci.py               P7 PASS
 - 启动真实实例，验证 `/health`、静态 JS 含“系统设置”、执行 `scripts/p7-ci.py`；
 - 上传 `p7-verification-<sha>` Artifact。
 
-Job 依赖 `go`、`web`，不阻塞既有 P5/P6 场景与镜像 Job。
+实际运行：
+
+- Run `46232579128`（commit `3b400fc`，2026-11-29）
+- **11/11 Jobs success**：Go、前端、P5.4、P6.1、P6.2、P6.3.1、P6.3.1-R1、P6.3.2、P6.3.3、P7、多架构镜像
+- P7 Job 耗时 24s，`P7 PASS`
+- Artifact `p7-verification-3b400fc...`，ID `15299070230`，约 91 KB
 
 ## 六、已知限制
 

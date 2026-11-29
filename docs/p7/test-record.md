@@ -119,7 +119,19 @@ P7 PASS
 | `screenshots/mobile-dark-appearance.png` | 移动深色设置，压缩头部与页签 |
 | `screenshots/mobile-light-home.png` | 移动浅色首页，四导航，无“书签/我的”重复入口 |
 
-## 五、回归范围
+## 五、CI
+
+| 项 | 值 |
+|---|---|
+| Run | `46232579128` |
+| Commit | `3b400fcdae48c425b37755196938daf00b85182d` |
+| 结果 | success，11/11 Jobs |
+| P7 Job | `141251646096`，24s，`P7 PASS` |
+| Artifact | `p7-verification-3b400fcdae48c425b37755196938daf00b85182d`，ID `15299070230` |
+
+P7 Job 重新执行 `npm ci/test/build`、`go build`、`--version` 校验、真实实例 `/health`、静态 JS 含“系统设置”和 `scripts/p7-ci.py`。P6 全部场景 Job 与多架构镜像 Job 同时通过，未出现回归。
+
+## 六、回归范围
 
 - 书签：首页展示、搜索、编辑入口保持；`bookmark` Go 包测试通过。
 - 登录权限：管理员/访客状态、改密、退出、访客 401 验证通过。
@@ -128,7 +140,7 @@ P7 PASS
 - 备份恢复：计划、手动备份、最近状态、恢复任务摘要正常；P6 测试通过；恢复机制未改动。
 - 响应式：桌面与移动截图检查，无横向截断或遮挡。
 
-## 六、未覆盖与说明
+## 七、未覆盖与说明
 
 - 真实 WebDAV 服务器未在本轮重新搭建；WebDAV 客户端与重试逻辑沿用 P6，已有测试与 CI 覆盖。本轮只验证设置页启用/保存/测试入口和 disabled 状态渲染。
 - 真实 Docker Socket Proxy 未在本轮连接；未连接状态、只读标记与异常提示已验证，连接成功路径沿用 P5。

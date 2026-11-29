@@ -65,7 +65,7 @@
 | 一次完成 P7 | 本轮完成全部六项设置、通知与界面整合 |
 | 构建与回归 | `go test ./...`、113 项前端测试、`npm run build`、真实实例冒烟全部通过 |
 | 版本与说明 | `v0.7.0`；README、CI、Dockerfile、deploy 文档同步 |
-| 提交并推送 main | 见报告 CI 章节与最终提交记录 |
+| 提交并推送 main | commit `3b400fc`；CI Run `46232579128`，11/11 success |
 
 ## 五、边界确认
 
