@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  VERSION: v0.1.0-p0
+  VERSION: v0.7.0
 
 jobs:
   go:
@@ -704,6 +704,68 @@ jobs:
         with:
           name: p633-verification-${{ github.sha }}
           path: ci-artifacts/p633
+          if-no-files-found: warn
+
+  p7:
+    name: P7 设置与通知整合验收
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: 构建前端并嵌入静态产物
+        run: |
+          cd web
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          cd ..
+          rm -rf internal/static/dist
+          cp -r web/dist internal/static/dist
+      - name: 编译并运行 P7 设置冒烟
+        run: |
+          set -euo pipefail
+          mkdir -p bin ci-artifacts/p7 .p7-data
+          CGO_ENABLED=0 go build -trimpath             -ldflags "-s -w -X github.com/laoXuHome/LocalHub/internal/buildinfo.Version=$VERSION -X github.com/laoXuHome/LocalHub/internal/buildinfo.Commit=${{ github.sha }} -X github.com/laoXuHome/LocalHub/internal/buildinfo.BuildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)"             -o bin/localhub ./cmd/localhub
+          test "$(./bin/localhub --version | grep -c "$VERSION")" = "1"
+          export LOCALHUB_DATA_DIR="$PWD/.p7-data"
+          export LOCALHUB_HTTP_ADDR=127.0.0.1
+          export LOCALHUB_HTTP_PORT=18096
+          export LOCALHUB_ADMIN_USERNAME=admin
+          export LOCALHUB_ADMIN_PASSWORD='P7-Smoke-Passw0rd!2026'
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          ./bin/localhub > ci-artifacts/p7/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 2 -o ci-artifacts/p7/health.json -w '%{http_code}' http://127.0.0.1:18096/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          echo "p7 /health HTTP $code" | tee ci-artifacts/p7/health.txt
+          test "$code" = "200"
+          curl -s --max-time 5 http://127.0.0.1:18096/ -o ci-artifacts/p7/index.html
+          grep -q 'LocalHub' ci-artifacts/p7/index.html
+          js_path=$(grep -o '/assets/[^" ]*\.js' ci-artifacts/p7/index.html | head -1)
+          curl -s --max-time 5 "http://127.0.0.1:18096$js_path" -o ci-artifacts/p7/app.js
+          grep -q '系统设置' ci-artifacts/p7/app.js
+          P7_BASE=http://127.0.0.1:18096             P7_ARTIFACT_DIR=ci-artifacts/p7             LOCALHUB_ADMIN_USERNAME=admin             LOCALHUB_ADMIN_PASSWORD='P7-Smoke-Passw0rd!2026'             python3 scripts/p7-ci.py
+      - name: 上传 P7 验证记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p7-verification-${{ github.sha }}
+          path: ci-artifacts/p7
           if-no-files-found: warn
 
   image:

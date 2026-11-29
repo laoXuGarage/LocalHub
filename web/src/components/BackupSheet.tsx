@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  APIError,
   loadBackupOverview,
   loadBackupRestoreTask,
   loadBackupRestoreTasks,
@@ -13,6 +12,7 @@ import {
   saveBackupWebDAV,
   testBackupWebDAV,
 } from '../api'
+import { explainError } from '../errors'
 import {
   backupStatusLabel,
   backupStatusTone,
@@ -76,12 +76,7 @@ type FormState = {
 }
 
 function messageFor(error: unknown): string {
-  if (error instanceof APIError) {
-    if (error.status === 401 || error.status === 403) return '管理会话已失效，请重新登录后再查看'
-    if (error.status === 503) return '服务暂时不可用，请稍后重试'
-    return error.message || '请求失败'
-  }
-  return '网络异常，请稍后重试'
+  return explainError(error, '备份操作失败').message
 }
 
 function formFromOverview(ov: BackupOverview): FormState {

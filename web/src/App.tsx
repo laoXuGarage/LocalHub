@@ -14,6 +14,7 @@ import {
 } from './api'
 import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, CardSize, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
 import { applyTheme, persistTheme, readTheme, watchSystemTheme } from './theme'
+import { explainError } from './errors'
 import {
   autoStatusText,
   bookmarkAddressMode,
@@ -37,6 +38,7 @@ import { BackupSheet } from './components/BackupSheet'
 import { DockerSheet } from './components/DockerSheet'
 import { NetworkSheet } from './components/NetworkSheet'
 import { SpotlightSearch } from './components/SpotlightSearch'
+import { SettingsSheet } from './components/SettingsSheet'
 import {
   appendEntry,
   bookmarksByLayout,
@@ -52,7 +54,6 @@ import {
 } from './editor'
 import {
   ArchiveIcon,
-  BookmarkIcon,
   BrandMark,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -64,7 +65,7 @@ import {
   RefreshIcon,
   SearchIcon,
   ServerIcon,
-  UserIcon,
+  SettingsIcon,
   WifiOffIcon,
 } from './components/Icons'
 
@@ -73,13 +74,12 @@ type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: numb
 
 const navItems = [
   { id: 'home', label: '首页', icon: HomeIcon },
-  { id: 'bookmarks', label: '书签', icon: BookmarkIcon },
   { id: 'services', label: '服务', icon: ServerIcon },
   { id: 'backup', label: '备份', icon: ArchiveIcon },
-  { id: 'search', label: '搜索', icon: SearchIcon },
+  { id: 'settings', label: '设置', icon: SettingsIcon },
 ] as const
 
-const mobileNavItems = [...navItems, { id: 'account', label: '我的', icon: UserIcon }] as const
+const mobileNavItems = navItems
 
 const emptyLayouts: Layouts = { desktop: [], mobile: [] }
 
@@ -97,12 +97,12 @@ function initialDevice(): LayoutDevice {
   return window.matchMedia?.('(max-width: 900px)').matches ? 'mobile' : 'desktop'
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof APIError) {
-    if (error.status === 401 || error.status === 403) return '管理会话已失效，请重新登录后再保存'
-    return error.message || '请求失败'
-  }
-  return '网络异常，请稍后重试'
+function errorMessage(error: unknown, fallback = '请求失败'): string {
+  return explainError(error, fallback).message
+}
+
+function errorDetail(error: unknown): string {
+  return explainError(error).detail
 }
 
 export default function App() {
@@ -118,6 +118,7 @@ export default function App() {
   const [networkOpen, setNetworkOpen] = useState(false)
   const [dockerOpen, setDockerOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [networkMode, setNetworkMode] = useState<NetworkMode>(readNetworkMode)
   // P4.3 自动判断只在当前浏览器执行；首页渲染与书签加载不等待它。
   const autoDetector = useMemo(() => createAutoDetector({ loadTargets: loadNetworkProbeTargets }), [])
@@ -156,9 +157,9 @@ export default function App() {
   const dragOverRef = useRef<string | null>(null)
   const createdIDsRef = useRef<Map<string, number>>(new Map())
 
-  const notify = useCallback((text: string, tone: ToastTone = 'info') => {
+  const notify = useCallback((text: string, tone: ToastTone = 'info', detail?: string) => {
     toastCounter.current += 1
-    setToast({ id: toastCounter.current, text, tone })
+    setToast({ id: toastCounter.current, text, tone, detail })
   }, [])
 
   useEffect(() => {
@@ -234,11 +235,8 @@ export default function App() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
         setLoadState('error')
-        if (error instanceof APIError) {
-          notify(error.status === 503 ? '服务暂时不可用' : '书签加载失败', 'error')
-        } else {
-          notify('无法连接 LocalHub', 'error')
-        }
+        const explained = explainError(error, '书签加载失败')
+        notify(explained.message, 'error', explained.detail)
       })
     return () => controller.abort()
   }, [reloadKey, notify])
@@ -291,6 +289,7 @@ export default function App() {
     setSearchOpen(false)
     setNetworkOpen(false)
     setBackupOpen(false)
+    setSettingsOpen(false)
     setAccountOpen(true)
   }, [])
   const closeAccount = useCallback(() => setAccountOpen(false), [])
@@ -298,6 +297,7 @@ export default function App() {
     setAccountOpen(false)
     setNetworkOpen(false)
     setBackupOpen(false)
+    setSettingsOpen(false)
     setSearchOpen(true)
   }, [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
@@ -305,11 +305,13 @@ export default function App() {
     setAccountOpen(false)
     setSearchOpen(false)
     setBackupOpen(false)
+    setSettingsOpen(false)
     setNetworkOpen(true)
   }, [])
   const closeNetwork = useCallback(() => setNetworkOpen(false), [])
   const openDocker = useCallback(() => {
     setBackupOpen(false)
+    setSettingsOpen(false)
     setDockerOpen(true)
   }, [])
   const closeDocker = useCallback(() => setDockerOpen(false), [])
@@ -318,8 +320,18 @@ export default function App() {
     setAccountOpen(false)
     setSearchOpen(false)
     setNetworkOpen(false)
+    setSettingsOpen(false)
     setBackupOpen(true)
   }, [])
+  const openSettings = useCallback(() => {
+    setDockerOpen(false)
+    setBackupOpen(false)
+    setAccountOpen(false)
+    setSearchOpen(false)
+    setNetworkOpen(false)
+    setSettingsOpen(true)
+  }, [])
+  const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const closeBackup = useCallback(() => setBackupOpen(false), [])
   const changeNetworkMode = useCallback((next: NetworkMode) => {
     setNetworkMode(next)
@@ -331,10 +343,6 @@ export default function App() {
     if (!result) return
     notify(`网络判断：${autoStatusText(result.status)}`, result.status === 'lan' ? 'success' : 'info')
   }, [autoDetector, notify])
-
-  function openNavigation(label: string) {
-    notify(`「${label}」将在后续批次开放`)
-  }
 
   const viewDrafts = useMemo(() => bookmarks.map(toDraft), [bookmarks])
   const viewLayouts = useMemo(() => buildLayouts(viewDrafts, serverLayout), [viewDrafts, serverLayout])
@@ -610,11 +618,11 @@ export default function App() {
         setSaving(false)
         leaveEditor()
         setReloadKey((value) => value + 1)
-        notify(`布局已保存，但刷新首页失败：${errorMessage(reloadError)}`, 'error')
+        notify(`布局已保存，但刷新首页失败：${errorMessage(reloadError)}`, 'error', errorDetail(reloadError))
       }
     } catch (error) {
       setSaving(false)
-      notify(`保存失败：${errorMessage(error)}。当前编辑内容已保留，可重试。`, 'error')
+      notify(`保存失败：${errorMessage(error)}。当前编辑内容已保留，可重试。`, 'error', errorDetail(error))
       if (error instanceof APIError && (error.status === 401 || error.status === 403)) {
         setReloadKey((value) => value + 1)
       }
@@ -661,10 +669,9 @@ export default function App() {
                 aria-current={active ? 'page' : undefined}
                 title={collapsed ? item.label : undefined}
                 onClick={() => {
-                  if (item.id === 'search') openSearch()
-                  else if (item.id === 'services') openDocker()
+                  if (item.id === 'services') openDocker()
                   else if (item.id === 'backup') openBackup()
-                  else if (!active) openNavigation(item.label)
+                  else if (item.id === 'settings') openSettings()
                 }}
               >
                 <Icon size={19} />
@@ -868,11 +875,9 @@ export default function App() {
               className={`mobile-nav-item${active ? ' is-active' : ''}`}
               aria-current={active ? 'page' : undefined}
               onClick={() => {
-                if (item.id === 'account') openAccount()
-                else if (item.id === 'search') openSearch()
-                else if (item.id === 'services') openDocker()
+                if (item.id === 'services') openDocker()
                 else if (item.id === 'backup') openBackup()
-                else if (!active) openNavigation(item.label)
+                else if (item.id === 'settings') openSettings()
               }}
             >
               <Icon size={22} />
@@ -895,6 +900,25 @@ export default function App() {
       )}
       {dockerOpen && <DockerSheet isAdmin={isAdmin} onClose={closeDocker} />}
       {backupOpen && <BackupSheet isAdmin={isAdmin} onClose={closeBackup} />}
+      {settingsOpen && (
+        <SettingsSheet
+          isAdmin={isAdmin}
+          auth={auth}
+          themeMode={themeMode}
+          networkMode={networkMode}
+          autoPhase={auto.phase}
+          autoResult={auto.result}
+          onThemeChange={changeTheme}
+          onNetworkModeChange={changeNetworkMode}
+          onRecheck={recheckNetwork}
+          onClose={closeSettings}
+          onOpenNetwork={() => { setSettingsOpen(false); openNetwork() }}
+          onOpenDocker={() => { setSettingsOpen(false); openDocker() }}
+          onOpenBackup={() => { setSettingsOpen(false); openBackup() }}
+          onOpenAccount={() => { setSettingsOpen(false); openAccount() }}
+          onRefreshApp={refresh}
+        />
+      )}
       {searchOpen && <SpotlightSearch bookmarks={bookmarks} addressMode={bookmarkAddress} onClose={closeSearch} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
 

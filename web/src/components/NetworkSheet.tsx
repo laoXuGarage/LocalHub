@@ -8,6 +8,7 @@ import {
   saveNetworkTargets,
   triggerNetworkProbe,
 } from '../api'
+import { explainError } from '../errors'
 import { formatProbeCheckedAt, formatProbeLatency, probeHTTPLabel, probeStateLabel, probeStateTone } from '../probe'
 import { autoReasonText, autoStatusText, bookmarkAddressHint, bookmarkAddressMode, bookmarkAddressShortLabel, networkEntryState, networkModeDescription, networkModeLabel, networkModes } from '../network'
 import type {
@@ -33,13 +34,7 @@ type Props = {
 }
 
 function messageFor(error: unknown): string {
-  if (error instanceof APIError) {
-    if (error.status === 401 || error.status === 403) return '管理会话已失效，请重新登录后再保存'
-    if (error.status === 503) return '服务暂时不可用，请稍后重试'
-    if (error.status === 429) return '操作过于频繁，请稍后再试'
-    return error.message || '请求失败'
-  }
-  return '网络异常，请稍后重试'
+  return explainError(error, '网络操作失败').message
 }
 
 function updatedLabel(value?: string): string {

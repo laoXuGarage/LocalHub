@@ -92,7 +92,7 @@ docker exec localhub /localhub --healthcheck; echo "exit=$?"
   "allowed_root_ok": true,
   "expected_puid": 1000, "expected_pgid": 1000,
   "reason": "",
-  "version": "v0.1.0-p0", "commit": "..."
+  "version": "v0.7.0", "commit": "..."
 }
 ```
 

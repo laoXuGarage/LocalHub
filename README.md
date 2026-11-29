@@ -1,23 +1,34 @@
 # LocalHub
 
-本地优先的 NAS 书签与服务面板。当前处于 **P0 基础设施阶段**：只交付一个可通过 Docker Compose 启动的空服务，不含任何产品业务功能。
+本地优先的 NAS 书签与服务面板。P0–P7 已完成，当前版本 **v0.7.0**，达到个人日常使用状态。
 
-- 设计依据：《LocalHub 技术可行性评估报告 v0.3.1》
-- 准入批次：P0（项目基础建设）
 - 后端：Go 1.23 + 纯 Go SQLite（modernc.org/sqlite，无 CGO）
 - 前端：React 18 + TypeScript + Vite，构建产物 embed 进 Go 二进制
 - 镜像：`gcr.io/distroless/static-debian12`，单二进制双角色（init / app），无 Shell、无包管理器
+- 权限：单管理员 + 访客只读；不提供注册、多管理员或 2FA
+
+## 功能
+
+- 书签 CRUD、分组、网格布局、编辑模式、Spotlight 搜索、导入导出与本地图标
+- 网络模式 AUTO / LAN / WAN；路由器、旁路由、NAS 三种 HTTP 探测目标；在服务面板打开完整网络详情
+- Docker 只读发现：经 Socket Proxy 读取状态、容器与书签关联，不提供容器管理
+- 备份与恢复：本地计划、保留数量、手动备份、归档校验、选择性恢复、失败回滚、WebDAV 异地备份
+- 统一系统设置：外观、网络、Docker、备份、账户、系统状态六个页签；顶部常驻健康摘要与系统提醒
+- 通知：成功/失败 Toast 显示可读原因；离线、超时、服务不可达、鉴权失效分别说明
 
 ## 快速开始
 
 ```bash
 cp .env.example .env
 # 编辑 .env：至少改 LOCALHUB_DATA_DIR 为你自己的宿主机目录
+# 首次启动还需要 LOCALHUB_ADMIN_USERNAME / LOCALHUB_ADMIN_PASSWORD
 docker compose up -d --build
 curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 ```
 
 期望：`"status": "ok"`、`database.status == "ok"`、`data.writable == true`、`process.uid == 1000`、`process.is_root == false`。
+
+首次启动后建议从 `.env` 移除 `LOCALHUB_ADMIN_PASSWORD`；后续改密走系统设置 → 账户。
 
 ## 配置
 
@@ -31,11 +42,28 @@ curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 | `LOCALHUB_DB_PATH` | `/data/localhub.db` | 必须位于数据根之内 |
 | `LOCALHUB_HTTP_ADDR` / `LOCALHUB_HTTP_PORT` | 0.0.0.0 / 11030 | 监听地址与端口 |
 | `LOCALHUB_LOG_LEVEL` | info | debug / info / warn / error |
+| `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / 空 | 仅管理员表为空时初始化；口令 12–72 字节 |
+| `LOCALHUB_SESSION_TTL` | 12h | 服务端会话有效期 |
+| `LOCALHUB_COOKIE_SECURE` | 0 | HTTPS 前置代理时设为 1 |
+| `LOCALHUB_DOCKER_API_URL` | `http://docker-socket-proxy:2375` | Docker Socket Proxy 地址；后端不向前端暴露该地址 |
+| `LOCALHUB_DOCKER_TIMEOUT` | 3s | Docker API 单次请求超时 |
+| `LOCALHUB_DOCKER_REFRESH_INTERVAL` | 30s | 服务端容器发现刷新间隔 |
 | `WRITE_CHECK_FATAL` | 1 | 启动写自检失败时是否退出（0 则 degraded 运行，用于排障） |
 | `WRITE_CHECK_INTERVAL` | 60s | 周期性写自检间隔 |
 | `CHOWN_RECURSIVE` | 0 | 仅当历史属主错乱需要一次性递归修正时设为 1 |
 
-宿主机路径（`LOCALHUB_DATA_DIR` 冒号左侧、compose 文件位置）全部由部署者决定，仓库中不写死任何 NAS 实际路径。详见 [docs/deploy.md](docs/deploy.md)。
+宿主机路径（`LOCALHUB_DATA_DIR` 冒号左侧、compose 文件位置）全部由部署者决定，仓库中不写死任何 NAS 实际路径。Docker 连接只能通过 Compose 环境变量配置，符合只读与最小暴露边界。详见 [docs/deploy.md](docs/deploy.md)。
+
+## 系统设置
+
+- **外观**：AUTO / LIGHT / DARK，仅保存在当前浏览器；桌面与移动端共用主题变量。
+- **网络**：手动模式优先；AUTO 用已启用目标判断。可编辑目标地址、重新判断、刷新结果、手动探测。
+- **Docker**：展示连接状态、只读标记、容器计数与刷新；完整列表仍在服务面板。
+- **备份**：本地目录、保留数量、每日/每周/自定义间隔/仅手动、立即备份、最近状态、WebDAV 启用与连接测试。
+- **账户**：当前身份、会话到期、修改密码、退出登录。
+- **系统状态**：版本、提交、运行时长、数据库、数据目录、Docker/网络/备份最近状态，可直接刷新。
+
+系统提醒聚合自 `/health` 与各模块现有状态；恢复异常沿用 P6 的任务状态和文案，不另建恢复机制。
 
 ## 目录结构
 
@@ -44,18 +72,24 @@ cmd/localhub/           入口：init / app / --selftest / --healthcheck / --ver
 internal/config/        配置加载与校验（非法配置启动即失败）
 internal/datadir/       /data 解析、越界与符号链接校验、属主修正、写自检
 internal/initrole/      PID1：修属主 → Credential 降权启动 app → 转发信号 → 透传退出码
-internal/approle/       app：写自检、SQLite + 迁移、/health、静态页面
-internal/db/            纯 Go SQLite 连接与版本化迁移
+internal/approle/       app：写自检、SQLite + 迁移、/health、静态页面与全部 HTTP API
+internal/auth/          单管理员、会话、改密与失败限制
+internal/bookmark/      书签、分组、布局、导入导出
+internal/icon/          图标抓取与本地文件
+internal/network/       网络目标与 LAN/WAN 判断
+internal/probe/         HTTP 探测
+internal/dockerclient/  Socket Proxy 只读客户端
+internal/backup/        计划、归档、WebDAV、恢复与回滚
 internal/static/        前端产物 embed
-web/                    Vite + React + TS（P0 仅占位页）
-scripts/t12.sh          T12 十项专项验证脚本
-.github/workflows/      CI：测试、前端构建、多架构镜像、T12、arm64 运行验证
+web/                    Vite + React + TS
+scripts/                T12 与各阶段验收脚本
+.github/workflows/      CI：Go、前端、P5–P7 场景与镜像验证
 ```
 
 ## 验证命令
 
 ```bash
-# 健康检查（容器内自检，无需 curl）
+# 健康检查（容器内自检）
 docker exec localhub /localhub --healthcheck; echo $?
 
 # 以“业务进程真实身份”验证 /data 可写（必须在业务 UID 下执行）
@@ -65,26 +99,36 @@ docker exec --user 1000:1000 localhub /localhub --selftest
 docker exec --user 1001:1001 localhub /localhub --selftest; echo $?
 ```
 
-> 以 root 执行 `--selftest` 会返回非零并说明“无法证明业务 UID 的写权限”，这是刻意设计：root 能写不代表 PUID/PGID 能写。
+> 以 root 执行 `--selftest` 会返回非零并说明“无法证明业务 UID 的写权限”，这是刻意设计。
 
 ## 本地开发
 
 ```bash
-# 后端（无需前端产物即可编译，embed 内有占位页）
+# 后端
 go build ./cmd/localhub
 LOCALHUB_DATA_DIR=/tmp/localhub-data PUID=$(id -u) PGID=$(id -g) ./localhub
 
-# 前端热更新（/health 代理到 11030）
+# 前端热更新（/health 与 /api 代理到 11030）
 cd web && npm install && npm run dev
 ```
 
-## P0 边界（不做）
+测试：
 
-账户/登录/权限、书签 CRUD 与导入导出、图标抓取、首页布局与编辑模式、LAN/WAN 判断、Docker 发现与 Socket Proxy、备份恢复与 WebDAV、通知中心。这些属于 P1–P7，本批不得出现。
+```bash
+go test ./... -count=1
+cd web && npm test && npm run build
+python3 scripts/p7-ci.py   # 需先启动本地实例并设置 P7_BASE / LOCALHUB_ADMIN_PASSWORD
+```
+
+## 边界
+
+P7 是当前最后一个开发阶段。不提供注册、多管理员、2FA、Docker 容器管理、WebDAV 远程恢复、消息队列、邮件、推送或审计系统；P7 完成后不进入 P8。
 
 ## 文档
 
 - [部署与权限说明](docs/deploy.md)
+- [P7 实施报告](docs/p7-report.md)
+- [P7 功能清单与验收对照](docs/p7/functional-checklist.md)
+- [P7 测试记录](docs/p7/test-record.md)
+- [P6.3.3 恢复管理交付](docs/p6.3.3-report.md)
 - [P0 验收对照表](docs/p0-acceptance.md)
-- [T12 专项验证记录](docs/t12-results.md)
-- [P0 交付说明](docs/p0-report.md)

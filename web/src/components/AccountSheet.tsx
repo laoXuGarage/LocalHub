@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { changePassword, login, logout, APIError } from '../api'
+import { explainError } from '../errors'
 import type { AuthStatus, Role } from '../types'
 import { CloseIcon, KeyIcon, LogoutIcon, ShieldIcon, UserIcon } from './Icons'
 
@@ -7,9 +8,8 @@ function errorMessage(error: unknown): string {
   if (error instanceof APIError) {
     if (error.status === 429) return '尝试次数过多，请稍后再试'
     if (error.status === 401) return '用户名或密码不正确'
-    return error.message
   }
-  return '网络异常，请稍后再试'
+  return explainError(error, '账户操作失败').message
 }
 
 function sessionLabel(value?: string): string {

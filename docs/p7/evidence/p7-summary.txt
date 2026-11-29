@@ -1,0 +1,12 @@
+health v0.7.0 db=11
+login admin
+auth-status admin
+whoami admin
+network-targets router,bypass_router,nas
+network-results 3
+docker-status not_connected
+backup-overview retention=7 webdav=disabled
+restore-tasks 0
+guest-denied network,docker,backup
+logout guest
+P7 PASS

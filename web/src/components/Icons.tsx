@@ -68,6 +68,15 @@ export function UserIcon(props: IconProps) {
 }
 
 
+export function SettingsIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M19.1 13.7a7.4 7.4 0 0 0 .1-1.7 7.4 7.4 0 0 0-.1-1.7l1.7-1.3-1.8-3.1-2 .8a7.5 7.5 0 0 0-2.9-1.7L13.8 3h-3.6l-.3 2a7.5 7.5 0 0 0-2.9 1.7l-2-.8-1.8 3.1L4.9 10.3a7.4 7.4 0 0 0-.1 1.7 7.4 7.4 0 0 0 .1 1.7L3.2 15l1.8 3.1 2-.8a7.5 7.5 0 0 0 2.9 1.7l.3 2h3.6l.3-2a7.5 7.5 0 0 0 2.9-1.7l2 .8L20.8 15l-1.7-1.3Z" />
+    </Svg>
+  )
+}
+
 export function ArchiveIcon(props: IconProps) {
   return (
     <Svg {...props}>

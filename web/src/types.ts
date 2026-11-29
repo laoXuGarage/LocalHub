@@ -421,3 +421,33 @@ export type RestoreStartInput = {
   confirm: true
   expected_sha256: string
 }
+
+// P7 系统状态直接读取 /health，保留服务降级时的 503 响应体。
+export type SystemHealth = {
+  status: 'ok' | 'degraded' | string
+  version: string
+  commit: string
+  build_time: string
+  uptime_seconds: number
+  tz: string
+  database: {
+    status: string
+    path: string
+    schema_version: number
+    error?: string
+  }
+  data: {
+    path: string
+    allowed_root: string
+    writable: boolean
+    last_check: string
+    error?: string
+  }
+  process: {
+    role: string
+    pid: number
+    uid: number
+    gid: number
+    is_root: boolean
+  }
+}
