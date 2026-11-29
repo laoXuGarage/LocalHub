@@ -1,6 +1,6 @@
 {
-  "id": "restore-20261129T034831Z-31545c18",
-  "backup_run_id": "20261129T034830Z-9f2ae367",
+  "id": "restore-20261129T040225Z-44e77b17",
+  "backup_run_id": "20261129T040224Z-1267a0f1",
   "scope": "icons",
   "state": "succeeded",
   "requested": [
@@ -11,18 +11,18 @@
   ],
   "current_step": "done",
   "rollback_status": "not_needed",
-  "snapshot_id": "snapshot-restore-20261129T034831Z-31545c18",
-  "started_at": "2026-11-29T03:48:31.055405443Z",
-  "finished_at": "2026-11-29T03:48:31.096812788Z",
-  "created_at": "2026-11-29T03:48:31.055405443Z",
+  "snapshot_id": "snapshot-restore-20261129T040225Z-44e77b17",
+  "started_at": "2026-11-29T04:02:25.24805247Z",
+  "finished_at": "2026-11-29T04:02:25.28963499Z",
+  "created_at": "2026-11-29T04:02:25.24805247Z",
   "snapshot": {
-    "id": "snapshot-restore-20261129T034831Z-31545c18",
-    "task_id": "restore-20261129T034831Z-31545c18",
+    "id": "snapshot-restore-20261129T040225Z-44e77b17",
+    "task_id": "restore-20261129T040225Z-44e77b17",
     "state": "ready",
-    "created_at": "2026-11-29T03:48:31.055405443Z",
-    "verified_at": "2026-11-29T03:48:31.079601536Z",
-    "size_bytes": 176212,
-    "sha256": "d75b4d62962885ae0462a4b887ecb7419961ba1b86949aca6b845ade7706a112",
+    "created_at": "2026-11-29T04:02:25.24805247Z",
+    "verified_at": "2026-11-29T04:02:25.272259287Z",
+    "size_bytes": 192596,
+    "sha256": "b2e2d56e308d5d591348830baf75aa49eae1b10f62a3b034159e962ea44a9c8f",
     "file_count": 2
   }
 }

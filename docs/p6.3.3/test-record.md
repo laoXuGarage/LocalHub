@@ -29,14 +29,15 @@
 login PASS
 empty-icons PASS 20261129T033031Z-cc1b22fa
 icon-upload PASS
-backup PASS 20261129T034830Z-9f2ae367 d66a9c1ee38e7a83
+backup PASS 20261129T040224Z-1267a0f1 c0d67b3771c8a4d2
 preview-all PASS icons 1 config 3
-restore PASS all restore-20261129T034830Z-0f38d1e7
-restore PASS icons restore-20261129T034831Z-31545c18
-restore PASS config restore-20261129T034831Z-d900433a
-restore-list PASS 13
+restore PASS all restore-20261129T040224Z-1de92a97
+restore PASS bookmarks_layouts restore-20261129T040225Z-9d2bff67
+restore PASS icons restore-20261129T040225Z-44e77b17
+restore PASS config restore-20261129T040225Z-8b7e20db
+restore-list PASS 20
 refresh-query PASS
-archive-unchanged PASS d66a9c1ee38e7a83
+archive-unchanged PASS c0d67b3771c8a4d2
 guest-denied PASS
 P633 PASS
 ```
@@ -47,7 +48,9 @@ P633 PASS
 - `docs/p6.3.3/evidence/p633-summary.json`
 - `docs/p6.3.3/evidence/preview-empty-icons.json`
 - `docs/p6.3.3/evidence/preview-all.json`
+- `docs/p6.3.3/evidence/preview-bookmarks_layouts.json`
 - `docs/p6.3.3/evidence/task-all.json`
+- `docs/p6.3.3/evidence/task-bookmarks_layouts.json`
 - `docs/p6.3.3/evidence/task-icons.json`
 - `docs/p6.3.3/evidence/task-config.json`
 - `docs/p6.3.3/evidence/guest-denied.json`
@@ -61,15 +64,15 @@ P633 PASS
 
 ## 4. CI 验收
 
-Run `46222176296`，提交 `5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`，10/10 Job success。
+Run `46223057080`，提交 `1894d16a1166c55357af025a0be2b75132331143`，10/10 Job success。
 
 - `Go 质量与测试`：Go 全量通过。
 - `前端构建`：95 tests、TypeScript、构建通过。
 - `多架构镜像与 T12 验证`：AMD64/ARM64 构建、T12 通过；ARM64 QEMU 记录但不阻塞。
 - `P6.1`、`P6.2`、`P6.3.1`、`P6.3.1-R1`、`P6.3.2`：全部回归通过。
-- `P6.3.3`：真实镜像与 Compose，`p632-ci.py` 回归后执行 `p633-ci.py`，重启容器后再次执行，全部 PASS。
+- `P6.3.3`：真实镜像与 Compose，`p632-ci.py` 回归后执行 `p633-ci.py`，覆盖 all / bookmarks_layouts / icons / config；重启容器后再次执行，全部 PASS。
 
-Artifact `p633-verification-5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`，ID `15294871030`。
+Artifact `p633-verification-1894d16a1166c55357af025a0be2b75132331143`，ID `15294862896`。
 
 CI 摘要与 e2e 日志复制到 `docs/p6.3.3/evidence/ci/`。
 
@@ -78,7 +81,7 @@ CI 摘要与 e2e 日志复制到 `docs/p6.3.3/evidence/ci/`。
 | 验收项 | 结果 | 证据 |
 | --- | --- | --- |
 | 全量恢复 | 通过 | `task-all.json`；`desktop-light-success.png` |
-| 书签与布局选择性恢复 | 通过 | p632 回归日志；任务列表截图 |
+| 书签与布局选择性恢复 | 通过 | `task-bookmarks_layouts.json`；p633 e2e `restore PASS bookmarks_layouts` |
 | 图标选择性恢复 | 通过 | `task-icons.json`；`desktop-light-empty-icons.png` 证明零图标不可选 |
 | 配置选择性恢复 | 通过 | `task-config.json`；任务列表 |
 | 空内容范围不可选择 | 通过 | `preview-empty-icons.json`；`desktop-light-empty-icons.png` |

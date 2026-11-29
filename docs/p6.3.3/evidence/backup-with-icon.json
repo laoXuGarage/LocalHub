@@ -1,0 +1,16 @@
+{
+  "id": "20261129T040224Z-1267a0f1",
+  "status": "success",
+  "trigger": "manual",
+  "started_at": "2026-11-29T04:02:24.482150575Z",
+  "finished_at": "2026-11-29T04:02:24.507835889Z",
+  "file_name": "localhub-backup-20261129T040224Z-1267a0f1.tar.gz",
+  "size_bytes": 9809,
+  "sha256": "c0d67b3771c8a4d29fd03825161fbd0d92cea707da52e321e886c7c78f854356",
+  "schema_version": 11,
+  "app_version": "dev",
+  "remote_status": "not_configured",
+  "remote_size_bytes": 0,
+  "remote_attempt_at": "2026-11-29T04:02:24.508775902Z",
+  "remote_attempts": 0
+}

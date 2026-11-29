@@ -1,11 +1,11 @@
 {
   "state": "ready",
   "scope": "all",
-  "run_id": "20261129T034830Z-9f2ae367",
-  "file_name": "localhub-backup-20261129T034830Z-9f2ae367.tar.gz",
-  "backup_time": "2026-11-29T03:48:30Z",
-  "size_bytes": 8207,
-  "sha256": "d66a9c1ee38e7a83b1b87f3df82057e6adf209f13e7915a78c2409abdb32f866",
+  "run_id": "20261129T040224Z-1267a0f1",
+  "file_name": "localhub-backup-20261129T040224Z-1267a0f1.tar.gz",
+  "backup_time": "2026-11-29T04:02:24Z",
+  "size_bytes": 9809,
+  "sha256": "c0d67b3771c8a4d29fd03825161fbd0d92cea707da52e321e886c7c78f854356",
   "sha256_ok": true,
   "archive_ok": true,
   "database_ok": true,
@@ -163,5 +163,5 @@
     }
   ],
   "message": "检查通过，可确认执行恢复；执行前将自动创建恢复前快照",
-  "inspected_at": "2026-11-29T03:48:30.828887491Z"
+  "inspected_at": "2026-11-29T04:02:24.799372936Z"
 }

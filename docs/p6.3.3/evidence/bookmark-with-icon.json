@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-11-29T03:30:31Z",
+  "description": "",
+  "docker_container": "",
+  "effective_visibility": "public",
+  "enabled": true,
+  "folder_path": [],
+  "has_icon": true,
+  "icon_mime": "image/png",
+  "icon_size": 84,
+  "icon_type": "file",
+  "icon_url": "/api/bookmarks/1/icon",
+  "icon_value": "",
+  "id": 1,
+  "lan_url": "http://p632.local",
+  "name": "P632 Rollback Anchor",
+  "open_mode": "new_tab",
+  "sort_order": 0,
+  "updated_at": "2026-11-29T04:02:24Z",
+  "visibility": "public",
+  "wan_url": ""
+}

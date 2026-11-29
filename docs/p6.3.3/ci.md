@@ -40,36 +40,36 @@
 
 ## 4. 本次 CI 结果
 
-> 正式 Run 已完成：10/10 Job success。Run 对应提交 `5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`（代码 `255e567` + 文档）。
+> 正式 Run 已完成：10/10 Job success。Run 对应提交 `1894d16a1166c55357af025a0be2b75132331143`（界面 `255e567` + 四范围验收脚本 `1894d16`）。
 
-- Run：`46222176296`
-- Run URL：https://github.com/laoXuHome/LocalHub/actions/runs/46222176296
-- Head SHA：`5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`
+- Run：`46223057080`
+- Run URL：https://github.com/laoXuHome/LocalHub/actions/runs/46223057080
+- Head SHA：`1894d16a1166c55357af025a0be2b75132331143`
 - 结论：`success`（10/10 Job）
-- P6.3.3 Job：`P6.3.3 恢复管理界面整合验收`，ID `141220714285`，https://github.com/laoXuHome/LocalHub/actions/runs/46222176296/job/141220714285，03:58:03Z–03:59:33Z
-- P6.3.3 Artifact：`p633-verification-5fa3a1d8d52ad93636ff80e44419fa15ac0cd6aa`，ID `15294871030`，大小 `3,209,385` bytes
+- P6.3.3 Job：`P6.3.3 恢复管理界面整合验收`，ID `141223665629`，https://github.com/laoXuHome/LocalHub/actions/runs/46223057080/job/141223665629，04:10:44Z–04:12:21Z
+- P6.3.3 Artifact：`p633-verification-1894d16a1166c55357af025a0be2b75132331143`，ID `15294862896`，大小 `3,213,301` bytes
 
 ## 5. 全部 Jobs
 
 | Job | 结论 | 时间（UTC） |
 | --- | --- | --- |
-| Go 质量与测试 | success | 03:50:49–03:51:35 |
-| 前端构建 | success | 03:50:48–03:51:05 |
-| P5.4 AMD64 集成验收 | success | 03:51:38–03:52:51 |
-| P6.3.1-R1 恢复范围修正验收 | success | 03:51:38–03:52:03 |
-| 多架构镜像与 T12 验证 | success | 03:51:38–03:53:49 |
-| P6.3.1 恢复预览验收 | success | 03:51:37–03:51:58 |
-| P6.1 AMD64 本地备份验收 | success | 03:52:53–03:54:56 |
-| P6.2 AMD64 WebDAV 异地备份验收 | success | 03:54:59–03:56:17 |
-| P6.3.2 恢复执行与失败回滚验收 | success | 03:56:20–03:58:00 |
-| P6.3.3 恢复管理界面整合验收 | success | 03:58:03–03:59:33 |
+| Go 质量与测试 | success | 04:03:02–04:03:52 |
+| 前端构建 | success | 04:03:02–04:03:18 |
+| P5.4 AMD64 集成验收 | success | 04:03:54–04:05:20 |
+| P6.3.1-R1 恢复范围修正验收 | success | 04:03:55–04:04:23 |
+| 多架构镜像与 T12 验证 | success | 04:03:55–04:06:07 |
+| P6.3.1 恢复预览验收 | success | 04:03:55–04:04:25 |
+| P6.1 AMD64 本地备份验收 | success | 04:05:23–04:07:21 |
+| P6.2 AMD64 WebDAV 异地备份验收 | success | 04:07:24–04:09:15 |
+| P6.3.2 恢复执行与失败回滚验收 | success | 04:09:17–04:10:41 |
+| P6.3.3 恢复管理界面整合验收 | success | 04:10:44–04:12:21 |
 
 P6.3.3 Job 内：
 
-- 备份 `20261129T035922Z-ea4ab35f`，归档 SHA `8bba48bcabc78c7d…`；
-- all / icons / config 三次真实恢复均 PASS；
-- 任务列表 6 条后 PASS；
-- 重启后再次备份 `20261129T035923Z-f581f41b`，all/icons/config 再次 PASS，任务列表 9 条；
+- 备份 `20261129T041209Z-57b123c0`，归档 SHA `f8198a7ef8baeda5…`；
+- all / bookmarks_layouts / icons / config 四次真实恢复均 PASS；
+- 四 scope 恢复后任务列表 7 条 PASS；
+- 重启后再次备份 `20261129T041211Z-f27ab9e5`，all / bookmarks_layouts / icons / config 再次 PASS，任务列表 11 条；
 - 归档 SHA 不变、访客 401 PASS。
 
 ## 6. 本地等价命令
