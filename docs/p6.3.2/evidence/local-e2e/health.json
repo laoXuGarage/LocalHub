@@ -1,0 +1,28 @@
+{
+  "build_time": "unknown",
+  "commit": "unknown",
+  "data": {
+    "allowed_root": "/tmp/p632-ci-data",
+    "error": "",
+    "last_check": "2026-11-29T09:52:23+08:00",
+    "path": "/tmp/p632-ci-data",
+    "writable": true
+  },
+  "database": {
+    "error": "",
+    "path": "/tmp/p632-ci-data/localhub.db",
+    "schema_version": 11,
+    "status": "ok"
+  },
+  "process": {
+    "gid": 1234,
+    "is_root": false,
+    "pid": 23906,
+    "role": "app",
+    "uid": 1234
+  },
+  "status": "ok",
+  "tz": "Asia/Singapore",
+  "uptime_seconds": 5,
+  "version": "dev"
+}

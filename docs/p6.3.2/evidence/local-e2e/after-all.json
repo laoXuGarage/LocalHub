@@ -1,0 +1,58 @@
+{
+  "bookmarks": [
+    {
+      "created_at": "2026-11-29T01:52:27Z",
+      "description": "",
+      "docker_container": "",
+      "effective_visibility": "public",
+      "enabled": true,
+      "folder_path": [],
+      "has_icon": false,
+      "icon_type": "none",
+      "icon_value": "",
+      "id": 1,
+      "lan_url": "http://p632.local",
+      "name": "P632 Smoke Bookmark",
+      "open_mode": "new_tab",
+      "sort_order": 0,
+      "updated_at": "2026-11-29T01:52:27Z",
+      "visibility": "public",
+      "wan_url": ""
+    }
+  ],
+  "layout_api": {
+    "desktop": [
+      {
+        "id": 1,
+        "position": 0,
+        "size": "large"
+      }
+    ],
+    "mobile": [
+      {
+        "id": 1,
+        "position": 0,
+        "size": "small"
+      }
+    ]
+  },
+  "layout_rows": [
+    {
+      "device": "desktop",
+      "bookmark_id": 1,
+      "position": 0,
+      "size": "large"
+    },
+    {
+      "device": "mobile",
+      "bookmark_id": 1,
+      "position": 0,
+      "size": "small"
+    }
+  ],
+  "router": "router.local",
+  "triggers": [],
+  "backup_run": "20261129T015227Z-9a3becbd",
+  "archive_sha256": "6043ede1595893a29822481c27d10d40a0cca61197ae34ce401b06e68fe3cb09",
+  "archive_sha256_unchanged": true
+}

@@ -1,0 +1,134 @@
+{
+  "health": {
+    "build_time": "unknown",
+    "commit": "unknown",
+    "data": {
+      "allowed_root": "/tmp/p632-ci-data",
+      "error": "",
+      "last_check": "2026-11-29T09:52:34+08:00",
+      "path": "/tmp/p632-ci-data",
+      "writable": true
+    },
+    "database": {
+      "error": "",
+      "path": "/tmp/p632-ci-data/localhub.db",
+      "schema_version": 11,
+      "status": "ok"
+    },
+    "process": {
+      "gid": 1234,
+      "is_root": false,
+      "pid": 23954,
+      "role": "app",
+      "uid": 1234
+    },
+    "status": "ok",
+    "tz": "Asia/Singapore",
+    "uptime_seconds": 1,
+    "version": "dev"
+  },
+  "tasks": {
+    "items": [
+      {
+        "id": "restore-20261129T015228Z-9d76f4a7",
+        "backup_run_id": "20261129T015227Z-9a3becbd",
+        "scope": "bookmarks_layouts",
+        "state": "failed",
+        "requested": [
+          "bookmarks",
+          "layouts"
+        ],
+        "selected": [
+          "database",
+          "bookmarks",
+          "layouts"
+        ],
+        "current_step": "done",
+        "error": "数据库恢复失败：复制 bookmarks 表失败：constraint failed: p632 real restore write failure (1811)",
+        "rollback_status": "success",
+        "rollback_error": "已回滚到恢复前快照",
+        "snapshot_id": "snapshot-restore-20261129T015228Z-9d76f4a7",
+        "started_at": "2026-11-29T01:52:28.635251111Z",
+        "finished_at": "2026-11-29T01:52:28.670215573Z",
+        "created_at": "2026-11-29T01:52:28.635251111Z",
+        "snapshot": {
+          "id": "snapshot-restore-20261129T015228Z-9d76f4a7",
+          "task_id": "restore-20261129T015228Z-9d76f4a7",
+          "state": "ready",
+          "created_at": "2026-11-29T01:52:28.635251111Z",
+          "verified_at": "2026-11-29T01:52:28.656756641Z",
+          "size_bytes": 176128,
+          "sha256": "73cf219d6354dd2374af9afbafaee91782a7b9ff9a13c3bf16782c7fe19f7dd6",
+          "file_count": 1
+        }
+      },
+      {
+        "id": "restore-20261129T015228Z-c852ec6c",
+        "backup_run_id": "20261129T015227Z-9a3becbd",
+        "scope": "bookmarks_layouts",
+        "state": "succeeded",
+        "requested": [
+          "bookmarks",
+          "layouts"
+        ],
+        "selected": [
+          "database",
+          "bookmarks",
+          "layouts"
+        ],
+        "current_step": "done",
+        "rollback_status": "not_needed",
+        "snapshot_id": "snapshot-restore-20261129T015228Z-c852ec6c",
+        "started_at": "2026-11-29T01:52:28.310870856Z",
+        "finished_at": "2026-11-29T01:52:28.349219788Z",
+        "created_at": "2026-11-29T01:52:28.310870856Z",
+        "snapshot": {
+          "id": "snapshot-restore-20261129T015228Z-c852ec6c",
+          "task_id": "restore-20261129T015228Z-c852ec6c",
+          "state": "ready",
+          "created_at": "2026-11-29T01:52:28.310870856Z",
+          "verified_at": "2026-11-29T01:52:28.335094613Z",
+          "size_bytes": 176128,
+          "sha256": "a9ebb1644a357b3dab5a7dcf6139745dc77cb00de08b7fb06e9ebb53a72832c6",
+          "file_count": 1
+        }
+      },
+      {
+        "id": "restore-20261129T015227Z-24afe63f",
+        "backup_run_id": "20261129T015227Z-9a3becbd",
+        "scope": "all",
+        "state": "succeeded",
+        "requested": [
+          "database",
+          "bookmarks",
+          "layouts",
+          "config"
+        ],
+        "selected": [
+          "database",
+          "bookmarks",
+          "layouts",
+          "config"
+        ],
+        "current_step": "done",
+        "rollback_status": "not_needed",
+        "snapshot_id": "snapshot-restore-20261129T015227Z-24afe63f",
+        "started_at": "2026-11-29T01:52:27.98305929Z",
+        "finished_at": "2026-11-29T01:52:28.031950121Z",
+        "created_at": "2026-11-29T01:52:27.98305929Z",
+        "snapshot": {
+          "id": "snapshot-restore-20261129T015227Z-24afe63f",
+          "task_id": "restore-20261129T015227Z-24afe63f",
+          "state": "ready",
+          "created_at": "2026-11-29T01:52:27.98305929Z",
+          "verified_at": "2026-11-29T01:52:28.011860574Z",
+          "size_bytes": 176128,
+          "sha256": "88d3ed6376f60db65441d99f1a1f6306ae529e46c5b28936766d856dcc4808e4",
+          "file_count": 1
+        }
+      }
+    ],
+    "limit": 20,
+    "total": 3
+  }
+}

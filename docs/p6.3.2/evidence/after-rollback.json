@@ -1,0 +1,48 @@
+{
+  "bookmarks": [
+    {
+      "id": 1,
+      "name": "MUTATED 回滚验证书签",
+      "lan_url": "http://backup-r1.lan:8080",
+      "sort_order": 0,
+      "icon_file": ""
+    }
+  ],
+  "bookmark_layouts": [
+    {
+      "device": "desktop",
+      "bookmark_id": 1,
+      "position": 0,
+      "size": "large"
+    },
+    {
+      "device": "mobile",
+      "bookmark_id": 1,
+      "position": 0,
+      "size": "small"
+    }
+  ],
+  "network_targets": [
+    {
+      "target_key": "bypass_router",
+      "address": "",
+      "enabled": 0
+    },
+    {
+      "target_key": "nas",
+      "address": "",
+      "enabled": 0
+    },
+    {
+      "target_key": "router",
+      "address": "router.local",
+      "enabled": 1
+    }
+  ],
+  "triggers": [
+    [
+      "restore_fail_test",
+      "CREATE TRIGGER restore_fail_test BEFORE INSERT ON bookmarks WHEN NEW.name='R1 恢复预览书签' BEGIN SELECT RAISE(ABORT,'injected db_write failure'); END"
+    ]
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "bookmarks": [
+    [
+      1,
+      "家庭 NAS",
+      "http://192.168.1.10:5000",
+      "file",
+      "1-4bf268834001ca4c.png",
+      1
+    ],
+    [
+      2,
+      "路由器",
+      "http://192.168.1.1",
+      "emoji",
+      "",
+      2
+    ],
+    [
+      3,
+      "影音库",
+      "http://192.168.1.10:8096",
+      "emoji",
+      "",
+      3
+    ]
+  ],
+  "layouts": [
+    [
+      "desktop",
+      1,
+      0,
+      "large"
+    ],
+    [
+      "desktop",
+      2,
+      1,
+      "medium"
+    ],
+    [
+      "desktop",
+      3,
+      2,
+      "small"
+    ],
+    [
+      "mobile",
+      1,
+      0,
+      "medium"
+    ]
+  ],
+  "network": [
+    [
+      "bypass_router",
+      "",
+      0
+    ],
+    [
+      "nas",
+      "",
+      0
+    ],
+    [
+      "router",
+      "router.local",
+      1
+    ]
+  ],
+  "admin": [
+    [
+      "admin",
+      "$2a$12$54m85Z0mFleCvbAAUrbKD..JnNJj3.WWZQ/ykv/4sELL2aj7E18gG"
+    ]
+  ],
+  "sessions": [
+    [
+      "059076a5c6559fd6392cd7a062c674cd",
+      "059076a5c6559fd6392cd7a062c674cd29dd41ed10b680a65bd24e4f66dc5bed"
+    ],
+    [
+      "6f328c8a4a19d52ce49559e359174f00",
+      "6f328c8a4a19d52ce49559e359174f00b6def8da8a298dee688c81134d71b67f"
+    ],
+    [
+      "7f7ca185c2725debad4db69cb7d4d219",
+      "7f7ca185c2725debad4db69cb7d4d2193875c137797900676539f50ddea59c21"
+    ],
+    [
+      "a2e4bdc087bd990e81b025faa6787cf6",
+      "a2e4bdc087bd990e81b025faa6787cf6a04735b05675655740132fe372769cf7"
+    ]
+  ],
+  "icons": {
+    "1-4bf268834001ca4c.png": "4bf268834001ca4c524914ba1d0dfc64b019f9bd771ee73359173c3b2ef00466"
+  }
+}

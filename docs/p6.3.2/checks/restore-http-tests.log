@@ -1,0 +1,14 @@
+=== RUN   TestRestorePreviewAdminOnlyAndContract
+--- PASS: TestRestorePreviewAdminOnlyAndContract (0.59s)
+=== RUN   TestRestorePreviewCorruptionDoesNotBreakOtherAPIs
+--- PASS: TestRestorePreviewCorruptionDoesNotBreakOtherAPIs (0.57s)
+=== RUN   TestRestoreExecutionAdminOnlyAndPersistedStatus
+--- PASS: TestRestoreExecutionAdminOnlyAndPersistedStatus (0.63s)
+=== RUN   TestRestoreFailureKeepsReadsHealthAndSession
+    restore_http_test.go:306: GET /
+    restore_http_test.go:306: GET /api/bookmarks/layout
+    restore_http_test.go:306: GET /api/admin/docker/status
+    restore_http_test.go:306: GET /api/admin/backup/restores
+--- PASS: TestRestoreFailureKeepsReadsHealthAndSession (0.64s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/approle	2.461s
