@@ -1,6 +1,6 @@
 # LocalHub
 
-本地优先的 NAS 书签与服务面板。P0–P7 已完成，当前版本 **v0.7.0**，达到个人日常使用状态。
+本地优先的 NAS 书签与服务面板。P0–P7 已完成，当前版本 **v0.7.1**，达到个人日常使用状态。
 
 - 后端：Go 1.23 + 纯 Go SQLite（modernc.org/sqlite，无 CGO）
 - 前端：React 18 + TypeScript + Vite，构建产物 embed 进 Go 二进制
@@ -21,14 +21,14 @@
 ```bash
 cp .env.example .env
 # 编辑 .env：至少改 LOCALHUB_DATA_DIR 为你自己的宿主机目录
-# 首次启动还需要 LOCALHUB_ADMIN_USERNAME / LOCALHUB_ADMIN_PASSWORD
+# 默认管理员账号 admin / admin，可直接登录
 docker compose up -d --build
 curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 ```
 
 期望：`"status": "ok"`、`database.status == "ok"`、`data.writable == true`、`process.uid == 1000`、`process.is_root == false`。
 
-首次启动后建议从 `.env` 移除 `LOCALHUB_ADMIN_PASSWORD`；后续改密走系统设置 → 账户。
+默认账号和密码均为 `admin`；首次登录后建议在系统设置 → 账户修改密码（新口令需 12–72 字节）。
 
 ## 配置
 
@@ -42,7 +42,7 @@ curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 | `LOCALHUB_DB_PATH` | `/data/localhub.db` | 必须位于数据根之内 |
 | `LOCALHUB_HTTP_ADDR` / `LOCALHUB_HTTP_PORT` | 0.0.0.0 / 11030 | 监听地址与端口 |
 | `LOCALHUB_LOG_LEVEL` | info | debug / info / warn / error |
-| `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / 空 | 仅管理员表为空时初始化；口令 12–72 字节 |
+| `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / admin | 仅管理员表为空时初始化；默认固定 admin/admin，自定义口令需 12–72 字节 |
 | `LOCALHUB_SESSION_TTL` | 12h | 服务端会话有效期 |
 | `LOCALHUB_COOKIE_SECURE` | 0 | HTTPS 前置代理时设为 1 |
 | `LOCALHUB_DOCKER_API_URL` | `http://docker-socket-proxy:2375` | Docker Socket Proxy 地址；后端不向前端暴露该地址 |

@@ -25,3 +25,5 @@ sudo bash install.sh
 ```
 
 默认端口 `11020`，数据目录 `/vol1/1000/docker/localhub/data`。
+
+默认管理员账号和初始密码均为 `admin`，首次登录后建议修改密码（新口令需 12–72 字节）。

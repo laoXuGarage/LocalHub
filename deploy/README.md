@@ -86,6 +86,8 @@ sudo LOCALHUB_IMAGE_DIR=/path/to/images bash install.sh
 | 数据目录 | `/vol1/1000/docker/localhub/data` |
 | PUID/PGID | `1000/1000` |
 | 时区 | `Asia/Shanghai` |
+| 管理员账号 | `admin` |
+| 初始密码 | `admin` |
 
 需要改端口、路径或 UID：
 
@@ -120,7 +122,7 @@ sudo cp docker-compose.yml /vol1/1000/docker/compose/localhub/
 sudo cp .env.example /vol1/1000/docker/compose/localhub/.env
 sudo chmod 600 /vol1/1000/docker/compose/localhub/.env
 
-# 4. 编辑 .env：填入管理员密码，替换 Docker GID
+# 4. 编辑 .env：默认 admin/admin 可直接使用；如需自定义口令则填 12-72 字节，并替换 Docker GID
 DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
 sudo sed -i "s/^LOCALHUB_DOCKER_GID=.*/LOCALHUB_DOCKER_GID=${DOCKER_GID}/" \
   /vol1/1000/docker/compose/localhub/.env
@@ -136,6 +138,8 @@ sudo docker compose ps
 ```text
 http://<飞牛IP>:11020
 ```
+
+默认登录账号 `admin`，密码 `admin`。首次登录后建议在“系统设置 → 账户”修改密码；修改后的口令仍需 12-72 字节。
 
 ## 验证
 
@@ -190,4 +194,4 @@ sudo docker compose up -d
 - 不要给 `localhub` 加 `user: root` 或 `cap_drop: ALL`；入口需要以 root 启动并降权到 `PUID/PGID`。
 - `PUID=0` 被应用明确禁止。
 - Docker 集成只通过 `docker-socket-proxy`，`localhub` 不直接挂载 Docker Socket。
-- 初始密码首次登录后建议从 `.env` 删除并重建容器；管理员已写入数据库，不会因删除变量丢失。
+- 默认口令只用于首次初始化；管理员已写入数据库后，修改或删除 .env 中的口令都不会覆盖已有账户。

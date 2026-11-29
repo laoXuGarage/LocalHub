@@ -84,11 +84,7 @@ if [ -e "$COMPOSE_DIR/.env" ]; then
 fi
 cp "$BUNDLE_DIR/docker-compose.yml" "$COMPOSE_DIR/docker-compose.yml"
 
-ADMIN_PASSWORD="${LOCALHUB_ADMIN_PASSWORD:-$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')}"
-PASS_BYTES="$(printf '%s' "$ADMIN_PASSWORD" | wc -c | tr -d ' ')"
-if [ "$PASS_BYTES" -lt 12 ] || [ "$PASS_BYTES" -gt 72 ]; then
-  die "LOCALHUB_ADMIN_PASSWORD 必须是 12-72 字节"
-fi
+ADMIN_PASSWORD="${LOCALHUB_ADMIN_PASSWORD:-admin}"
 if printf '%s' "$ADMIN_PASSWORD" | grep -q $'\n'; then
   die "LOCALHUB_ADMIN_PASSWORD 不能包含换行"
 fi
@@ -96,6 +92,12 @@ case "$ADMIN_PASSWORD" in
   *"'"*) die "LOCALHUB_ADMIN_PASSWORD 不能包含单引号；请换一个密码" ;;
   *$'\r'*) die "LOCALHUB_ADMIN_PASSWORD 不能包含回车" ;;
 esac
+if [ "$ADMIN_PASSWORD" != "admin" ]; then
+  PASS_BYTES="$(printf '%s' "$ADMIN_PASSWORD" | wc -c | tr -d ' ')"
+  if [ "$PASS_BYTES" -lt 12 ] || [ "$PASS_BYTES" -gt 72 ]; then
+    die "自定义 LOCALHUB_ADMIN_PASSWORD 必须是 12-72 字节；或保持默认 admin"
+  fi
+fi
 
 DOCKER_GID="$(stat -c '%g' /var/run/docker.sock 2>/dev/null || true)"
 case "$DOCKER_GID" in
@@ -167,7 +169,5 @@ printf '管理员:   admin\n'
 printf '初始密码: %s\n' "$ADMIN_PASSWORD"
 printf '数据目录: %s\n' "$APP_DIR/data"
 printf 'Compose:  %s\n\n' "$COMPOSE_DIR"
-printf '首次登录成功后，建议删除 .env 中的 LOCALHUB_ADMIN_PASSWORD 并重建容器：\n'
-printf '  sed -i "/^LOCALHUB_ADMIN_PASSWORD=/d" %s/.env\n' "$COMPOSE_DIR"
-printf '  cd %s && %s up -d\n' "$COMPOSE_DIR" "${COMPOSE[*]}"
+printf '首次登录后建议在系统设置中修改管理员密码（需 12-72 字节）。\n'
 printf '\nDocker 状态若显示 permission_denied，检查 LOCALHUB_DOCKER_GID=%s 是否与 socket 组号一致。\n' "$DOCKER_GID"

@@ -325,8 +325,15 @@ func authNameOK(v string) (string, error) {
 	return v, nil
 }
 
-// authPasswordOK 校验初始口令策略，与 internal/auth 的规则保持一致（长度 12-72 字节）。
+// 首次初始化允许的固定默认口令；与 internal/auth.BootstrapAdminPassword 保持一致。
+const bootstrapAdminPassword = "admin"
+
+// authPasswordOK 校验初始口令策略，与 internal/auth 的规则保持一致。
+// 首次初始化额外放行固定默认口令 admin；常规口令仍为 12-72 字节。
 func authPasswordOK(v string) error {
+	if v == bootstrapAdminPassword {
+		return nil
+	}
 	n := len([]byte(v))
 	if n < 12 || n > 72 {
 		return fmt.Errorf("长度需在 12-72 字节之间（当前 %d 字节）", n)

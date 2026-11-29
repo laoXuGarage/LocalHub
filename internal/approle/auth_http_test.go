@@ -159,6 +159,18 @@ func TestPublicRoutesAccessibleToVisitor(t *testing.T) {
 	}
 }
 
+func TestBootstrapDefaultAdminPassword(t *testing.T) {
+	s, ts := newTestServer(t, func(c *config.Config) {
+		c.AdminPassword = auth.BootstrapAdminPassword
+	})
+	s.bootstrapAdmin()
+
+	login := do(t, ts, "POST", "/api/auth/login", `{"username":"admin","password":"admin"}`, "", nil)
+	if login.code != http.StatusOK || login.cookie == "" {
+		t.Fatalf("默认 admin/admin 应登录成功，got %d body=%s", login.code, login.body)
+	}
+}
+
 func TestAdminAPIRejectsVisitor(t *testing.T) {
 	s, ts := newTestServer(t, nil)
 	bootstrap(t, s, "Adm1nPassw0rd!2026")

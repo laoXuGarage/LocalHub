@@ -103,7 +103,7 @@ docker exec localhub /localhub --healthcheck; echo "exit=$?"
 ```bash
 # .env
 LOCALHUB_ADMIN_USERNAME=admin
-LOCALHUB_ADMIN_PASSWORD=<12-72 字节的口令>
+LOCALHUB_ADMIN_PASSWORD=admin  # 默认固定口令；也可改为 12-72 字节自定义口令
 ```
 
 - 只有**管理员表为空**时才初始化；已存在管理员时该变量被忽略，不会覆盖现有口令。

@@ -46,6 +46,19 @@ func TestValidatePassword(t *testing.T) {
 	}
 }
 
+func TestHashInitialPasswordAllowsFixedAdmin(t *testing.T) {
+	h, err := HashInitialPassword(BootstrapAdminPassword)
+	if err != nil {
+		t.Fatalf("固定默认口令应允许初始化：%v", err)
+	}
+	if !ComparePassword(h, BootstrapAdminPassword) {
+		t.Fatal("固定默认口令哈希校验失败")
+	}
+	if _, err := HashInitialPassword("short"); err == nil {
+		t.Fatal("非默认短口令仍应被拒绝")
+	}
+}
+
 func TestHashAndCompare(t *testing.T) {
 	plain := "Adm1nPassw0rd!2026"
 	h1, err := HashPassword(plain)

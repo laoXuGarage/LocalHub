@@ -404,11 +404,11 @@ func (s *server) bootstrapAdmin() {
 	if s.cfg.AdminPassword == "" {
 		s.log.Warn("管理员尚未初始化",
 			slog.String("code", "ADMIN_NOT_INITIALIZED"),
-			slog.String("hint", "设置 LOCALHUB_ADMIN_PASSWORD（12-72 字节）后重启容器完成首次初始化；已初始化后该变量可移除"),
+			slog.String("hint", "设置 LOCALHUB_ADMIN_PASSWORD（默认 admin，或 12-72 字节口令）后重启容器完成首次初始化；已初始化后该变量可移除"),
 		)
 		return
 	}
-	hash, err := auth.HashPassword(s.cfg.AdminPassword)
+	hash, err := auth.HashInitialPassword(s.cfg.AdminPassword)
 	if err != nil {
 		s.log.Error("初始口令不符合策略，管理员未创建", slog.String("error", err.Error()), slog.String("code", "ADMIN_PASSWORD_INVALID"))
 		return

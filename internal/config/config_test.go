@@ -77,6 +77,16 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 	}
 }
 
+func TestDefaultAdminPasswordAccepted(t *testing.T) {
+	c, err := LoadFrom([]string{"LOCALHUB_ADMIN_PASSWORD=admin"})
+	if err != nil {
+		t.Fatalf("默认口令 admin 应被接受：%v", err)
+	}
+	if c.AdminPassword != "admin" {
+		t.Fatalf("AdminPassword 期望 admin，得到 %q", c.AdminPassword)
+	}
+}
+
 func TestAllowRootExplicit(t *testing.T) {
 	c, err := LoadFrom([]string{"PUID=0", "PGID=0", "ALLOW_ROOT=1"})
 	if err != nil {

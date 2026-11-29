@@ -18,6 +18,9 @@ const (
 	MaxPasswordLen = 72
 )
 
+// BootstrapAdminPassword 是首次初始化允许使用的固定默认口令。
+const BootstrapAdminPassword = "admin"
+
 // ErrPasswordPolicy 表示口令不满足策略。
 var ErrPasswordPolicy = errors.New("口令不符合策略")
 
@@ -26,6 +29,18 @@ func HashPassword(plain string) (string, error) {
 	if err := ValidatePassword(plain); err != nil {
 		return "", err
 	}
+	return hashPassword(plain)
+}
+
+// HashInitialPassword 仅放行固定默认口令 admin；其余口令仍执行常规策略。
+func HashInitialPassword(plain string) (string, error) {
+	if plain != BootstrapAdminPassword {
+		return HashPassword(plain)
+	}
+	return hashPassword(plain)
+}
+
+func hashPassword(plain string) (string, error) {
 	b, err := bcrypt.GenerateFromPassword([]byte(plain), 12)
 	if err != nil {
 		return "", fmt.Errorf("生成口令哈希失败：%w", err)
