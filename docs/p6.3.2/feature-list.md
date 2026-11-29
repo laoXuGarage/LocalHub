@@ -3,6 +3,7 @@
 批次：P6.3.2
 实现日期：2026-11-29
 功能代码提交：`5e5ebc30cf4948c533f67eb3df883ea336e6619e`
+P6.3.2-R1 修正提交：`22c630b3732dfe912201e8781be2f249946abda1`
 
 | 编号 | 功能 | 状态 | 实现位置 | 验收方式 |
 | --- | --- | --- | --- | --- |
@@ -36,6 +37,12 @@
 | F28 | 失败不影响首页、书签、Docker 只读状态、健康检查 | 已完成 | 失败路径不关闭服务 | `TestRestoreFailureKeepsReadsHealthAndSession`、e2e health |
 | F29 | 不覆盖当前管理员凭据和会话 | 已完成 | 保留表清单、表指纹校验 | `TestRestoreAllSuccess...` 密码/会话哈希断言 |
 | F30 | 桌面/移动及 AUTO/LIGHT/DARK 一致 | 已完成 | 响应式 CSS、主题变量 | 6 张截图 |
+| F31 | 启动扫描所有非终态恢复任务 | 已完成 | `recoverInterruptedRestores`、`ActiveRestoreTasks` | `TestP632R1*` |
+| F32 | 区分尚未写入与可能已写入 | 已完成 | `restoreStateMayWrite`、`restoreStateReason` | 启动状态矩阵、真实中断测试 |
+| F33 | 快照不可用进入 `rollback_failed` 并保留现场 | 已完成 | `loadRestoreSnapshot` 失败分支、`FailRestoreSnapshot` | `TestP632R1InvalidSnapshotBecomesRollbackFailed` |
+| F34 | 快照有效时按原始 selected 自动选择性回滚 | 已完成 | `rollbackRestore`、`validRecoverySelected` | 6 个真实写入阶段中断测试 |
+| F35 | 收尾完成前拒绝备份/恢复/预览 | 已完成 | 启动时持有 `restoreMu + dataMu` | `TestP632R1RecoveryGateRejectsWrites`、`TestP632R1UnsafeStartup...` |
+| F36 | 收尾完成后健康检查与只读接口可用 | 已完成 | HTTP 只读路由不等待写锁 | `TestP632R1StartupRecoveryHealthAndBookmarks` |
 
 ## 非目标
 

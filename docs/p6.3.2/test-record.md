@@ -1,6 +1,7 @@
 # P6.3.2 测试记录与数据对比
 
 功能代码提交：`5e5ebc30cf4948c533f67eb3df883ea336e6619e`
+P6.3.2-R1 修正提交：`22c630b3732dfe912201e8781be2f249946abda1`
 测试日期：2026-11-29
 环境：Linux / Go 1.23 / Node 22 / SQLite schema 11
 
@@ -96,3 +97,67 @@
 - 本地真实触发器回滚对比：[`evidence/after-rollback.json`](evidence/after-rollback.json)、[`evidence/before-rollback.json`](evidence/before-rollback.json)。
 - 全新实例端到端：[`evidence/local-e2e/`](evidence/local-e2e/)。
 - 重启后任务状态：[`evidence/local-e2e/restart-status.json`](evidence/local-e2e/restart-status.json)。
+
+## 6. P6.3.2-R1 真实验收
+
+R1 全部使用真实子进程中断：`TestP632R1ProcessHelper` 在指定阶段打印 `P632R1 REAL INTERRUPT` 后 `os.Exit(97)`；父测试要求真实退出码 97，再启动第二个真实子进程重新打开数据库并执行启动收尾。不是 mock 返回值。
+
+| 编号 | 要求 | 测试 | 结果 | 证据 |
+| --- | --- | --- | --- | --- |
+| 1 | 快照完成后、正式写入前中断 | `TestP632R1RealProcessInterrupts/after_snapshot_before_write` | PASS | `failed + not_needed`，快照 `ready` |
+| 2 | SQLite 事务写入期间中断 | `.../transaction_in_progress` | PASS | `failed + success`，指纹回到基线 |
+| 3 | 事务提交后、图标替换前中断 | `.../after_commit_before_icons` | PASS | `failed + success` |
+| 4 | 图标目录替换过程中中断 | `.../icons_swap_in_progress` | PASS | `failed + success`，图标指纹回到基线 |
+| 5 | 数据写入完成、最终验证前中断 | `.../before_final_verify` | PASS | `failed + success` |
+| 6 | 回滚过程中中断，再次启动继续收尾 | `.../rollback_interrupted` | PASS | 原任务先 `verify` 失败，回滚中 `os.Exit(97)`；重启后 `failed + success` |
+| 7 | 中断任务快照缺失 | `TestP632R1InvalidSnapshotBecomesRollbackFailed/missing` | PASS | `rollback_failed + failed`，快照 `failed`，工作区保留 |
+| 8 | 快照损坏或 SHA 不一致 | `.../corrupted_database`、`.../manifest_sha_mismatch` | PASS | 均 `rollback_failed + failed`，错误为“快照数据库哈希不一致” |
+| 9 | 快照有效时启动自动回滚成功 | 所有 `restoring/verifying/rolling_back` 子测试 | PASS | `failed + rollback success`，快照保留 |
+| 10 | 未选中表、图标、配置保持不变 | `transaction_in_progress`（`bookmarks_layouts`）；全量指纹 | PASS | `network_targets`、`icons`、`admin_users`、`sessions` 与基线一致 |
+| 11 | 收尾完成前拒绝备份/恢复/预览 | `TestP632R1UnsafeStartupKeepsGateAndReads`、`TestP632R1RecoveryGateRejectsWrites` | PASS | 分别返回 `ErrBusy / ErrRestoreBusy / ErrRestoreConflict` |
+| 12 | 收尾完成后健康检查与书签读取正常 | `TestP632R1StartupRecoveryHealthAndBookmarks` | PASS | `/health` 200、`/api/bookmarks` 200 |
+
+补充矩阵用例：
+
+- `before_snapshot`：`validating` 中断，`failed + not_needed`，快照未生成。
+- `during_snapshot`：`snapshotting` 中断，`failed + not_needed`，快照记录标 `failed`。
+
+R1 自动化命令与日志：
+
+```text
+gofmt -l .                                     无输出
+go vet ./...                                   通过
+go test ./... -count=1                         全部包通过
+go test ./internal/backup -run 'TestP632R1' -v  5 个顶层测试 PASS
+go test ./internal/approle -run 'TestRestore|TestP632R1' -v  全部 PASS
+CI Run 46217077251：Go、前端、P5.4、P6.1、P6.2、P6.3.1、P6.3.1-R1、P6.3.2 共 9 Job success；p632 内 R1 真实中断与 e2e 全部 PASS
+```
+
+证据：[`checks/restore-recovery-tests.log`](checks/restore-recovery-tests.log)、[`checks/restore-backup-tests-r1.log`](checks/restore-backup-tests-r1.log)、[`checks/restore-http-tests-r1.log`](checks/restore-http-tests-r1.log)、[`checks/go-test-r1.txt`](checks/go-test-r1.txt)。
+
+### 6.1 恢复前后指纹
+
+日志逐场景记录 `bookmarks`、`bookmark_layouts`、`network_targets` 的行数与 SHA-256，以及图标文件逐个 SHA-256、管理员密码哈希、会话数量。例如 `transaction_in_progress` 的中断前基线与启动收尾后完全一致：
+
+```text
+bookmarks=2/<sha256>
+bookmark_layouts=2/<sha256>
+network_targets=3/<sha256>
+icons=2[icons/1-test.png:<sha256>;icons/2-test.png:<sha256>]
+admin=<password_hash>
+sessions=1
+```
+
+完整原始值见 [`checks/restore-recovery-tests.log`](checks/restore-recovery-tests.log) 的“恢复前后指纹一致 baseline=...”行。
+
+### 6.2 本地真实 HTTP 端到端
+
+在本地原生服务上重新执行 P6.3.2 e2e：
+
+- 备份：`20261129T023411Z-37a5ed1a`
+- `all`：`restore-20261129T023411Z-b3826bbd`，`succeeded`
+- `bookmarks_layouts`：`restore-20261129T023412Z-837c9414`，`succeeded`
+- 真实触发器失败回滚：`restore-20261129T023412Z-8e4a4dd7`，`failed + success`
+- 进程重启后 3 个终态任务可查。
+
+证据：[`checks/e2e-r1.log`](checks/e2e-r1.log)、[`checks/restart-r1.log`](checks/restart-r1.log)、[`evidence/r1-e2e/`](evidence/r1-e2e/)。

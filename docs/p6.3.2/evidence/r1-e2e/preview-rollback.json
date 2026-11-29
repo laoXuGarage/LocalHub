@@ -1,0 +1,162 @@
+{
+  "state": "ready",
+  "scope": "bookmarks_layouts",
+  "run_id": "20261129T023411Z-37a5ed1a",
+  "file_name": "localhub-backup-20261129T023411Z-37a5ed1a.tar.gz",
+  "backup_time": "2026-11-29T02:34:11Z",
+  "size_bytes": 5120,
+  "sha256": "3983e93ce911293efc9f92fd206be2575370e7b5944b72114f0fe6ec5c2ff0d8",
+  "sha256_ok": true,
+  "archive_ok": true,
+  "database_ok": true,
+  "format": "localhub-backup-v1",
+  "schema_version": 11,
+  "current_schema_version": 11,
+  "compatibility": "compatible",
+  "bookmark_count": 1,
+  "icon_count": 0,
+  "layouts": {
+    "desktop": 1,
+    "mobile": 1,
+    "total": 2
+  },
+  "content": [
+    {
+      "key": "database",
+      "label": "SQLite 数据库",
+      "available": true,
+      "count": 1,
+      "detail": "完整数据库快照，包含下列业务数据",
+      "independent": true
+    },
+    {
+      "key": "bookmarks",
+      "label": "书签数据",
+      "available": true,
+      "count": 1,
+      "detail": "1 个书签",
+      "requires": [
+        "database"
+      ],
+      "independent": false
+    },
+    {
+      "key": "layouts",
+      "label": "桌面与移动布局",
+      "available": true,
+      "count": 2,
+      "detail": "桌面 1 项，移动 1 项",
+      "requires": [
+        "database"
+      ],
+      "independent": false
+    },
+    {
+      "key": "icons",
+      "label": "图标文件",
+      "available": false,
+      "count": 0,
+      "detail": "0 个图标文件",
+      "independent": true
+    },
+    {
+      "key": "config",
+      "label": "必要业务配置",
+      "available": true,
+      "count": 3,
+      "detail": "3 个网络探测目标等业务配置",
+      "requires": [
+        "database"
+      ],
+      "independent": false
+    }
+  ],
+  "requested": [
+    "bookmarks",
+    "layouts"
+  ],
+  "selected": [
+    "database",
+    "bookmarks",
+    "layouts"
+  ],
+  "excluded": [
+    {
+      "key": "admin_password",
+      "label": "管理员明文密码",
+      "reason": "数据库只保存 bcrypt 哈希，归档不含明文密码"
+    },
+    {
+      "key": "sessions",
+      "label": "登录会话",
+      "reason": "sessions 与 login_attempts 已在生成快照时删除"
+    },
+    {
+      "key": "session_secret",
+      "label": "会话秘密",
+      "reason": "服务端会话秘密不进入备份归档"
+    },
+    {
+      "key": "webdav_password",
+      "label": "WebDAV 明文密码",
+      "reason": "只保存加密后的配置，归档不含明文密码"
+    },
+    {
+      "key": "webdav_key",
+      "label": "WebDAV 加密密钥",
+      "reason": "密钥位于数据目录，不进入归档"
+    }
+  ],
+  "checks": [
+    {
+      "key": "file",
+      "label": "备份文件",
+      "status": "pass",
+      "detail": "文件存在，大小与记录一致"
+    },
+    {
+      "key": "sha256",
+      "label": "SHA-256",
+      "status": "pass",
+      "detail": "归档整体哈希与记录一致"
+    },
+    {
+      "key": "archive",
+      "label": "TAR/GZIP 结构",
+      "status": "pass",
+      "detail": "压缩流、条目哈希与清单一致"
+    },
+    {
+      "key": "paths",
+      "label": "路径与文件类型",
+      "status": "pass",
+      "detail": "无路径穿越、符号链接、重复或非法文件"
+    },
+    {
+      "key": "database",
+      "label": "SQLite 完整性",
+      "status": "pass",
+      "detail": "PRAGMA integrity_check = ok"
+    },
+    {
+      "key": "required",
+      "label": "必需文件",
+      "status": "pass",
+      "detail": "清单与数据库快照齐全"
+    },
+    {
+      "key": "icons",
+      "label": "图标文件",
+      "status": "pass",
+      "detail": "0 个图标路径合法且与清单一致"
+    },
+    {
+      "key": "compatibility",
+      "label": "版本兼容性",
+      "status": "pass",
+      "detail": "格式与 schema v11 兼容"
+    }
+  ],
+  "message": "检查通过，可确认执行恢复；执行前将自动创建恢复前快照",
+  "inspected_at": "2026-11-29T02:34:12.640697055Z"
+}

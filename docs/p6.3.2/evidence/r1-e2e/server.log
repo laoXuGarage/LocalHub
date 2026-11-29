@@ -1,0 +1,63 @@
+{"time":"2026-11-29T10:34:07.36199888+08:00","level":"INFO","msg":"init 启动","role":"init","service":"localhub","pid":31630,"euid":1234,"egid":1234,"data_dir":"/tmp/p632-r1-data","allowed_root":"/tmp/p632-r1-data","puid":1234,"pgid":1234,"allow_root":false}
+{"time":"2026-11-29T10:34:07.362266151+08:00","level":"INFO","msg":"数据目录校验通过","role":"init","service":"localhub","realpath":"/tmp/p632-r1-data","allowed_root":"/tmp/p632-r1-data"}
+{"time":"2026-11-29T10:34:07.362300327+08:00","level":"INFO","msg":"启动业务进程","role":"init","service":"localhub","exec":"/tmp/localhub-r1","args":"--role=app","puid":1234,"pgid":1234}
+{"time":"2026-11-29T10:34:07.36413721+08:00","level":"INFO","msg":"业务进程已启动","role":"init","service":"localhub","app_pid":31636,"puid":1234,"pgid":1234}
+{"time":"2026-11-29T10:34:07.37233455+08:00","level":"INFO","msg":"app 启动","role":"app","service":"localhub","pid":31636,"uid":1234,"gid":1234,"version":"dev (unknown)","data_realpath":"/tmp/p632-r1-data","tz":"Asia/Shanghai"}
+{"time":"2026-11-29T10:34:07.376756258+08:00","level":"INFO","msg":"数据库就绪","role":"app","service":"localhub","path":"/tmp/p632-r1-data/localhub.db","schema_version":11}
+{"time":"2026-11-29T10:34:07.376986894+08:00","level":"WARN","msg":"管理员已存在，忽略 LOCALHUB_ADMIN_PASSWORD（不会覆盖已有账户）","role":"app","service":"localhub"}
+{"time":"2026-11-29T10:34:07.380189032+08:00","level":"INFO","msg":"中断恢复任务收尾完成","role":"app","service":"localhub"}
+{"time":"2026-11-29T10:34:07.38030814+08:00","level":"INFO","msg":"HTTP 服务监听","role":"app","service":"localhub","addr":"127.0.0.1:18093"}
+{"time":"2026-11-29T10:34:08.380540243+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/health","status":200,"duration":349736}
+{"time":"2026-11-29T10:34:11.655496006+08:00","level":"INFO","msg":"管理员登录成功","role":"app","service":"localhub","username":"admin","ip":"127.0.0.1","session_expires_at":"2026-11-29T22:34:11+08:00"}
+{"time":"2026-11-29T10:34:11.655551717+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/auth/login","status":200,"duration":220794902}
+{"time":"2026-11-29T10:34:11.657609996+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":551377}
+{"time":"2026-11-29T10:34:11.659071906+08:00","level":"INFO","msg":"新增书签","role":"app","service":"localhub","bookmark_id":1,"name":"P632 Smoke Bookmark","actor":"admin"}
+{"time":"2026-11-29T10:34:11.659121825+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/bookmarks","status":201,"duration":555519}
+{"time":"2026-11-29T10:34:11.660355722+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":419004}
+{"time":"2026-11-29T10:34:11.661776387+08:00","level":"INFO","msg":"保存首页布局","role":"app","service":"localhub","desktop":1,"mobile":1,"actor":"admin"}
+{"time":"2026-11-29T10:34:11.661801274+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"PUT","path":"/api/admin/bookmarks/layout","status":200,"duration":682476}
+{"time":"2026-11-29T10:34:11.662665585+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":299071}
+{"time":"2026-11-29T10:34:11.663753585+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":497159}
+{"time":"2026-11-29T10:34:11.665299212+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/run","status":202,"duration":737338}
+{"time":"2026-11-29T10:34:11.666242393+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":293911}
+{"time":"2026-11-29T10:34:11.666857175+08:00","level":"INFO","msg":"开始本地备份","role":"app","service":"localhub","id":"20261129T023411Z-37a5ed1a","trigger":"manual"}
+{"time":"2026-11-29T10:34:11.701526363+08:00","level":"INFO","msg":"本地备份完成","role":"app","service":"localhub","id":"20261129T023411Z-37a5ed1a","size":5120,"icons":0}
+{"time":"2026-11-29T10:34:11.967942414+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/runs","status":200,"duration":631175}
+{"time":"2026-11-29T10:34:11.970613413+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":363162}
+{"time":"2026-11-29T10:34:11.971495387+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":271614}
+{"time":"2026-11-29T10:34:11.972982826+08:00","level":"INFO","msg":"编辑书签","role":"app","service":"localhub","bookmark_id":1,"actor":"admin"}
+{"time":"2026-11-29T10:34:11.97303162+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"PUT","path":"/api/admin/bookmarks/1","status":200,"duration":561326}
+{"time":"2026-11-29T10:34:11.980753873+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore-preview","status":200,"duration":4470433}
+{"time":"2026-11-29T10:34:11.985776136+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore","status":202,"duration":3925479}
+{"time":"2026-11-29T10:34:11.996833432+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023411Z-b3826bbd","status":200,"duration":10120638}
+{"time":"2026-11-29T10:34:12.038454436+08:00","level":"INFO","msg":"本地恢复成功","role":"app","service":"localhub","task":"restore-20261129T023411Z-b3826bbd","run":"20261129T023411Z-37a5ed1a","scope":"all"}
+{"time":"2026-11-29T10:34:12.298343836+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023411Z-b3826bbd","status":200,"duration":363652}
+{"time":"2026-11-29T10:34:12.299808235+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":365655}
+{"time":"2026-11-29T10:34:12.302240268+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":269645}
+{"time":"2026-11-29T10:34:12.303324362+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":315825}
+{"time":"2026-11-29T10:34:12.304548957+08:00","level":"INFO","msg":"编辑书签","role":"app","service":"localhub","bookmark_id":1,"actor":"admin"}
+{"time":"2026-11-29T10:34:12.304577102+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"PUT","path":"/api/admin/bookmarks/1","status":200,"duration":356509}
+{"time":"2026-11-29T10:34:12.311065752+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore-preview","status":200,"duration":3244264}
+{"time":"2026-11-29T10:34:12.315499028+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore","status":202,"duration":3197425}
+{"time":"2026-11-29T10:34:12.325871772+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023412Z-837c9414","status":200,"duration":9393766}
+{"time":"2026-11-29T10:34:12.357268525+08:00","level":"INFO","msg":"本地恢复成功","role":"app","service":"localhub","task":"restore-20261129T023412Z-837c9414","run":"20261129T023411Z-37a5ed1a","scope":"bookmarks_layouts"}
+{"time":"2026-11-29T10:34:12.627278815+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023412Z-837c9414","status":200,"duration":363726}
+{"time":"2026-11-29T10:34:12.628985345+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":374681}
+{"time":"2026-11-29T10:34:12.631544068+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":252688}
+{"time":"2026-11-29T10:34:12.632571173+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":317875}
+{"time":"2026-11-29T10:34:12.633909569+08:00","level":"INFO","msg":"编辑书签","role":"app","service":"localhub","bookmark_id":1,"actor":"admin"}
+{"time":"2026-11-29T10:34:12.633951846+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"PUT","path":"/api/admin/bookmarks/1","status":200,"duration":339048}
+{"time":"2026-11-29T10:34:12.640854059+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore-preview","status":200,"duration":3367583}
+{"time":"2026-11-29T10:34:12.644549637+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/admin/backup/runs/20261129T023411Z-37a5ed1a/restore","status":202,"duration":2793585}
+{"time":"2026-11-29T10:34:12.651680604+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023412Z-8e4a4dd7","status":200,"duration":6174933}
+{"time":"2026-11-29T10:34:12.95316409+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores/restore-20261129T023412Z-8e4a4dd7","status":200,"duration":409072}
+{"time":"2026-11-29T10:34:12.954692375+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":251516}
+{"time":"2026-11-29T10:34:12.956890433+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks/layout","status":200,"duration":228424}
+{"time":"2026-11-29T10:34:12.957579922+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":205507}
+{"time":"2026-11-29T10:34:12.961755496+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/health","status":200,"duration":89470}
+{"time":"2026-11-29T10:34:12.963235138+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/bookmarks","status":200,"duration":769960}
+{"time":"2026-11-29T10:34:12.964324684+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores","status":200,"duration":437690}
+{"time":"2026-11-29T10:34:18.591849332+08:00","level":"INFO","msg":"收到信号，转发给业务进程","role":"init","service":"localhub","signal":"terminated","app_pid":31636}
+{"time":"2026-11-29T10:34:18.592172966+08:00","level":"INFO","msg":"收到信号，开始优雅关闭","role":"app","service":"localhub","signal":"terminated"}
+{"time":"2026-11-29T10:34:18.592293126+08:00","level":"INFO","msg":"HTTP 服务已关闭","role":"app","service":"localhub"}
+{"time":"2026-11-29T10:34:18.599627578+08:00","level":"INFO","msg":"业务进程正常退出","role":"init","service":"localhub","exit_code":0}

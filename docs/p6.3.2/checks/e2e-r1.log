@@ -1,0 +1,20 @@
+login PASS
+before.json written
+after-backup.json written
+backup PASS 20261129T023411Z-37a5ed1a 3983e93ce911293e
+preview-all.json written
+task-all.json written
+after-all.json written
+restore all PASS restore-20261129T023411Z-b3826bbd
+preview-bookmarks-layouts.json written
+task-bookmarks-layouts.json written
+after-selective.json written
+restore bookmarks_layouts PASS restore-20261129T023412Z-837c9414
+preview-rollback.json written
+task-rollback.json written
+after-rollback.json written
+restore failure + rollback PASS restore-20261129T023412Z-8e4a4dd7
+health.json written
+restores.json written
+summary.json written
+health/read/state persistence PASS

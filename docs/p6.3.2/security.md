@@ -57,7 +57,11 @@
 - 恢复期间第二次恢复或手动备份返回冲突。
 - 任务状态持久化到 SQLite，不依赖前端内存。
 - 执行期间重复提交按钮禁用；后端仍以互斥锁和任务状态双重拒绝。
-- 容器重启后任务可查询；本批未新增启动时自动回滚历史未完成任务。
+- 当前代码已经具备启动时中断恢复收尾机制：服务启动时后台扫描所有非终态恢复任务。
+- `validating / snapshotting / ready` 直接 `failed + not_needed`，并明确记录尚未写入。
+- `restoring / verifying / rolling_back` 必须校验恢复前快照，按原始 `selected` 选择性回滚；快照不可用或回滚失败进入 `rollback_failed + rollback_status=failed`，保留现场等待人工抢救。
+- 启动收尾完成前 `restoreMu + dataMu` 一直持有，新的备份、恢复、预览返回 409；收尾不安全时永久保持写锁。
+- 健康检查、书签读取、备份概览、恢复任务查询等只读接口不受影响。
 
 ## 6. 快照保留
 
@@ -65,6 +69,7 @@
 - 普通保留策略只删除 `backups/localhub-backup-*.tar.gz` 与对应 run 记录。
 - 恢复成功、失败回滚后均保留快照。
 - 回滚失败保留快照与工作区，供人工抢救。
+- 启动时发现快照缺失、损坏、SHA 不匹配或无法读取，不伪造回滚成功，任务进入 `rollback_failed`。
 - `TestRestoreSnapshotSurvivesBackupRetention` 验证保留策略清理旧备份后快照仍存在。
 
 ## 7. 范围声明

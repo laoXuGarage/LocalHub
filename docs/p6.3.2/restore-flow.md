@@ -90,9 +90,23 @@
 - 恢复期间第二次恢复/手动备份/预览均返回冲突。
 - 后台任务不依赖 HTTP 连接；关闭页面或刷新不终止任务。
 - 恢复任务状态写入数据库，容器重启后按任务 ID 可查询。
-- 本批未新增“启动时自动回滚历史未完成任务”的机制。
+- 当前代码已经具备启动时中断恢复收尾机制，见下一节。
 
-## 9. 本地真实执行证据
+## 9. 启动时中断恢复收尾
+
+`NewManager` 启动时先在后台持有 `restoreMu + dataMu`，再执行 `recoverInterruptedRestores`：
+
+| 任务状态 | 启动动作 |
+| --- | --- |
+| `idle / validating / snapshotting / ready` | 尚未正式写入：直接 `failed + not_needed`，记录原因；`snapshotting` 的快照标 `failed`，`ready` 快照保持 `ready`。 |
+| `restoring / verifying / rolling_back` | 可能已写入：加载并校验恢复前快照；按任务原始 `selected` 选择性回滚。 |
+| 快照缺失/损坏/SHA 不匹配/不可读 | `rollback_failed + rollback_status=failed`，保留 `restore-snapshots`、`restore-work` 及现场文件。 |
+| 回滚成功 | `failed + rollback_status=success`，保留快照。 |
+| 回滚失败 | `rollback_failed + rollback_status=failed`，保留现场。 |
+
+启动收尾完成前，新的备份、恢复和预览分别返回 `ErrBusy / ErrRestoreConflict / ErrRestoreBusy`。收尾不安全时两把锁永久保持，HTTP 健康检查与只读接口仍可用；不删除未完成任务工作区。
+
+## 10. 本地真实执行证据
 
 - `all`：`restore-20261129T015227Z-24afe63f`，`succeeded`。
 - `bookmarks_layouts`：`restore-20261129T015228Z-c852ec6c`，`succeeded`，配置保持 `p632-selective.local`。

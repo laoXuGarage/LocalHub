@@ -1,0 +1,114 @@
+=== RUN   TestP632R1ProcessHelper
+--- PASS: TestP632R1ProcessHelper (0.00s)
+=== RUN   TestP632R1RealProcessInterrupts
+=== RUN   TestP632R1RealProcessInterrupts/before_snapshot
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=snapshot code=97 日志=P632R1 REAL INTERRUPT at snapshot
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-6c1f5e40 state=validating selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-6c1f5e40
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.065Z level=WARN msg=中断恢复任务未进入写入阶段，已标记失败 task=restore-20261129T024844Z-6c1f5e40 state=validating
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-6c1f5e40 state=failed rollback=not_needed error=服务启动时检测到中断的恢复任务；任务处于 validating，尚未开始正式数据写入，标记失败（无需回滚）
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/during_snapshot
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=snapshot_write code=97 日志=P632R1 REAL INTERRUPT at snapshot_write
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-d970bfba state=snapshotting selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-d970bfba
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.121Z level=WARN msg=中断恢复任务未进入写入阶段，已标记失败 task=restore-20261129T024844Z-d970bfba state=snapshotting
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-d970bfba state=failed rollback=not_needed error=服务启动时检测到中断的恢复任务；任务处于 snapshotting，恢复前快照尚未确认完成，标记失败（无需回滚）
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/after_snapshot_before_write
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=before_restore code=97 日志=P632R1 REAL INTERRUPT at before_restore
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-9f8bb938 state=ready selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-9f8bb938
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.191Z level=WARN msg=中断恢复任务未进入写入阶段，已标记失败 task=restore-20261129T024844Z-9f8bb938 state=ready
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-9f8bb938 state=failed rollback=not_needed error=服务启动时检测到中断的恢复任务；任务处于 ready，快照已就绪但尚未开始正式数据写入，标记失败（无需回滚）
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/transaction_in_progress
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=db_transaction code=97 日志=P632R1 REAL INTERRUPT at db_transaction
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-bf702825 state=restoring selected=[database bookmarks layouts] snapshot=snapshot-restore-20261129T024844Z-bf702825
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.277Z level=WARN msg=中断恢复任务已自动回滚 task=restore-20261129T024844Z-bf702825 state=restoring
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-bf702825 state=failed rollback=success error=服务启动时检测到中断的恢复任务；任务处于 restoring，数据库或图标可能已经写入，已按原始 selected 自动回滚
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/after_commit_before_icons
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-76886f08 state=restoring selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-76886f08
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.370Z level=WARN msg=中断恢复任务已自动回滚 task=restore-20261129T024844Z-76886f08 state=restoring
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-76886f08 state=failed rollback=success error=服务启动时检测到中断的恢复任务；任务处于 restoring，数据库或图标可能已经写入，已按原始 selected 自动回滚
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/icons_swap_in_progress
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=icons_swap code=97 日志=P632R1 REAL INTERRUPT at icons_swap
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-ce277673 state=restoring selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-ce277673
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.465Z level=WARN msg=中断恢复任务已自动回滚 task=restore-20261129T024844Z-ce277673 state=restoring
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-ce277673 state=failed rollback=success error=服务启动时检测到中断的恢复任务；任务处于 restoring，数据库或图标可能已经写入，已按原始 selected 自动回滚
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/before_final_verify
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=verify code=97 日志=P632R1 REAL INTERRUPT at verify
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-c1dac1ae state=verifying selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-c1dac1ae
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.560Z level=WARN msg=中断恢复任务已自动回滚 task=restore-20261129T024844Z-c1dac1ae state=verifying
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-c1dac1ae state=failed rollback=success error=服务启动时检测到中断的恢复任务；任务处于 verifying，数据写入已完成但最终验证未完成，已按原始 selected 自动回滚
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+=== RUN   TestP632R1RealProcessInterrupts/rollback_interrupted
+    restore_recovery_test.go:263: 恢复前基线 fingerprint=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+    restore_recovery_test.go:264: 真实中断子进程已终止 stage=rollback code=97 日志=P632R1 REAL INTERRUPT at rollback
+    restore_recovery_test.go:266: 中断现场 task=restore-20261129T024844Z-0d9d2c93 state=rolling_back selected=[database bookmarks layouts icons config] snapshot=snapshot-restore-20261129T024844Z-0d9d2c93
+    restore_recovery_test.go:270: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.650Z level=WARN msg=中断恢复任务已自动回滚 task=restore-20261129T024844Z-0d9d2c93 state=rolling_back
+        PASS
+    restore_recovery_test.go:278: 启动收尾结果 task=restore-20261129T024844Z-0d9d2c93 state=failed rollback=success error=服务启动时检测到中断的恢复任务；任务处于 rolling_back，上次回滚可能已部分执行，已按原始 selected 自动回滚
+    restore_recovery_test.go:288: 恢复前后指纹一致 baseline=bookmarks=2/40f223aa767b082268b23b9f8a6d6883878d1d8ecf89c64e63377d47cf0ec788 layouts=2/528bcef83dbd12ef689cec18f5095ce337bff5dea82dfbd250f44edfbfd336d1 network=3/7c52ce8ab373ce8e989c3e18b91789da6e0c80f3ed40192dfe1b2b5b0427b5b3 icons=2[icons/1-test.png:837fd9adeda97ff0bc3a52489e6ba9de381a878a8da97ba30d2dcc2d620242bb;icons/2-test.png:5fada6ed26d1bc26735e8c22de454f92667f50897bfa43ab79e9c9aabec5b7d3;] admin=$2a$12$C6UzMDM.H6dfI/f/IKcEe.uN0vJ0m9L6e.7dQpPNrTPn4P4Vq5FyW sessions=1
+--- PASS: TestP632R1RealProcessInterrupts (0.65s)
+    --- PASS: TestP632R1RealProcessInterrupts/before_snapshot (0.06s)
+    --- PASS: TestP632R1RealProcessInterrupts/during_snapshot (0.06s)
+    --- PASS: TestP632R1RealProcessInterrupts/after_snapshot_before_write (0.07s)
+    --- PASS: TestP632R1RealProcessInterrupts/transaction_in_progress (0.09s)
+    --- PASS: TestP632R1RealProcessInterrupts/after_commit_before_icons (0.09s)
+    --- PASS: TestP632R1RealProcessInterrupts/icons_swap_in_progress (0.09s)
+    --- PASS: TestP632R1RealProcessInterrupts/before_final_verify (0.10s)
+    --- PASS: TestP632R1RealProcessInterrupts/rollback_interrupted (0.09s)
+=== RUN   TestP632R1InvalidSnapshotBecomesRollbackFailed
+=== RUN   TestP632R1InvalidSnapshotBecomesRollbackFailed/missing
+    restore_recovery_test.go:355: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+    restore_recovery_test.go:358: 快照损坏场景=missing task=restore-20261129T024844Z-b901e89e state=restoring
+    restore_recovery_test.go:359: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.751Z level=ERROR msg="中断恢复任务快照不可用，进入 rollback_failed" task=restore-20261129T024844Z-b901e89e error="读取快照清单失败：open /tmp/TestP632R1InvalidSnapshotBecomesRollbackFailedmissing411019748/001/restore-snapshots/restore-20261129T024844Z-b901e89e/manifest.json: no such file or directory"
+        time=2026-11-29T02:48:44.751Z level=ERROR msg=中断恢复收尾未安全完成，备份与恢复写入保持锁定 unsafe=true error=""
+        PASS
+    restore_recovery_test.go:367: 快照不可用结果 scenario=missing state=rollback_failed rollback=failed snapshot=failed error=服务启动时检测到中断的恢复任务；恢复前快照不可用：读取快照清单失败：open /tmp/TestP632R1InvalidSnapshotBecomesRollbackFailedmissing411019748/001/restore-snapshots/restore-20261129T024844Z-b901e89e/manifest.json: no such file or directory
+=== RUN   TestP632R1InvalidSnapshotBecomesRollbackFailed/corrupted_database
+    restore_recovery_test.go:355: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+    restore_recovery_test.go:358: 快照损坏场景=corrupted_database task=restore-20261129T024844Z-d52e7573 state=restoring
+    restore_recovery_test.go:359: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.827Z level=ERROR msg="中断恢复任务快照不可用，进入 rollback_failed" task=restore-20261129T024844Z-d52e7573 error=快照数据库哈希不一致
+        time=2026-11-29T02:48:44.827Z level=ERROR msg=中断恢复收尾未安全完成，备份与恢复写入保持锁定 unsafe=true error=""
+        PASS
+    restore_recovery_test.go:367: 快照不可用结果 scenario=corrupted_database state=rollback_failed rollback=failed snapshot=failed error=服务启动时检测到中断的恢复任务；恢复前快照不可用：快照数据库哈希不一致
+=== RUN   TestP632R1InvalidSnapshotBecomesRollbackFailed/manifest_sha_mismatch
+    restore_recovery_test.go:355: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+    restore_recovery_test.go:358: 快照损坏场景=manifest_sha_mismatch task=restore-20261129T024844Z-aff420f2 state=restoring
+    restore_recovery_test.go:359: 真实重启收尾进程已正常退出 code=0 日志=time=2026-11-29T02:48:44.905Z level=ERROR msg="中断恢复任务快照不可用，进入 rollback_failed" task=restore-20261129T024844Z-aff420f2 error=快照数据库哈希不一致
+        time=2026-11-29T02:48:44.905Z level=ERROR msg=中断恢复收尾未安全完成，备份与恢复写入保持锁定 unsafe=true error=""
+        PASS
+    restore_recovery_test.go:367: 快照不可用结果 scenario=manifest_sha_mismatch state=rollback_failed rollback=failed snapshot=failed error=服务启动时检测到中断的恢复任务；恢复前快照不可用：快照数据库哈希不一致
+--- PASS: TestP632R1InvalidSnapshotBecomesRollbackFailed (0.25s)
+    --- PASS: TestP632R1InvalidSnapshotBecomesRollbackFailed/missing (0.10s)
+    --- PASS: TestP632R1InvalidSnapshotBecomesRollbackFailed/corrupted_database (0.08s)
+    --- PASS: TestP632R1InvalidSnapshotBecomesRollbackFailed/manifest_sha_mismatch (0.08s)
+=== RUN   TestP632R1UnsafeStartupKeepsGateAndReads
+    restore_recovery_test.go:389: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+time=2026-11-29T02:48:44.978Z level=ERROR msg="中断恢复任务快照不可用，进入 rollback_failed" task=restore-20261129T024844Z-4863ac24 error="读取快照清单失败：open /tmp/TestP632R1UnsafeStartupKeepsGateAndReads4186745733/001/restore-snapshots/restore-20261129T024844Z-4863ac24/manifest.json: no such file or directory"
+time=2026-11-29T02:48:44.978Z level=ERROR msg=中断恢复收尾未安全完成，备份与恢复写入保持锁定 unsafe=true error=""
+    restore_recovery_test.go:431: 不安全启动收尾完成 wait=startup restore recovery left an unresolved task backup=backup already running preview=restore preview already running restore=backup or restore operation already running task=restore-20261129T024844Z-4863ac24 state=rollback_failed
+--- PASS: TestP632R1UnsafeStartupKeepsGateAndReads (0.07s)
+=== RUN   TestP632R1RecoveryGateRejectsWrites
+    restore_recovery_test.go:436: 真实中断子进程已终止 stage=db_commit code=97 日志=P632R1 REAL INTERRUPT at db_commit
+    restore_recovery_test.go:459: 启动收尾门闩拒绝写入 task=restore-20261129T024845Z-1ddf5903 backup=backup already running preview=restore preview already running restore=backup or restore operation already running
+--- PASS: TestP632R1RecoveryGateRejectsWrites (0.07s)
+PASS
+ok  	github.com/laoXuHome/LocalHub/internal/backup	1.043s

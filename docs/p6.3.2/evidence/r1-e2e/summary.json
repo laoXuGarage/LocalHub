@@ -1,0 +1,11 @@
+{
+  "backup_run": "20261129T023411Z-37a5ed1a",
+  "archive_sha256": "3983e93ce911293efc9f92fd206be2575370e7b5944b72114f0fe6ec5c2ff0d8",
+  "all_task": "restore-20261129T023411Z-b3826bbd",
+  "selective_task": "restore-20261129T023412Z-837c9414",
+  "rollback_task": "restore-20261129T023412Z-8e4a4dd7",
+  "rollback_result": "success",
+  "bookmark_after": "P632 Rollback Anchor",
+  "router_after": "p632-selective.local",
+  "health_status": 200
+}

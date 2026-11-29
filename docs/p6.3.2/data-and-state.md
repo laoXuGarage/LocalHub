@@ -101,7 +101,7 @@ idle
 
 | 路径 | 用途 | 清理 |
 | --- | --- | --- |
-| `<dataDir>/restore-work/<taskID>/` | 解压归档、临时数据库与图标 | 成功或回滚成功后清理；回滚失败保留 |
+| `<dataDir>/restore-work/<taskID>/` | 解压归档、临时数据库与图标 | 正常任务成功或回滚成功后清理；回滚失败保留；启动收尾不主动删除 |
 | `<dataDir>/restore-work/<taskID>-rollback-icons/` | 回滚图标临时副本 | 回滚结束清理 |
 | `<dataDir>/icons/.icons-restore-old-<taskID>-<nanos>` | 旧图标暂存，原子替换 | 替换成功后清理 |
 
@@ -140,3 +140,18 @@ restore_tasks, restore_snapshots
 - 未选中的图标文件按恢复前快照指纹校验，必须完全一致。
 - 管理员密码哈希、会话 token 哈希不恢复、不覆盖。
 - 快照不包含 `sessions`、`login_attempts`、明文密码或会话秘密。
+
+## 9. 启动时中断恢复
+
+服务启动时扫描 `state NOT IN ('succeeded','failed','rollback_failed')` 的任务：
+
+| 中断状态 | 判定 | 结果 |
+| --- | --- | --- |
+| `idle / validating` | 尚未写入 | `failed + not_needed` |
+| `snapshotting` | 快照未确认完成 | `failed + not_needed`；快照标 `failed` |
+| `ready` | 快照已就绪、未写入 | `failed + not_needed`；快照保持 `ready` |
+| `restoring / verifying / rolling_back` | 可能已写数据库或图标 | 校验快照并选择性回滚；成功 `failed + success`，失败 `rollback_failed + failed` |
+| 快照缺失/损坏/SHA 不匹配/不可读 | 无法确认现场 | `rollback_failed + failed`，保留现场 |
+| 未知非终态 | 按可能已写处理 | 校验快照并回滚；无法确认则 `rollback_failed` |
+
+启动收尾使用 `restoreMu + dataMu` 双重锁：完成前拒绝新的备份、恢复和预览；不安全收尾时永久保持写锁。完整矩阵与人工抢救策略见 [`interrupted-recovery.md`](interrupted-recovery.md)。

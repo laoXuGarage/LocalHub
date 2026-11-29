@@ -1,0 +1,13 @@
+{"time":"2026-11-29T10:34:23.710520109+08:00","level":"INFO","msg":"init 启动","role":"init","service":"localhub","pid":31713,"euid":1234,"egid":1234,"data_dir":"/tmp/p632-r1-data","allowed_root":"/tmp/p632-r1-data","puid":1234,"pgid":1234,"allow_root":false}
+{"time":"2026-11-29T10:34:23.710783457+08:00","level":"INFO","msg":"数据目录校验通过","role":"init","service":"localhub","realpath":"/tmp/p632-r1-data","allowed_root":"/tmp/p632-r1-data"}
+{"time":"2026-11-29T10:34:23.710830859+08:00","level":"INFO","msg":"启动业务进程","role":"init","service":"localhub","exec":"/tmp/localhub-r1","args":"--role=app","puid":1234,"pgid":1234}
+{"time":"2026-11-29T10:34:23.712035241+08:00","level":"INFO","msg":"业务进程已启动","role":"init","service":"localhub","app_pid":31718,"puid":1234,"pgid":1234}
+{"time":"2026-11-29T10:34:23.721156799+08:00","level":"INFO","msg":"app 启动","role":"app","service":"localhub","pid":31718,"uid":1234,"gid":1234,"version":"dev (unknown)","data_realpath":"/tmp/p632-r1-data","tz":"Asia/Shanghai"}
+{"time":"2026-11-29T10:34:23.724878595+08:00","level":"INFO","msg":"数据库就绪","role":"app","service":"localhub","path":"/tmp/p632-r1-data/localhub.db","schema_version":11}
+{"time":"2026-11-29T10:34:23.72780317+08:00","level":"INFO","msg":"中断恢复任务收尾完成","role":"app","service":"localhub"}
+{"time":"2026-11-29T10:34:23.727945634+08:00","level":"INFO","msg":"HTTP 服务监听","role":"app","service":"localhub","addr":"127.0.0.1:18093"}
+{"time":"2026-11-29T10:34:24.731251805+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/health","status":200,"duration":258913}
+{"time":"2026-11-29T10:34:27.785747096+08:00","level":"INFO","msg":"管理员登录成功","role":"app","service":"localhub","username":"admin","ip":"127.0.0.1","session_expires_at":"2026-11-29T22:34:27+08:00"}
+{"time":"2026-11-29T10:34:27.785804544+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"POST","path":"/api/auth/login","status":200,"duration":220305344}
+{"time":"2026-11-29T10:34:27.787604011+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/health","status":200,"duration":112603}
+{"time":"2026-11-29T10:34:27.789145497+08:00","level":"INFO","msg":"http 请求","role":"app","service":"localhub","method":"GET","path":"/api/admin/backup/restores","status":200,"duration":931278}

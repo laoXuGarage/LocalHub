@@ -1,0 +1,3 @@
+login PASS
+restart-status.json written
+restart task state persistence PASS 3

@@ -1,0 +1,24 @@
+{
+  "format": "localhub-p632-r1-state-matrix",
+  "functional_commit": "7c8adc60bea2b6ed0621b8613814f848c74a6b31",
+  "code_commit": "22c630b3732dfe912201e8781be2f249946abda1",
+  "wrote_possible": ["restoring", "verifying", "rolling_back", "unknown"],
+  "not_written": ["idle", "validating", "snapshotting", "ready"],
+  "actions": {
+    "not_written": {"task_state": "failed", "rollback_status": "not_needed"},
+    "possible_write_valid_snapshot": {"task_state": "failed", "rollback_status": "success"},
+    "possible_write_bad_snapshot": {"task_state": "rollback_failed", "rollback_status": "failed"},
+    "possible_write_rollback_failure": {"task_state": "rollback_failed", "rollback_status": "failed"}
+  },
+  "snapshot_retention": {
+    "not_written": "keep existing snapshot files; mark creating/failed snapshot as failed; ready stays ready",
+    "valid_rollback": "keep snapshot ready",
+    "bad_snapshot": "keep snapshot and restore-work for manual recovery",
+    "rollback_failure": "keep snapshot and restore-work for manual recovery"
+  },
+  "write_gate": {
+    "during_recovery": ["backup: ErrBusy/409", "preview: ErrRestoreBusy/409", "restore: ErrRestoreConflict/409"],
+    "unsafe_recovery": "restoreMu + dataMu held until manual repair and restart",
+    "read_only": ["/health", "/api/bookmarks", "backup overview", "restore task query"]
+  }
+}
