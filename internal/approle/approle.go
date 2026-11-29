@@ -327,6 +327,7 @@ func (s *server) routes() http.Handler {
 	// 管理员专属：退出、改密、管理员信息。
 	mux.Handle("/api/auth/logout", s.requireAdmin(http.HandlerFunc(s.handleLogout)))
 	mux.Handle("/api/auth/password", s.requireAdmin(http.HandlerFunc(s.handleChangePassword)))
+	mux.Handle("/api/auth/username", s.requireAdmin(http.HandlerFunc(s.handleChangeUsername)))
 	mux.Handle("GET /api/admin/whoami", s.requireAdmin(http.HandlerFunc(s.handleAdminWhoami)))
 
 	// 书签：公开读取按权限过滤；管理操作全部走后端鉴权。

@@ -459,7 +459,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
   const taskLabel = (key: string) => restorePreview?.content.find((item) => item.key === key)?.label || key
 
   return (
-    <div className="sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="sheet-layer compact-sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="account-sheet backup-sheet" role="dialog" aria-modal="true" aria-labelledby="backup-title">
         <div className="sheet-handle" aria-hidden="true" />
         <header className="sheet-head">

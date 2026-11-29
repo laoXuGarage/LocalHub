@@ -346,7 +346,7 @@ export function NetworkSheet({ mode, isAdmin, autoPhase, autoResult, onRecheck, 
   const running = starting || run?.status === 'running'
 
   return (
-    <div className="sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="sheet-layer compact-sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="account-sheet network-sheet" role="dialog" aria-modal="true" aria-labelledby="network-title">
         <div className="sheet-handle" aria-hidden="true" />
         <header className="sheet-head">

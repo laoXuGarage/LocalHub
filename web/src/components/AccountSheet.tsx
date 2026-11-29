@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { changePassword, login, logout, APIError } from '../api'
+import { changePassword, changeUsername, login, logout, APIError } from '../api'
 import { explainError } from '../errors'
 import type { AuthStatus, Role } from '../types'
 import { CloseIcon, KeyIcon, LogoutIcon, ShieldIcon, UserIcon } from './Icons'
@@ -90,6 +90,25 @@ export function AccountSheet({
     }
   }
 
+  async function submitUsername(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await changeUsername(String(data.get('username_current_password') || ''), String(data.get('new_username') || ''))
+      form.reset()
+      setNotice('账号已修改，其他设备需重新登录')
+      onRefresh('账号已修改')
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function doLogout() {
     setBusy(true)
     setError('')
@@ -136,6 +155,33 @@ export function AccountSheet({
               <span className="role-chip">ADMIN</span>
             </div>
 
+            <form className="account-form" onSubmit={submitUsername}>
+              <div className="form-heading">
+                <UserIcon size={17} />
+                <span>修改账号</span>
+              </div>
+              <label>
+                当前密码
+                <input name="username_current_password" type="password" autoComplete="current-password" required disabled={busy} />
+              </label>
+              <label>
+                新账号 <small>1–64 字节，不能包含空白字符</small>
+                <input
+                  name="new_username"
+                  type="text"
+                  autoComplete="username"
+                  defaultValue={auth?.username || 'admin'}
+                  minLength={1}
+                  maxLength={64}
+                  required
+                  disabled={busy}
+                />
+              </label>
+              <button type="submit" className="quiet-button" disabled={busy}>
+                {busy ? '处理中…' : '保存新账号'}
+              </button>
+            </form>
+
             <form className="account-form" onSubmit={submitPassword}>
               <div className="form-heading">
                 <KeyIcon size={17} />
@@ -176,7 +222,7 @@ export function AccountSheet({
             {needsSetup ? (
               <div className="setup-note">
                 <strong>管理员尚未初始化</strong>
-                <p>请设置 `LOCALHUB_ADMIN_PASSWORD`（12–72 字节）后重启容器，再返回此面板登录。</p>
+                <p>请设置 `LOCALHUB_ADMIN_PASSWORD`（默认 admin，或 12–72 字节口令）后重启容器，再返回此面板登录。</p>
               </div>
             ) : (
               <form className="account-form" onSubmit={submitLogin}>

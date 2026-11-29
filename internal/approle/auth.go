@@ -379,6 +379,64 @@ func (s *server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "revoked_other_sessions": n})
 }
 
+// handleChangeUsername 管理员接口：校验当前口令后更新登录名，并吊销其他会话。
+func (s *server) handleChangeUsername(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "只支持 POST")
+		return
+	}
+	sess := sessionFrom(r.Context())
+	if sess == nil {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "需要管理员登录")
+		return
+	}
+	var req struct {
+		CurrentPassword string `json:"current_password"`
+		NewUsername     string `json:"new_username"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	admin, err := s.auth.store.GetByID(r.Context(), sess.AdminID)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "账户不存在")
+		return
+	}
+	if !auth.ComparePassword(admin.PasswordHash, req.CurrentPassword) {
+		s.log.Warn("修改账号失败：当前口令错误", slog.String("username", admin.Username), slog.String("ip", s.clientIP(r)))
+		writeError(w, http.StatusForbidden, "invalid_current_password", "当前密码不正确")
+		return
+	}
+	username, err := auth.NormalizeUsername(req.NewUsername)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_username", err.Error())
+		return
+	}
+	if username == admin.Username {
+		writeError(w, http.StatusBadRequest, "same_username", "新账号不能与当前账号相同")
+		return
+	}
+	now := time.Now()
+	if err := s.auth.store.UpdateUsername(r.Context(), admin.ID, username, now); err != nil {
+		s.log.Error("更新账号失败", slog.String("error", err.Error()))
+		writeError(w, http.StatusInternalServerError, "username_update_failed", "更新账号失败")
+		return
+	}
+	var keep string
+	if c, err := r.Cookie(sessionCookie); err == nil {
+		keep = c.Value
+	}
+	n, _ := s.auth.sessions.RevokeOthers(r.Context(), admin.ID, keep, now)
+	s.log.Info("管理员修改账号",
+		slog.String("username", admin.Username),
+		slog.String("new_username", username),
+		slog.String("ip", s.clientIP(r)),
+		slog.Int64("revoked_other_sessions", n),
+	)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "username": username, "revoked_other_sessions": n})
+}
+
 // handleAdminWhoami 管理员专属接口，用于验证后端权限边界。
 func (s *server) handleAdminWhoami(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/api/admin/whoami" {

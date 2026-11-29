@@ -294,6 +294,40 @@ func TestChangePasswordRevokesOthers(t *testing.T) {
 	}
 }
 
+func TestChangeUsernameFlow(t *testing.T) {
+	s, ts := newTestServer(t, nil)
+	bootstrap(t, s, "Adm1nPassw0rd!2026")
+
+	login := do(t, ts, "POST", "/api/auth/login", `{"username":"admin","password":"Adm1nPassw0rd!2026"}`, "", nil)
+	if login.code != 200 {
+		t.Fatalf("登录失败：%d %s", login.code, login.body)
+	}
+	if r := do(t, ts, "POST", "/api/auth/username", `{"current_password":"wrong","new_username":"laoxu"}`, login.cookie, nil); r.code != http.StatusForbidden {
+		t.Fatalf("当前口令错误应 403，got %d", r.code)
+	}
+	if r := do(t, ts, "POST", "/api/auth/username", `{"current_password":"Adm1nPassw0rd!2026","new_username":"a b"}`, login.cookie, nil); r.code != http.StatusBadRequest {
+		t.Fatalf("非法账号应 400，got %d body=%s", r.code, r.body)
+	}
+	r := do(t, ts, "POST", "/api/auth/username", `{"current_password":"Adm1nPassw0rd!2026","new_username":"laoxu"}`, login.cookie, nil)
+	if r.code != 200 {
+		t.Fatalf("修改账号应成功，got %d body=%s", r.code, r.body)
+	}
+	if m := r.json(t); m["username"] != "laoxu" {
+		t.Fatalf("返回账号错误：%v", m)
+	}
+	if rr := do(t, ts, "GET", "/api/auth/status", "", login.cookie, nil); rr.code != 200 {
+		t.Fatalf("读取登录状态失败：%d", rr.code)
+	} else if m := rr.json(t); m["username"] != "laoxu" {
+		t.Fatalf("会话未显示新账号：%v", m)
+	}
+	if rr := do(t, ts, "POST", "/api/auth/login", `{"username":"admin","password":"Adm1nPassw0rd!2026"}`, "", nil); rr.code != http.StatusUnauthorized {
+		t.Fatalf("旧账号应无法登录，got %d", rr.code)
+	}
+	if rr := do(t, ts, "POST", "/api/auth/login", `{"username":"laoxu","password":"Adm1nPassw0rd!2026"}`, "", nil); rr.code != 200 {
+		t.Fatalf("新账号应可登录，got %d body=%s", rr.code, rr.body)
+	}
+}
+
 func TestPasswordNotStoredInPlaintext(t *testing.T) {
 	s, _ := newTestServer(t, nil)
 	plain := "Adm1nPassw0rd!2026"

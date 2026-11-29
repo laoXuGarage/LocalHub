@@ -6495,3 +6495,46 @@ img {
     width: 100%;
   }
 }
+
+
+/* ============ 顶栏入口与紧凑面板圆角 ============ */
+
+.project-link {
+  text-decoration: none;
+}
+
+.action-divider {
+  width: 1px;
+  height: 24px;
+  flex: 0 0 auto;
+  background: var(--border);
+  opacity: 0.8;
+}
+
+.account-form .quiet-button {
+  margin-top: 4px;
+}
+
+.sheet-layer.compact-sheet-layer .docker-sheet,
+.sheet-layer.compact-sheet-layer .network-sheet,
+.sheet-layer.compact-sheet-layer .backup-sheet {
+  border: 1px solid var(--border-strong);
+  border-radius: 28px;
+}
+
+@media (max-width: 900px) {
+  .page-actions .action-divider,
+  .page-actions .project-link,
+  .page-actions .settings-entry {
+    display: none;
+  }
+
+  .sheet-layer.compact-sheet-layer {
+    align-items: center;
+    padding: 16px;
+  }
+
+  .sheet-layer.compact-sheet-layer .backup-sheet {
+    max-height: calc(100dvh - 32px);
+  }
+}

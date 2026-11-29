@@ -143,7 +143,7 @@ export function DockerSheet({ isAdmin, onClose }: Props) {
   const noData = !list && !status
 
   return (
-    <div className="sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="sheet-layer compact-sheet-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="account-sheet docker-sheet" role="dialog" aria-modal="true" aria-labelledby="docker-title">
         <div className="sheet-handle" aria-hidden="true" />
         <header className="sheet-head">

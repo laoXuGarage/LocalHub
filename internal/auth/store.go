@@ -109,6 +109,17 @@ func (s *Store) UpdatePassword(ctx context.Context, id int64, hash string, now t
 	return nil
 }
 
+// UpdateUsername 更新管理员登录名。
+func (s *Store) UpdateUsername(ctx context.Context, id int64, username string, now time.Time) error {
+	_, err := s.DB.SQL.ExecContext(ctx,
+		`UPDATE admin_users SET username = ?, updated_at = ? WHERE id = ?`,
+		username, nowText(now), id)
+	if err != nil {
+		return fmt.Errorf("更新账号失败：%w", err)
+	}
+	return nil
+}
+
 // NormalizeUsername 统一用户名格式（去空格、长度校验）。
 func NormalizeUsername(s string) (string, error) {
 	s = strings.TrimSpace(s)

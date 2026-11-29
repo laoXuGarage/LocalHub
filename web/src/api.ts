@@ -99,6 +99,13 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   })
 }
 
+export function changeUsername(currentPassword: string, newUsername: string): Promise<Record<string, unknown>> {
+  return postJSON('/api/auth/username', {
+    current_password: currentPassword,
+    new_username: newUsername,
+  })
+}
+
 export function createBookmark(input: BookmarkInput): Promise<Bookmark> {
   return postJSON<Bookmark>('/api/admin/bookmarks', input)
 }

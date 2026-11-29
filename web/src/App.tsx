@@ -29,7 +29,6 @@ import {
 import { AUTO_CACHE_TTL_MS, createAutoDetector } from './autodetect'
 import { BookmarkCard } from './components/BookmarkCard'
 import { AccountSheet } from './components/AccountSheet'
-import { ThemeSwitcher } from './components/ThemeSwitcher'
 import { Toast, type ToastMessage, type ToastTone } from './components/Toast'
 import { BookmarkDrawer } from './components/BookmarkDrawer'
 import { ConfirmDialog, type ConfirmRequest } from './components/ConfirmDialog'
@@ -55,6 +54,7 @@ import {
 import {
   ArchiveIcon,
   BrandMark,
+  GithubIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   FolderIcon,
@@ -72,11 +72,12 @@ import {
 type LoadState = 'loading' | 'ready' | 'error'
 type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: number[] }
 
+const PROJECT_URL = 'https://github.com/laoXuHome/LocalHub'
+
 const navItems = [
   { id: 'home', label: '首页', icon: HomeIcon },
   { id: 'services', label: '服务', icon: ServerIcon },
   { id: 'backup', label: '备份', icon: ArchiveIcon },
-  { id: 'settings', label: '设置', icon: SettingsIcon },
 ] as const
 
 const mobileNavItems = navItems
@@ -671,7 +672,6 @@ export default function App() {
                 onClick={() => {
                   if (item.id === 'services') openDocker()
                   else if (item.id === 'backup') openBackup()
-                  else if (item.id === 'settings') openSettings()
                 }}
               >
                 <Icon size={19} />
@@ -692,11 +692,6 @@ export default function App() {
             </span>
             <ChevronRightIcon size={15} />
           </button>
-
-          <div className="foot-theme">
-            <span className="foot-label">外观</span>
-            <ThemeSwitcher mode={themeMode} onChange={changeTheme} compact={collapsed} />
-          </div>
         </div>
       </aside>
 
@@ -721,7 +716,19 @@ export default function App() {
               <strong>{networkEntry.label}</strong>
             </button>
           )}
-          <ThemeSwitcher mode={themeMode} onChange={changeTheme} compact />
+          <a
+            className="icon-button project-link"
+            href={PROJECT_URL}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="打开 LocalHub GitHub 项目"
+            title="GitHub · laoXuHome/LocalHub"
+          >
+            <GithubIcon size={18} />
+          </a>
+          <button type="button" className="icon-button" onClick={openSettings} aria-label="打开系统设置" title="系统设置">
+            <SettingsIcon size={18} />
+          </button>
           <button type="button" className="avatar avatar-button" onClick={openAccount} aria-label="打开账户面板">
             {avatarText(auth, currentRole)}
           </button>
@@ -766,6 +773,20 @@ export default function App() {
                   编辑首页
                 </button>
               )}
+              <span className="action-divider" aria-hidden="true" />
+              <a
+                className="icon-button project-link"
+                href={PROJECT_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="打开 LocalHub GitHub 项目"
+                title="GitHub · laoXuHome/LocalHub"
+              >
+                <GithubIcon size={18} />
+              </a>
+              <button type="button" className="icon-button settings-entry" onClick={openSettings} aria-label="打开系统设置" title="系统设置">
+                <SettingsIcon size={18} />
+              </button>
               {loadState === 'error' && (
                 <button type="button" className="icon-button" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
                   <RefreshIcon size={18} />
@@ -877,7 +898,6 @@ export default function App() {
               onClick={() => {
                 if (item.id === 'services') openDocker()
                 else if (item.id === 'backup') openBackup()
-                else if (item.id === 'settings') openSettings()
               }}
             >
               <Icon size={22} />
