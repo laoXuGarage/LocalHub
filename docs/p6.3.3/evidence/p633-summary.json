@@ -1,0 +1,17 @@
+{
+  "backup_run": "20261129T034830Z-9f2ae367",
+  "empty_icon_run": "20261129T033031Z-cc1b22fa",
+  "scopes": [
+    "all",
+    "bookmarks_layouts",
+    "config",
+    "icons"
+  ],
+  "restore_tasks": [
+    "restore-20261129T034830Z-0f38d1e7",
+    "restore-20261129T034831Z-31545c18",
+    "restore-20261129T034831Z-d900433a"
+  ],
+  "archive_sha256": "d66a9c1ee38e7a83b1b87f3df82057e6adf209f13e7915a78c2409abdb32f866",
+  "task_count": 13
+}

@@ -1,0 +1,10 @@
+{
+  "list": {
+    "error": "unauthorized",
+    "message": "需要管理员登录"
+  },
+  "preview": {
+    "error": "unauthorized",
+    "message": "需要管理员登录"
+  }
+}
