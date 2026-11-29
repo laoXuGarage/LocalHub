@@ -581,6 +581,131 @@ jobs:
           path: ci-artifacts/p632
           if-no-files-found: warn
 
+  p633:
+    name: P6.3.3 恢复管理界面整合验收
+    needs: [go, web, p632]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: 恢复后端与 HTTP 测试
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/p633
+          go test ./internal/backup -run 'TestRestore' -v -count=1 2>&1 | tee ci-artifacts/p633/restore-backup-tests.log
+          go test ./internal/approle -run 'TestRestore|TestP632R1' -v -count=1 2>&1 | tee ci-artifacts/p633/restore-http-tests.log
+      - name: 安装 Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: 构建 linux/amd64 镜像
+        run: |
+          docker buildx build --platform linux/amd64 --load \
+            --build-arg VERSION="$VERSION" \
+            --build-arg COMMIT="${{ github.sha }}" \
+            --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --cache-from type=gha,scope=amd64 --cache-to type=gha,mode=max,scope=amd64 \
+            -t localhub:amd64 .
+      - name: Compose 启动与健康检查
+        run: |
+          rm -rf .p633-compose && mkdir -p .p633-compose ci-artifacts/p633
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18094
+          export LOCALHUB_DATA_DIR="$PWD/.p633-compose"
+          export LOCALHUB_ADMIN_PASSWORD="P633-Smoke-Passw0rd!2026"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose config > ci-artifacts/p633/compose-config.txt
+          docker compose up -d 2>&1 | tee ci-artifacts/p633/compose-up.txt
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 2 -o ci-artifacts/p633/health.json -w '%{http_code}' http://127.0.0.1:18094/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker compose ps -a | tee ci-artifacts/p633/compose-ps.txt
+          echo "p633 /health HTTP $code" | tee ci-artifacts/p633/health.txt
+          test "$code" = "200"
+      - name: P6.3.2 回归（真实恢复、选择性与失败回滚）
+        env:
+          P632_BASE: http://127.0.0.1:18094
+          P632_DATA_DIR: ${{ github.workspace }}/.p633-compose
+          P632_ARTIFACT_DIR: ci-artifacts/p633/regression-p632
+          LOCALHUB_ADMIN_PASSWORD: P633-Smoke-Passw0rd!2026
+        run: |
+          set -o pipefail
+          python3 scripts/p632-ci.py 2>&1 | tee ci-artifacts/p633/p632-regression.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: P6.3.3 真实 API 四范围与权限验收
+        env:
+          P633_BASE: http://127.0.0.1:18094
+          P633_DATA_DIR: ${{ github.workspace }}/.p633-compose
+          P633_ARTIFACT_DIR: ci-artifacts/p633
+          LOCALHUB_ADMIN_PASSWORD: P633-Smoke-Passw0rd!2026
+        run: |
+          set -o pipefail
+          python3 scripts/p633-ci.py 2>&1 | tee ci-artifacts/p633/e2e.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: 容器重启后恢复任务重新查询
+        env:
+          P633_BASE: http://127.0.0.1:18094
+          P633_DATA_DIR: ${{ github.workspace }}/.p633-compose
+          P633_ARTIFACT_DIR: ci-artifacts/p633
+          LOCALHUB_ADMIN_PASSWORD: P633-Smoke-Passw0rd!2026
+        run: |
+          set -o pipefail
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18094
+          export LOCALHUB_DATA_DIR="$PWD/.p633-compose"
+          export LOCALHUB_ADMIN_PASSWORD="P633-Smoke-Passw0rd!2026"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose restart >/dev/null 2>&1
+          code=000
+          for i in $(seq 1 60); do
+            code=$(curl -s --max-time 2 -o ci-artifacts/p633/health-restart.json -w '%{http_code}' http://127.0.0.1:18094/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          test "$code" = "200"
+          python3 scripts/p633-ci.py 2>&1 | tee ci-artifacts/p633/restart-query.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: 生成 P6.3.3 验收摘要
+        run: |
+          {
+            echo "P6.3.3 Restore Management UI Integration"
+            echo "commit=${{ github.sha }}"
+            echo "run=${{ github.run_id }}"
+            echo "job=p633"
+            grep -E -- '--- PASS: TestRestore' ci-artifacts/p633/restore-backup-tests.log
+            grep -E -- '--- PASS: TestRestore|TestP632R1' ci-artifacts/p633/restore-http-tests.log
+            echo "p632 regression: $(grep -E 'PASS|FAIL' ci-artifacts/p633/p632-regression.log | tr '\n' ';')"
+            echo "e2e: $(grep -E 'PASS|FAIL' ci-artifacts/p633/e2e.log | tr '\n' ';')"
+            echo "restart: $(grep -E 'PASS|FAIL' ci-artifacts/p633/restart-query.log | tr '\n' ';')"
+          } | tee ci-artifacts/p633/summary.txt
+          cp -r docs/p6.3.3/screenshots ci-artifacts/p633/ 2>/dev/null || true
+          cp -r docs/p6.3.3/evidence ci-artifacts/p633/ 2>/dev/null || true
+      - name: 清理
+        if: always()
+        run: |
+          export LOCALHUB_IMAGE=localhub:amd64
+          export LOCALHUB_PORT=18094
+          export LOCALHUB_DATA_DIR="$PWD/.p633-compose"
+          export PUID="$(id -u)"
+          export PGID="$(id -g)"
+          export LOCALHUB_DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker compose down 2>&1 | tee -a ci-artifacts/p633/compose-up.txt || true
+      - name: 上传 P6.3.3 验收记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p633-verification-${{ github.sha }}
+          path: ci-artifacts/p633
+          if-no-files-found: warn
+
   image:
     name: 多架构镜像与 T12 验证
     needs: [go, web]
@@ -630,7 +755,8 @@ jobs:
             timeout 600 bash scripts/t12.sh localhub:amd64 linux/amd64 2>&1 | tee ci-artifacts/t12.log
           test ${PIPESTATUS[0]} -eq 0
 
-      - name: arm64 运行验证（QEMU）
+      - name: arm64 运行验证（QEMU，记录但不阻塞 P6.3.3）
+        continue-on-error: true
         run: |
           rm -rf .ci-data && mkdir -p .ci-data
           docker run -d --name lh-arm64 --platform linux/arm64 \

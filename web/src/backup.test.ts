@@ -53,10 +53,10 @@ describe('P6.3.1 restore preview presentation', () => {
   it('labels all preview states without presenting failure as corruption', () => {
     expect(restoreStateLabel('idle')).toBe('未选择备份')
     expect(restoreStateLabel('inspecting')).toBe('检查中')
-    expect(restoreStateLabel('ready')).toBe('可以确认')
+    expect(restoreStateLabel('ready')).toBe('可恢复')
     expect(restoreStateLabel('incompatible')).toBe('版本不兼容')
     expect(restoreStateLabel('corrupted')).toBe('备份损坏')
-    expect(restoreStateLabel('failed')).toBe('检查异常')
+    expect(restoreStateLabel('failed')).toBe('检查失败')
   })
 
   it('maps tones and compatibility labels', () => {
@@ -109,8 +109,11 @@ import {
   isRestoreTaskTerminal,
   restoreRollbackLabel,
   restoreStepLabel,
+  restoreTaskResultTitle,
+  restoreTaskStateDescription,
   restoreTaskStateLabel,
   restoreTaskStateTone,
+  restoreTaskNeedsRescue,
 } from './backup'
 
 describe('P6.3.2 restore execution presentation', () => {
@@ -143,5 +146,34 @@ describe('P6.3.2 restore execution presentation', () => {
     expect(restoreRollbackLabel('not_needed')).toBe('无需回滚')
     expect(restoreRollbackLabel('success')).toBe('已自动回滚')
     expect(restoreRollbackLabel('failed')).toBe('回滚失败')
+  })
+})
+
+
+describe('P6.3.3 restore management presentation', () => {
+  it('describes every running and terminal restore state', () => {
+    expect(restoreTaskStateDescription({ state: 'validating' })).toContain('尚未写入业务数据')
+    expect(restoreTaskStateDescription({ state: 'snapshotting' })).toContain('快照未完成')
+    expect(restoreTaskStateDescription({ state: 'ready' })).toContain('尚未开始正式写入')
+    expect(restoreTaskStateDescription({ state: 'restoring' })).toContain('可能已经修改业务数据')
+    expect(restoreTaskStateDescription({ state: 'verifying' })).toContain('表指纹')
+    expect(restoreTaskStateDescription({ state: 'rolling_back' })).toContain('回滚')
+    expect(restoreTaskStateDescription({ state: 'succeeded' })).toContain('恢复前快照已保留')
+    expect(restoreTaskStateDescription({ state: 'rollback_failed' })).toContain('人工抢救')
+  })
+
+  it('distinguishes failed without writes from failed with successful rollback', () => {
+    expect(restoreTaskResultTitle({ state: 'failed', rollback_status: 'not_needed' })).toBe('恢复失败，未写入业务数据')
+    expect(restoreTaskResultTitle({ state: 'failed', rollback_status: 'success' })).toBe('恢复失败，已自动回滚')
+    expect(restoreTaskResultTitle({ state: 'rollback_failed', rollback_status: 'failed' })).toBe('严重：恢复失败且回滚失败')
+    expect(restoreTaskStateDescription({ state: 'failed', rollback_status: 'not_needed' })).toContain('没有修改业务数据')
+    expect(restoreTaskStateDescription({ state: 'failed', rollback_status: 'success' })).toContain('已回到恢复前状态')
+    expect(restoreTaskNeedsRescue({ state: 'rollback_failed' })).toBe(true)
+    expect(restoreTaskNeedsRescue({ state: 'failed' })).toBe(false)
+  })
+
+  it('shows in-flight states as running rather than success', () => {
+    expect(restoreTaskResultTitle({ state: 'verifying' })).toBe('任务执行中：完整性检查')
+    expect(restoreTaskStateDescription({ state: 'ready' })).not.toContain('恢复成功')
   })
 })

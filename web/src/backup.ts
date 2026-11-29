@@ -8,6 +8,7 @@ import type {
   RestoreContent,
   RestoreScope,
   RestoreState,
+  RestoreTask,
   RestoreTaskState,
   RestoreRollbackStatus,
   WebDAVState,
@@ -184,13 +185,13 @@ export function restoreStateLabel(state?: RestoreState): string {
     case 'inspecting':
       return '检查中'
     case 'ready':
-      return '可以确认'
+      return '可恢复'
     case 'incompatible':
       return '版本不兼容'
     case 'corrupted':
       return '备份损坏'
     case 'failed':
-      return '检查异常'
+      return '检查失败'
     default:
       return '未选择备份'
   }
@@ -345,4 +346,62 @@ export function restoreRollbackLabel(status?: RestoreRollbackStatus): string {
 
 export function isRestoreTaskTerminal(state?: RestoreTaskState): boolean {
   return state === 'succeeded' || state === 'failed' || state === 'rollback_failed'
+}
+
+export type RestoreTaskOutcome = Pick<RestoreTask, 'state'> & { rollback_status?: RestoreRollbackStatus }
+
+// P6.3.3 恢复任务结果文案。failed 必须区分“未写入、无需回滚”和“已回滚”，
+// rollback_failed 必须作为严重异常展示，不能复用普通失败文案。
+export function restoreTaskResultTitle(task?: RestoreTaskOutcome): string {
+  if (!task) return '等待开始'
+  switch (task.state) {
+    case 'succeeded':
+      return '恢复成功'
+    case 'failed':
+      if (task.rollback_status === 'success') return '恢复失败，已自动回滚'
+      if (task.rollback_status === 'not_needed') return '恢复失败，未写入业务数据'
+      if (task.rollback_status === 'failed') return '恢复失败，回滚未完成'
+      return '恢复失败'
+    case 'rollback_failed':
+      return '严重：恢复失败且回滚失败'
+    default:
+      return `任务执行中：${restoreTaskStateLabel(task.state)}`
+  }
+}
+
+export function restoreTaskStateDescription(task?: RestoreTaskOutcome): string {
+  if (!task) return '等待选择备份版本并完成恢复校验。'
+  switch (task.state) {
+    case 'validating':
+      return '正在校验备份完整性、版本兼容性、恢复范围与依赖；尚未写入业务数据。'
+    case 'snapshotting':
+      return '正在创建恢复前快照；快照未完成并通过校验前，不会开始正式写入。'
+    case 'ready':
+      return '恢复前快照已就绪，任务尚未开始正式写入；后台将继续执行恢复。'
+    case 'restoring':
+      return '正在选择性写入 SQLite 业务表或替换图标目录；此时可能已经修改业务数据。'
+    case 'verifying':
+      return '数据写入已完成，正在校验数据库完整性、表指纹、图标目录与书签引用。'
+    case 'rolling_back':
+      return '恢复执行失败，正在使用恢复前快照回滚；请等待回滚结果，不要重复提交。'
+    case 'succeeded':
+      return '所选内容已写入，并通过数据库完整性、表指纹、图标引用与原始备份校验；恢复前快照已保留。'
+    case 'failed':
+      if (task.rollback_status === 'success') {
+        return '恢复未成功，但恢复前快照已成功回滚；当前业务数据已回到恢复前状态，未选择的数据保持原样。'
+      }
+      if (task.rollback_status === 'not_needed') {
+        return '任务在正式写入前失败，本次没有修改业务数据，因此无需回滚；可检查失败原因后重新创建恢复任务。'
+      }
+      return '恢复未成功，回滚状态未确认；请核对任务错误、恢复前快照与恢复工作区，不要当作普通失败处理。'
+    case 'rollback_failed':
+      return '严重异常：恢复失败且自动回滚未完成。恢复前快照与恢复工作区必须保留，用于人工抢救；不得重复启动恢复覆盖现场。'
+    default:
+      return '等待后台执行恢复任务。'
+  }
+}
+
+// 恢复任务是否需要在界面上强调“保留现场”。用于统一 danger 语义。
+export function restoreTaskNeedsRescue(task?: Pick<RestoreTask, 'state'>): boolean {
+  return task?.state === 'rollback_failed'
 }

@@ -27,6 +27,9 @@ import {
   restoreStateLabel,
   restoreStateTone,
   restoreStepLabel,
+  restoreTaskNeedsRescue,
+  restoreTaskResultTitle,
+  restoreTaskStateDescription,
   restoreTaskStateLabel,
   restoreTaskStateTone,
   remoteStatusLabel,
@@ -307,6 +310,10 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
 
   async function startNow() {
     if (starting || running) return
+    if (restoreTask && !isRestoreTaskTerminal(restoreTask.state)) {
+      setError('恢复任务执行中，暂不能启动新的备份')
+      return
+    }
     setStarting(true)
     setError('')
     setNote('')
@@ -400,6 +407,10 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
 
   async function inspectRestore(runId: string, scope: RestoreScope = 'all') {
     if (restoreBusy) return
+    if (restoreTask && !isRestoreTaskTerminal(restoreTask.state)) {
+      setRestoreError('恢复任务执行中，结束后才能检查新的恢复')
+      return
+    }
     setRestoreRunID(runId)
     setRestoreScope(scope)
     setRestorePreview(null)
@@ -523,7 +534,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                 <button ref={firstButton} type="button" className="ghost-button" onClick={() => void refresh()} disabled={loading || saving}>
                   <RefreshIcon size={15} /> {loading ? '刷新中…' : '刷新'}
                 </button>
-                <button type="button" className="primary-button backup-run-button" onClick={() => void startNow()} disabled={starting || Boolean(running)}>
+                <button type="button" className="primary-button backup-run-button" onClick={() => void startNow()} disabled={starting || Boolean(running) || restoreActive}>
                   {starting ? '提交中…' : '立即备份'}
                 </button>
               </div>
@@ -646,6 +657,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                             <div className="backup-run-main">
                               <strong>{run.status === 'success' ? formatBackupBytes(run.size_bytes) : backupStatusLabel(run.status)}</strong>
                               <span>{backupTriggerLabel(run.trigger)} · {formatBackupTime(run.finished_at || run.started_at)}</span>
+                              <small className="backup-run-id">版本 {run.id}</small>
                               {run.status === 'success' && (
                                 <div className="backup-run-remote">
                                   <span className="backup-remote-badge" data-tone={remoteStatusTone(run.remote_status)}>
@@ -677,9 +689,9 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                                   type="button"
                                   className="ghost-button backup-restore-button"
                                   onClick={() => void inspectRestore(run.id)}
-                                  disabled={restoreBusy}
+                                  disabled={restoreBusy || restoreActive}
                                 >
-                                  {restoreBusy && restoreRunID === run.id ? '检查中…' : '恢复预览'}
+                                  {restoreBusy && restoreRunID === run.id ? '检查中…' : '恢复'}
                                 </button>
                               )}
                               {run.status === 'success' && <small>{run.schema_version ? `schema v${run.schema_version}` : run.id}</small>}
@@ -700,8 +712,8 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
               <section className="backup-panel backup-restore-panel" aria-labelledby="backup-restore-title" aria-busy={restoreBusy}>
                 <div className="backup-panel-head backup-restore-head">
                   <div>
-                    <span className="eyebrow">RESTORE CHECK</span>
-                    <h3 id="backup-restore-title">恢复预览</h3>
+                    <span className="eyebrow">RESTORE MANAGEMENT</span>
+                    <h3 id="backup-restore-title">恢复校验与执行</h3>
                     <small className="backup-restore-version">{restoreRunID}</small>
                   </div>
                   <div className="backup-restore-head-side">
@@ -847,7 +859,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                                   name="restore-scope"
                                   value={scope}
                                   checked={restoreScope === scope}
-                                  disabled={disabled || restoreBusy}
+                                  disabled={disabled || restoreBusy || restoreActive}
                                   onChange={() => void inspectRestore(restoreRunID, scope)}
                                 />
                                 <span>{restoreScopeLabel(scope)}</span>
@@ -1002,6 +1014,36 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                   </div>
                 </div>
 
+                {restoreTasks.length > 1 && (
+                  <div className="backup-restore-tasks" aria-label="最近恢复任务">
+                    {restoreTasks.map((item) => {
+                      const itemTone = restoreTaskStateTone(item.state)
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="backup-restore-task-item"
+                          data-active={item.id === restoreTask.id}
+                          data-tone={itemTone}
+                          aria-pressed={item.id === restoreTask.id}
+                          disabled={restoreActive}
+                          title={restoreActive ? '恢复任务执行中，结束后才能切换查看其他任务' : undefined}
+                          onClick={() => {
+                            setRestoreActionError('')
+                            void loadBackupRestoreTask(item.id)
+                              .then((next) => setRestoreTask(next))
+                              .catch((err) => setRestoreActionError(messageFor(err)))
+                          }}
+                        >
+                          <span className="backup-restore-task-item-state" data-tone={itemTone}>{restoreTaskStateLabel(item.state)}</span>
+                          <strong>{restoreScopeLabel(item.scope)} · {item.backup_run_id}</strong>
+                          <small>{formatBackupTime(item.finished_at || item.started_at)}</small>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+
                 <div className="backup-restore-summary backup-restore-task-summary">
                   <div>
                     <span>备份版本</span>
@@ -1064,40 +1106,33 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                   </p>
                 </div>
 
-                {restoreActive && (
-                  <div className="backup-restore-progress" role="status">
-                    <span className="backup-running-spinner" aria-hidden="true" />
-                    <div>
-                      <strong>后台任务执行中：{restoreStepLabel(restoreTask.current_step)}</strong>
-                      <p>任务已持久化，关闭页面或刷新不会中断；执行期间其他备份与恢复会被后端拒绝。</p>
-                    </div>
+                <div
+                  className="backup-restore-result backup-restore-state-note"
+                  data-tone={restoreActive ? 'running' : restoreTaskTone}
+                  data-severe={restoreTaskNeedsRescue(restoreTask)}
+                  role={restoreTaskNeedsRescue(restoreTask) ? 'alert' : 'status'}
+                >
+                  {restoreActive && <span className="backup-running-spinner" aria-hidden="true" />}
+                  <div>
+                    <strong>{restoreTaskResultTitle(restoreTask)}</strong>
+                    <p>{restoreTaskStateDescription(restoreTask)}</p>
+                    {restoreTask.error && <p className="backup-restore-task-error">任务错误：{restoreTask.error}</p>}
+                    {(restoreTask.state === 'failed' || restoreTask.state === 'rollback_failed') && (
+                      <p>
+                        回滚结果：{restoreRollbackLabel(restoreTask.rollback_status)}
+                        {restoreTask.rollback_error ? `；${restoreTask.rollback_error}` : ''}
+                      </p>
+                    )}
+                    {(restoreTask.state === 'failed' || restoreTask.state === 'rollback_failed' || restoreTask.state === 'succeeded') && (
+                      <small>
+                        {restoreTask.state === 'rollback_failed'
+                          ? `恢复前快照 ${restoreTask.snapshot_id || '—'} 与恢复工作区已保留，禁止删除或覆盖现场。`
+                          : `恢复前快照 ${restoreTask.snapshot_id || '—'} 已保留，未删除可能用于人工核对的数据。`}
+                      </small>
+                    )}
+                    {restoreActive && <small>任务已持久化，关闭页面或刷新不会中断；执行期间新的备份与恢复会被后端拒绝。</small>}
                   </div>
-                )}
-
-                {!restoreActive && restoreTask.state === 'succeeded' && (
-                  <div className="backup-restore-result" data-tone="ok">
-                    <strong>恢复成功</strong>
-                    <p>所选内容已写入并通过数据库、图标、引用关系及原始备份完整性检查；恢复前快照已保留。</p>
-                  </div>
-                )}
-
-                {!restoreActive && restoreTask.state === 'failed' && (
-                  <div className="backup-restore-result" data-tone="danger">
-                    <strong>恢复失败，已自动回滚</strong>
-                    <p>{restoreTask.error || '恢复未达到预期状态。'}</p>
-                    <p>回滚结果：{restoreRollbackLabel(restoreTask.rollback_status)}{restoreTask.rollback_error ? `；${restoreTask.rollback_error}` : ''}</p>
-                    <small>恢复前快照 {restoreTask.snapshot_id || '—'} 已保留，未删除可能用于人工核对的数据。</small>
-                  </div>
-                )}
-
-                {!restoreActive && restoreTask.state === 'rollback_failed' && (
-                  <div className="backup-restore-result" data-tone="danger">
-                    <strong>严重：回滚失败</strong>
-                    <p>{restoreTask.error || '恢复失败，且自动回滚未成功。'}</p>
-                    <p>回滚错误：{restoreTask.rollback_error || '未知错误'}</p>
-                    <small>任务已进入 rollback_failed，恢复前快照和恢复工作区必须保留，等待人工抢救。</small>
-                  </div>
-                )}
+                </div>
 
                 {restoreActionError && (
                   <div className="network-targets-error" role="alert">

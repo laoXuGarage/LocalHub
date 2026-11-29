@@ -5375,3 +5375,118 @@ img {
   .backup-restore-confirm-actions { flex-direction: column-reverse; }
   .backup-restore-confirm-actions button { justify-content: center; }
 }
+
+/* P6.3.3 恢复管理界面整合：版本标识、任务历史与状态说明 */
+.backup-run-main small.backup-run-id {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: "SF Mono", "Cascadia Code", monospace;
+  font-size: 8.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-restore-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  max-height: 176px;
+  margin: -2px 0 14px;
+  overflow-y: auto;
+}
+
+.backup-restore-task-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.backup-restore-task-item:hover { border-color: var(--accent); }
+.backup-restore-task-item[data-active="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.backup-restore-task-item-state {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--muted-strong);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.backup-restore-task-item-state[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.backup-restore-task-item-state[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.backup-restore-task-item-state[data-tone="running"] { background: var(--accent-soft); color: var(--accent); }
+
+.backup-restore-task-item strong,
+.backup-restore-task-item small {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-restore-task-item strong { font-size: 10.5px; }
+.backup-restore-task-item small { color: var(--muted); font-size: 9px; }
+
+.backup-restore-state-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.backup-restore-state-note > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.backup-restore-state-note[data-severe="true"] {
+  border-width: 2px;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.backup-restore-state-note[data-severe="true"] strong { font-size: 13px; }
+.backup-restore-state-note .backup-restore-task-error { color: var(--danger); }
+
+@media (max-width: 640px) {
+  .backup-restore-tasks {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 152px;
+  }
+
+  .backup-restore-task-item strong,
+  .backup-restore-task-item small {
+    white-space: normal;
+  }
+}
+
+.backup-restore-content li > div {
+  min-width: 0;
+}
+
+.backup-restore-content li strong {
+  overflow-wrap: anywhere;
+}
+
+.backup-restore-task-item:disabled {
+  cursor: default;
+}
+
+.backup-restore-task-item:disabled:not([data-active="true"]) {
+  opacity: 0.72;
+}
