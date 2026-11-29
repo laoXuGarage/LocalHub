@@ -17,6 +17,7 @@ import {
   formatBackupBytes,
   formatBackupTime,
   restoreCompatibilityLabel,
+  restoreScopeAvailable,
   restoreScopeLabel,
   restoreStateLabel,
   restoreStateTone,
@@ -344,7 +345,7 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
     }
   }
 
-  async function inspectRestore(runId: string, scope: RestoreScope = restoreScope) {
+  async function inspectRestore(runId: string, scope: RestoreScope = 'all') {
     if (restoreBusy) return
     setRestoreRunID(runId)
     setRestoreScope(scope)
@@ -741,8 +742,14 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                         </div>
                         <div className="backup-restore-scopes">
                           {(['all', 'bookmarks_layouts', 'icons', 'config'] as RestoreScope[]).map((scope) => {
-                            const iconItem = restorePreview.content.find((item) => item.key === 'icons')
-                            const disabled = scope === 'icons' && !iconItem?.available
+                            const disabled = !restoreScopeAvailable(scope, restorePreview.content)
+                            const reason = scope === 'icons'
+                              ? '备份不含图标'
+                              : scope === 'bookmarks_layouts'
+                                ? '无书签或布局'
+                                : scope === 'config'
+                                  ? '无必要配置'
+                                  : '无可用内容'
                             return (
                               <label key={scope} className="backup-restore-scope" data-disabled={disabled}>
                                 <input
@@ -754,18 +761,31 @@ export function BackupSheet({ isAdmin, onClose }: Props) {
                                   onChange={() => void inspectRestore(restoreRunID, scope)}
                                 />
                                 <span>{restoreScopeLabel(scope)}</span>
-                                {scope === 'icons' && disabled && <small>备份不含图标</small>}
+                                {disabled && <small>{reason}</small>}
                               </label>
                             )
                           })}
                         </div>
                         <div className="backup-restore-selected">
-                          <span>已选择</span>
-                          <strong>
-                            {restorePreview.selected.length === 0
-                              ? '无可用内容'
-                              : restorePreview.selected.map((key) => restorePreview.content.find((item) => item.key === key)?.label || key).join('、')}
-                          </strong>
+                          <p>
+                            <span>主动选择</span>
+                            <strong>
+                              {restorePreview.requested.length === 0
+                                ? '无可用内容'
+                                : restorePreview.requested.map((key) => restorePreview.content.find((item) => item.key === key)?.label || key).join('、')}
+                            </strong>
+                          </p>
+                          <p>
+                            <span>实际纳入</span>
+                            <strong>
+                              {restorePreview.selected.length === 0
+                                ? '无可用内容'
+                                : restorePreview.selected.map((key) => restorePreview.content.find((item) => item.key === key)?.label || key).join('、')}
+                            </strong>
+                          </p>
+                          {restorePreview.selected.includes('database') && !restorePreview.requested.includes('database') && (
+                            <small>已自动包含 SQLite 数据库依赖；数据库是书签、布局和必要配置的恢复前提。</small>
+                          )}
                           <small>最终检查状态：{restoreStateLabel(restorePreview.state)}</small>
                         </div>
                       </section>

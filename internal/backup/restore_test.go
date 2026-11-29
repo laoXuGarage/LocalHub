@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -57,7 +58,10 @@ func TestRestorePreviewReadyAndContentScopes(t *testing.T) {
 	if all.SchemaVersion != manifest.SchemaVersion || all.CurrentSchemaVersion != m.Store.DB.Version {
 		t.Fatalf("schema = %d/%d", all.SchemaVersion, all.CurrentSchemaVersion)
 	}
-	if len(all.Selected) != 5 {
+	if !reflect.DeepEqual(all.Requested, []string{"database", "bookmarks", "layouts", "icons", "config"}) {
+		t.Fatalf("all requested = %v", all.Requested)
+	}
+	if !reflect.DeepEqual(all.Selected, []string{"database", "bookmarks", "layouts", "icons", "config"}) {
 		t.Fatalf("all selected = %v", all.Selected)
 	}
 	if len(all.Content) != 5 || len(all.Excluded) != 5 || len(all.Checks) < 6 {
@@ -65,26 +69,88 @@ func TestRestorePreviewReadyAndContentScopes(t *testing.T) {
 	}
 
 	cases := []struct {
-		scope RestoreScope
-		want  []string
+		scope         RestoreScope
+		wantRequested []string
+		wantSelected  []string
 	}{
-		{RestoreScopeBookmarksLayouts, []string{"bookmarks", "layouts"}},
-		{RestoreScopeIcons, []string{"icons"}},
-		{RestoreScopeConfig, []string{"config"}},
+		{RestoreScopeBookmarksLayouts, []string{"bookmarks", "layouts"}, []string{"database", "bookmarks", "layouts"}},
+		{RestoreScopeIcons, []string{"icons"}, []string{"icons"}},
+		{RestoreScopeConfig, []string{"config"}, []string{"database", "config"}},
 	}
 	for _, tc := range cases {
 		p, err := m.PreviewRestore(context.Background(), run.ID, tc.scope)
 		if err != nil {
 			t.Fatalf("scope %s: %v", tc.scope, err)
 		}
-		if p.State != RestoreReady || len(p.Selected) != len(tc.want) {
-			t.Fatalf("scope %s selected = %v state = %s", tc.scope, p.Selected, p.State)
+		if p.State != RestoreReady || !reflect.DeepEqual(p.Requested, tc.wantRequested) || !reflect.DeepEqual(p.Selected, tc.wantSelected) {
+			t.Fatalf("scope %s requested = %v selected = %v state = %s", tc.scope, p.Requested, p.Selected, p.State)
 		}
-		for i := range tc.want {
-			if p.Selected[i] != tc.want[i] {
-				t.Fatalf("scope %s selected = %v", tc.scope, p.Selected)
+	}
+}
+
+func TestRestorePreviewZeroContentAvailabilityAndScopes(t *testing.T) {
+	d, dir := testDB(t)
+	if _, err := d.SQL.Exec(`DELETE FROM network_targets`); err != nil {
+		t.Fatal(err)
+	}
+	m := newTestManager(t, d, dir)
+	run, err := m.Start(context.Background(), TriggerManual)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := waitRun(t, m, run.ID)
+	if done.Status != StatusSuccess {
+		t.Fatalf("backup failed: %s", done.Error)
+	}
+	all, err := m.PreviewRestore(context.Background(), done.ID, RestoreScopeAll)
+	if err != nil || all.State != RestoreReady {
+		t.Fatalf("zero content preview = %s %v", all.State, err)
+	}
+	if all.BookmarkCount != 0 || all.IconCount != 0 || all.Layouts.Total != 0 {
+		t.Fatalf("counts = bookmarks %d icons %d layouts %+v", all.BookmarkCount, all.IconCount, all.Layouts)
+	}
+	for _, item := range all.Content {
+		if item.Key == "database" {
+			if !item.Available || item.Count != 1 {
+				t.Fatalf("database = %+v", item)
 			}
+			continue
 		}
+		if item.Available || item.Count != 0 {
+			t.Fatalf("empty content %s = %+v", item.Key, item)
+		}
+	}
+	if !reflect.DeepEqual(all.Requested, []string{"database"}) || !reflect.DeepEqual(all.Selected, []string{"database"}) {
+		t.Fatalf("all requested=%v selected=%v", all.Requested, all.Selected)
+	}
+	for _, scope := range []RestoreScope{RestoreScopeBookmarksLayouts, RestoreScopeIcons, RestoreScopeConfig} {
+		p, err := m.PreviewRestore(context.Background(), done.ID, scope)
+		if err != nil || p.State != RestoreReady {
+			t.Fatalf("scope %s = %s %v", scope, p.State, err)
+		}
+		if len(p.Requested) != 0 || len(p.Selected) != 0 {
+			t.Fatalf("empty scope %s requested=%v selected=%v", scope, p.Requested, p.Selected)
+		}
+	}
+}
+
+func TestRestoreContentScopeDependencies(t *testing.T) {
+	content := buildRestoreContent(snapshotStats{Bookmarks: 1}, 0)
+	requested, selected := selectRestoreContent(content, RestoreScopeBookmarksLayouts)
+	if !reflect.DeepEqual(requested, []string{"bookmarks"}) || !reflect.DeepEqual(selected, []string{"database", "bookmarks"}) {
+		t.Fatalf("bookmarks only requested=%v selected=%v", requested, selected)
+	}
+
+	content = buildRestoreContent(snapshotStats{Config: 2}, 0)
+	requested, selected = selectRestoreContent(content, RestoreScopeConfig)
+	if !reflect.DeepEqual(requested, []string{"config"}) || !reflect.DeepEqual(selected, []string{"database", "config"}) {
+		t.Fatalf("config only requested=%v selected=%v", requested, selected)
+	}
+
+	content = buildRestoreContent(snapshotStats{}, 2)
+	requested, selected = selectRestoreContent(content, RestoreScopeIcons)
+	if !reflect.DeepEqual(requested, []string{"icons"}) || !reflect.DeepEqual(selected, []string{"icons"}) {
+		t.Fatalf("icons only requested=%v selected=%v", requested, selected)
 	}
 }
 

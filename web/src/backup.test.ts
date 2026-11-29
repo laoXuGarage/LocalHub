@@ -47,7 +47,7 @@ describe('P6.2 remote backup presentation', () => {
   })
 })
 
-import { restoreCompatibilityLabel, restoreScopeLabel, restoreStateLabel, restoreStateTone } from './backup'
+import { restoreCompatibilityLabel, restoreScopeAvailable, restoreScopeLabel, restoreStateLabel, restoreStateTone } from './backup'
 
 describe('P6.3.1 restore preview presentation', () => {
   it('labels all preview states without presenting failure as corruption', () => {
@@ -74,5 +74,33 @@ describe('P6.3.1 restore preview presentation', () => {
     expect(restoreScopeLabel('bookmarks_layouts')).toBe('书签与布局')
     expect(restoreScopeLabel('icons')).toBe('图标')
     expect(restoreScopeLabel('config')).toBe('必要配置')
+  })
+})
+
+
+describe('P6.3.1-R1 restore scope availability', () => {
+  const content = [
+    { key: 'database', label: 'SQLite 数据库', available: true, count: 1, detail: '', independent: true },
+    { key: 'bookmarks', label: '书签数据', available: false, count: 0, detail: '0 个书签', requires: ['database'], independent: false },
+    { key: 'layouts', label: '桌面与移动布局', available: false, count: 0, detail: '桌面 0 项，移动 0 项', requires: ['database'], independent: false },
+    { key: 'icons', label: '图标文件', available: false, count: 0, detail: '0 个图标文件', independent: true },
+    { key: 'config', label: '必要业务配置', available: false, count: 0, detail: '0 个网络探测目标等业务配置', requires: ['database'], independent: false },
+  ]
+
+  it('does not allow empty scopes to be selected', () => {
+    expect(restoreScopeAvailable('bookmarks_layouts', content)).toBe(false)
+    expect(restoreScopeAvailable('icons', content)).toBe(false)
+    expect(restoreScopeAvailable('config', content)).toBe(false)
+    expect(restoreScopeAvailable('all', content)).toBe(true)
+  })
+
+  it('allows only scopes with real available content', () => {
+    const withIcons = content.map((item) => item.key === 'icons' ? { ...item, available: true, count: 2 } : item)
+    expect(restoreScopeAvailable('icons', withIcons)).toBe(true)
+    expect(restoreScopeAvailable('bookmarks_layouts', withIcons)).toBe(false)
+
+    const withBookmarks = content.map((item) => item.key === 'bookmarks' ? { ...item, available: true, count: 1 } : item)
+    expect(restoreScopeAvailable('bookmarks_layouts', withBookmarks)).toBe(true)
+    expect(restoreScopeAvailable('config', withBookmarks)).toBe(false)
   })
 })

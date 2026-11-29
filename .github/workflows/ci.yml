@@ -424,6 +424,43 @@ jobs:
           path: ci-artifacts/p631
           if-no-files-found: warn
 
+  p631r1:
+    name: P6.3.1-R1 恢复范围修正验收
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: 恢复可用性与依赖测试
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/p631r1
+          go test ./internal/backup -run 'TestRestore' -v -count=1 2>&1 | tee ci-artifacts/p631r1/restore-backup-tests.log
+          go test ./internal/approle -run 'TestRestorePreview' -v -count=1 2>&1 | tee ci-artifacts/p631r1/restore-http-tests.log
+      - name: 生成 R1 验收摘要
+        run: |
+          {
+            echo "P6.3.1-R1 Restore Scope & Availability Correction"
+            echo "commit=${{ github.sha }}"
+            echo "run=${{ github.run_id }}"
+            echo "job=p631r1"
+            grep -E -- '--- PASS: TestRestore|ok  github.com' ci-artifacts/p631r1/restore-backup-tests.log
+            grep -E -- '--- PASS: TestRestore|ok  github.com' ci-artifacts/p631r1/restore-http-tests.log
+          } | tee ci-artifacts/p631r1/summary.txt
+          cp docs/p6.3.1-r1/screenshots/*.png ci-artifacts/p631r1/ 2>/dev/null || true
+          cp docs/p6.3.1-r1/api/*.json ci-artifacts/p631r1/ 2>/dev/null || true
+          cp docs/p6.3.1-r1/checks/* ci-artifacts/p631r1/ 2>/dev/null || true
+      - name: 上传 P6.3.1-R1 验收记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p631r1-verification-${{ github.sha }}
+          path: ci-artifacts/p631r1
+          if-no-files-found: warn
+
   image:
     name: 多架构镜像与 T12 验证
     needs: [go, web]

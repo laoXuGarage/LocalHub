@@ -1,0 +1,3 @@
+backups/localhub-backup-20261129T004027Z-8a081498.tar.gz 4325 cd5b84aca9ed4662744b8a3d8428c47f5c9aa48d378c5f744939c73368a6a529  /tmp/p63-r1-data/backups/localhub-backup-20261129T004027Z-8a081498.tar.gz
+localhub.db 4096 1fe8f6113488865c546d2faa55b21482662ce4be19d4f505eeefa09bc3131489  /tmp/p63-r1-data/localhub.db
+.localhub-webdav.key 32 4f5186b14ce11f31c9bc58cfe1e567f82959083a26720bb83b0b07f2385f5060  /tmp/p63-r1-data/.localhub-webdav.key

@@ -5057,16 +5057,21 @@ img {
 }
 
 .backup-restore-selected {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.backup-restore-selected p {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  margin-top: 10px;
-  font-size: 12px;
+  margin: 0;
 }
-.backup-restore-selected > span { color: var(--muted); }
-.backup-restore-selected > strong { color: var(--accent); }
-.backup-restore-selected small { color: var(--muted); }
+.backup-restore-selected span { color: var(--muted); }
+.backup-restore-selected strong { color: var(--accent); }
+.backup-restore-selected small { color: var(--muted); line-height: 1.5; }
 
 .backup-restore-excluded {
   margin-top: 12px;

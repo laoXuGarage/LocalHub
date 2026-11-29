@@ -357,6 +357,7 @@ export type RestorePreview = {
   icon_count: number
   layouts: RestoreLayouts
   content: RestoreContent[]
+  requested: string[]
   selected: string[]
   excluded: RestoreExcluded[]
   checks: RestoreCheck[]

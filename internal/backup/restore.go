@@ -109,6 +109,7 @@ type RestorePreview struct {
 	IconCount            int                  `json:"icon_count"`
 	Layouts              RestoreLayouts       `json:"layouts"`
 	Content              []RestoreContent     `json:"content"`
+	Requested            []string             `json:"requested"`
 	Selected             []string             `json:"selected"`
 	Excluded             []RestoreExcluded    `json:"excluded"`
 	Checks               []RestoreCheck       `json:"checks"`
@@ -254,6 +255,7 @@ func (m *Manager) basePreview(run *Run, scope RestoreScope) RestorePreview {
 		Format:               restoreFormatVersion,
 		Layouts:              RestoreLayouts{},
 		Content:              []RestoreContent{},
+		Requested:            []string{},
 		Selected:             []string{},
 		Excluded:             excluded,
 		Checks:               []RestoreCheck{},
@@ -463,7 +465,7 @@ func (m *Manager) inspectArchive(ctx context.Context, run *Run, scope RestoreSco
 	p.Checks = append(p.Checks, RestoreCheck{Key: "compatibility", Label: "版本兼容性", Status: "pass", Detail: compatibilityDetail(p.Compatibility, manifest.SchemaVersion, current)})
 
 	p.Content = buildRestoreContent(stats, len(manifest.Icons))
-	p.Selected = filterSelected(p.Content, scope)
+	p.Requested, p.Selected = selectRestoreContent(p.Content, scope)
 	p.State = RestoreReady
 	p.Message = "检查通过，可以进入后续恢复确认；本批不执行写入"
 	p.InspectedAt = ts(time.Now())
@@ -652,20 +654,24 @@ func inspectSnapshotDB(ctx context.Context, dbPath string, manifestSchema int, i
 func buildRestoreContent(stats snapshotStats, icons int) []RestoreContent {
 	return []RestoreContent{
 		{Key: "database", Label: "SQLite 数据库", Available: true, Count: 1, Detail: "完整数据库快照，包含下列业务数据", Independent: true},
-		{Key: "bookmarks", Label: "书签数据", Available: true, Count: stats.Bookmarks, Detail: fmt.Sprintf("%d 个书签", stats.Bookmarks), Requires: []string{"database"}, Independent: false},
-		{Key: "layouts", Label: "桌面与移动布局", Available: true, Count: stats.Layouts.Total, Detail: fmt.Sprintf("桌面 %d 项，移动 %d 项", stats.Layouts.Desktop, stats.Layouts.Mobile), Requires: []string{"database"}, Independent: false},
+		{Key: "bookmarks", Label: "书签数据", Available: stats.Bookmarks > 0, Count: stats.Bookmarks, Detail: fmt.Sprintf("%d 个书签", stats.Bookmarks), Requires: []string{"database"}, Independent: false},
+		{Key: "layouts", Label: "桌面与移动布局", Available: stats.Layouts.Total > 0, Count: stats.Layouts.Total, Detail: fmt.Sprintf("桌面 %d 项，移动 %d 项", stats.Layouts.Desktop, stats.Layouts.Mobile), Requires: []string{"database"}, Independent: false},
 		{Key: "icons", Label: "图标文件", Available: icons > 0, Count: icons, Detail: fmt.Sprintf("%d 个图标文件", icons), Independent: true},
-		{Key: "config", Label: "必要业务配置", Available: true, Count: stats.Config, Detail: fmt.Sprintf("%d 个网络探测目标等业务配置", stats.Config), Requires: []string{"database"}, Independent: false},
+		{Key: "config", Label: "必要业务配置", Available: stats.Config > 0, Count: stats.Config, Detail: fmt.Sprintf("%d 个网络探测目标等业务配置", stats.Config), Requires: []string{"database"}, Independent: false},
 	}
 }
 
-func filterSelected(content []RestoreContent, scope RestoreScope) []string {
+// selectRestoreContent 将“用户主动选择”和“实际纳入恢复范围”分开。
+// selected 会按数据库、书签、布局、图标、配置的稳定顺序输出，并补入必要依赖。
+func selectRestoreContent(content []RestoreContent, scope RestoreScope) ([]string, []string) {
 	available := map[string]bool{}
 	for _, item := range content {
 		available[item.Key] = item.Available
 	}
 	candidates := []string{"database", "bookmarks", "layouts", "icons", "config"}
 	switch scope {
+	case RestoreScopeAll:
+		// 全部恢复只主动选择实际存在的内容。
 	case RestoreScopeBookmarksLayouts:
 		candidates = []string{"bookmarks", "layouts"}
 	case RestoreScopeIcons:
@@ -673,13 +679,29 @@ func filterSelected(content []RestoreContent, scope RestoreScope) []string {
 	case RestoreScopeConfig:
 		candidates = []string{"config"}
 	}
-	out := make([]string, 0, len(candidates))
+	requested := make([]string, 0, len(candidates))
+	selectedSet := map[string]bool{}
 	for _, key := range candidates {
 		if available[key] {
-			out = append(out, key)
+			requested = append(requested, key)
+			selectedSet[key] = true
 		}
 	}
-	return out
+	for _, key := range requested {
+		if key == "bookmarks" || key == "layouts" || key == "config" {
+			if available["database"] {
+				selectedSet["database"] = true
+			}
+		}
+	}
+	ordered := []string{"database", "bookmarks", "layouts", "icons", "config"}
+	selected := make([]string, 0, len(selectedSet))
+	for _, key := range ordered {
+		if selectedSet[key] {
+			selected = append(selected, key)
+		}
+	}
+	return requested, selected
 }
 
 func compatibilityDetail(c RestoreCompatibility, schema, current int) string {

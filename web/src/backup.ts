@@ -5,6 +5,7 @@ import type {
   BackupTrigger,
   RemoteStatus,
   RestoreCompatibility,
+  RestoreContent,
   RestoreScope,
   RestoreState,
   WebDAVState,
@@ -221,6 +222,24 @@ export function restoreCompatibilityLabel(c?: RestoreCompatibility): string {
       return '损坏'
     default:
       return '未检查'
+  }
+}
+
+// restoreScopeAvailable 只按内容真实可用性判断 scope 是否可选。
+// 空书签/布局不能选 bookmarks_layouts，空图标/配置同理；all 在任一项可用时可选。
+export function restoreScopeAvailable(scope: RestoreScope, content: RestoreContent[]): boolean {
+  const available = (key: string) => content.some((item) => item.key === key && item.available)
+  switch (scope) {
+    case 'bookmarks_layouts':
+      return available('bookmarks') || available('layouts')
+    case 'icons':
+      return available('icons')
+    case 'config':
+      return available('config')
+    case 'all':
+      return content.some((item) => item.available)
+    default:
+      return false
   }
 }
 

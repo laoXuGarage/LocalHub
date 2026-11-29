@@ -1,0 +1,21 @@
+
+> localhub-web@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/user/Doubao/chats/38456931691162882/LocalHub-P0/web
+
+ ✓ src/autodetect.test.ts (22 tests) 32ms
+ ✓ src/lib.test.ts (22 tests) 7ms
+ ✓ src/backup.test.ts (11 tests) 21ms
+ ✓ src/network.test.ts (10 tests) 6ms
+ ✓ src/editor.test.ts (7 tests) 5ms
+ ✓ src/search.test.ts (7 tests) 8ms
+ ✓ src/docker.test.ts (5 tests) 6ms
+ ✓ src/probe.test.ts (5 tests) 21ms
+
+ Test Files  8 passed (8)
+      Tests  89 passed (89)
+   Start at  08:51:51
+   Duration  7.61s (transform 251ms, setup 0ms, collect 694ms, tests 107ms, environment 1ms, prepare 4.32s)
+

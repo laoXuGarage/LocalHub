@@ -1,0 +1,13 @@
+
+> localhub-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 53 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.34 kB │ gzip:  0.72 kB
+dist/assets/index-C20ySGAz.css   77.91 kB │ gzip: 13.42 kB
+dist/assets/index-Ba6KBB79.js   246.37 kB │ gzip: 77.81 kB
+✓ built in 1.16s

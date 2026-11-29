@@ -1,5 +1,7 @@
 # P6.3.1 CI 与交付记录
 
+> **R1 修正**：本文件保留 P6.3.1 首次交付行为；可用性与 scope 依赖已由 P6.3.1-R1 修正，验收以 [`../p6.3.1-r1-report.md`](../p6.3.1-r1-report.md) 为准。
+
 代码提交：`4cf7b6b54de773b90bb5953258df7c1da928a199`
 分支：`main`
 远端仓库：`https://github.com/laoXuHome/LocalHub`
