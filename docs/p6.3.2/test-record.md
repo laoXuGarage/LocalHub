@@ -18,6 +18,7 @@
 | `npm run build` | 通过 | [`checks/web-build.txt`](checks/web-build.txt) |
 | 真实 HTTP 端到端 | PASS | [`checks/e2e.log`](checks/e2e.log) |
 | 进程重启后查询 | PASS | [`checks/restart.log`](checks/restart.log) |
+| CI 容器真实端到端 + 重启 | PASS | Run `46213546478`、Artifact `15290952932` |
 
 ## 2. 验收测试项对照
 
