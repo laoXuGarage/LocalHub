@@ -199,7 +199,7 @@ def main():
     print("preview-all PASS", "icons", icons_item["count"], "config", config_item["count"])
 
     results = []
-    for scope in ("all", "icons", "config"):
+    for scope in ("all", "bookmarks_layouts", "icons", "config"):
         p = preview(run["id"], scope)
         dump(f"preview-{scope}.json", p)
         task = start_restore(run["id"], p)
@@ -218,7 +218,7 @@ def main():
     for done in results:
         assert done["id"] in ids
     scopes = {x["scope"] for x in tasks["items"] if x["state"] == "succeeded"}
-    assert {"all", "icons", "config"} <= scopes, scopes
+    assert {"all", "bookmarks_layouts", "icons", "config"} <= scopes, scopes
     print("restore-list PASS", len(tasks["items"]))
 
     # 页面刷新等价验证：重新查询同一任务列表，状态与快照字段必须仍存在。
