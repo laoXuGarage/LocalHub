@@ -76,7 +76,16 @@ func waitRun(t *testing.T, m *Manager, id string) Run {
 			t.Fatal(err)
 		}
 		if run.Status != StatusRunning {
-			return *run
+			// 终态记录先写入，执行器随后才释放备份/恢复写锁；等待锁释放，
+			// 避免同一测试紧接着的预览或备份被误判为并发操作。
+			for i := 0; i < 200; i++ {
+				if m.restoreMu.TryLock() {
+					m.restoreMu.Unlock()
+					return *run
+				}
+				time.Sleep(5 * time.Millisecond)
+			}
+			t.Fatalf("backup %s finished but write lock was not released", id)
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
