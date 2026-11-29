@@ -187,6 +187,18 @@ def sqlite_write(statement):
         conn.close()
 
 
+def start_backup():
+    # 服务启动时中断恢复收尾在后台进行，完成前写入型入口返回 409。
+    for _ in range(20):
+        code, run = call("POST", "/api/admin/backup/run", {})
+        if code == 202:
+            return run
+        if code != 409:
+            raise AssertionError(f"POST /api/admin/backup/run HTTP {code}: {run}")
+        time.sleep(0.5)
+    raise AssertionError("启动中断恢复收尾未在 10 秒内完成，备份仍被拒绝")
+
+
 def main():
     login()
     bookmark_id = ensure_bookmark()
@@ -194,8 +206,7 @@ def main():
     original = next(x for x in bookmarks() if x["id"] == bookmark_id)["name"]
     dump("before.json", {"bookmark_id": bookmark_id, "bookmarks": bookmarks()})
 
-    code, run = call("POST", "/api/admin/backup/run", {}, 202)
-    run = wait_backup(run["id"])
+    run = wait_backup(start_backup()["id"])
     assert run["status"] == "success", run
     sha_before = archive_sha(run)
     dump("after-backup.json", data_state(run, sha_before))

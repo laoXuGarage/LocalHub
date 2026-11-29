@@ -476,7 +476,12 @@ jobs:
           set -o pipefail
           mkdir -p ci-artifacts/p632
           go test ./internal/backup -run 'TestRestore' -v -count=1 2>&1 | tee ci-artifacts/p632/restore-backup-tests.log
-          go test ./internal/approle -run 'TestRestore' -v -count=1 2>&1 | tee ci-artifacts/p632/restore-http-tests.log
+          go test ./internal/approle -run 'TestRestore|TestP632R1' -v -count=1 2>&1 | tee ci-artifacts/p632/restore-http-tests.log
+      - name: P6.3.2-R1 真实进程中断与启动收尾测试
+        run: |
+          set -o pipefail
+          go test ./internal/backup -run 'TestP632R1' -v -count=1 2>&1 | tee ci-artifacts/p632/restore-recovery-tests.log
+          grep -E -- '--- PASS: TestP632R1|ok  github.com' ci-artifacts/p632/restore-recovery-tests.log
       - name: 安装 Buildx
         uses: docker/setup-buildx-action@v3
       - name: 构建 linux/amd64 镜像
@@ -551,7 +556,8 @@ jobs:
             echo "run=${{ github.run_id }}"
             echo "job=p632"
             grep -E -- '--- PASS: TestRestore' ci-artifacts/p632/restore-backup-tests.log
-            grep -E -- '--- PASS: TestRestore' ci-artifacts/p632/restore-http-tests.log
+            grep -E -- '--- PASS: TestRestore|TestP632R1' ci-artifacts/p632/restore-http-tests.log
+            grep -E -- '--- PASS: TestP632R1' ci-artifacts/p632/restore-recovery-tests.log
             echo "e2e: $(grep -E 'PASS|FAIL' ci-artifacts/p632/e2e.log | tr '\n' ';')"
             echo "restart: $(grep -E 'PASS|FAIL' ci-artifacts/p632/restart.log | tr '\n' ';')"
           } | tee ci-artifacts/p632/summary.txt

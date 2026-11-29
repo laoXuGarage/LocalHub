@@ -205,6 +205,12 @@ func (m *Manager) runRestore(task RestoreTask, preview RestorePreview) {
 		m.finishRestoreTask(ctx, &task, RestoreTaskFailed, err.Error(), RollbackNoop, "", "")
 		return
 	}
+	// 任务已经进入 snapshotting、快照尚未确认完成的窗口。
+	if err := m.injectRestoreFault("snapshot_write"); err != nil {
+		m.failSnapshot(ctx, task, err)
+		m.finishRestoreTask(ctx, &task, RestoreTaskFailed, "创建恢复前快照失败："+err.Error(), RollbackNoop, "", "")
+		return
+	}
 	created, err := m.createRestoreSnapshot(ctx, task)
 	if err != nil {
 		m.failSnapshot(ctx, task, err)
@@ -268,6 +274,12 @@ func (m *Manager) runRestore(task RestoreTask, preview RestorePreview) {
 	if err := m.applySelectedTablesTx(ctx, task.Selected, work.DBPath, true); err != nil {
 		rbStatus, rbReason := m.finishAfterFailure(ctx, &task, snap, "数据库恢复失败："+err.Error())
 		m.finishRestoreTask(ctx, &task, terminalForRollback(rbStatus), "数据库恢复失败："+err.Error(), rbStatus, rbReason, workDir)
+		return
+	}
+	// 事务已经提交、图标尚未替换的窗口；真实进程中断时数据库已是备份内容。
+	if err := m.injectRestoreFault("db_commit"); err != nil {
+		rbStatus, rbReason := m.finishAfterFailure(ctx, &task, snap, "数据库已提交但后续步骤失败："+err.Error())
+		m.finishRestoreTask(ctx, &task, terminalForRollback(rbStatus), "数据库已提交但后续步骤失败："+err.Error(), rbStatus, rbReason, workDir)
 		return
 	}
 	if err := m.injectRestoreFault("db_write"); err != nil {
@@ -1481,29 +1493,137 @@ func (m *Manager) verifyRollbackState(ctx context.Context, task *RestoreTask, sn
 	return m.verifyRestoredState(ctx, task.Selected, snap.DBPath, snap, snap.Manifest.Icons)
 }
 
-func (m *Manager) recoverInterruptedRestores(ctx context.Context) error {
+// recoverInterruptedRestores 是服务启动时唯一的中断恢复收尾入口。
+//
+// 状态矩阵：
+//   - idle/validating/snapshotting/ready：尚未进入正式数据写入，直接 failed + not_needed；
+//   - restoring/verifying/rolling_back：可能写过数据库或图标，必须验证快照并选择性回滚；
+//   - 快照不可用或回滚失败：rollback_failed，保留快照与工作区，且本轮写入入口保持锁定。
+//
+// 返回 unsafe=true 表示存在无法安全收尾的现场；调用方不得释放 restoreMu/dataMu。
+func (m *Manager) recoverInterruptedRestores(ctx context.Context) (bool, error) {
 	tasks, err := m.Store.ActiveRestoreTasks(ctx)
 	if err != nil {
-		return err
+		return true, err
 	}
+	unsafe := false
+	baseReason := "服务启动时检测到中断的恢复任务"
 	for _, task := range tasks {
 		if task.State.Terminal() {
 			continue
 		}
-		reason := "服务重启，恢复任务中断"
-		snap, snapErr := m.loadRestoreSnapshot(ctx, task)
-		if snapErr != nil {
-			_ = m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskFailed, reason+"；未找到可用恢复前快照", RollbackNoop, "", time.Now())
+		if !restoreStateMayWrite(task.State) {
+			// 没有进入正式写入：不能伪造回滚成功，也不能假装成功。
+			if task.SnapshotID != "" && task.State != RestoreTaskReady {
+				_ = m.Store.FailRestoreSnapshot(context.Background(), task.SnapshotID,
+					"服务启动时任务在快照阶段中断，快照未确认完成")
+			}
+			reason := baseReason + "；" + restoreStateReason(task.State) + "，标记失败（无需回滚）"
+			if err := m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskFailed,
+				reason, RollbackNoop, "未进入数据写入阶段，未执行回滚", time.Now()); err != nil {
+				unsafe = true
+				m.Log.Error("记录中断恢复任务失败状态失败", slog.String("task", task.ID), slog.String("error", err.Error()))
+			} else {
+				m.Log.Warn("中断恢复任务未进入写入阶段，已标记失败", slog.String("task", task.ID), slog.String("state", string(task.State)))
+			}
 			continue
 		}
+
+		// 可能已经写入：只使用任务原始 selected，绝不整库覆盖。
+		if !validRecoverySelected(task.Selected) {
+			reason := baseReason + "；任务原始 selected 范围缺失或非法，无法安全选择性回滚"
+			if err := m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskRollbackFail,
+				reason, RollbackFailed, "原始 selected 范围不可用", time.Now()); err != nil {
+				m.Log.Error("记录恢复任务无法回滚状态失败", slog.String("task", task.ID), slog.String("error", err.Error()))
+			}
+			unsafe = true
+			continue
+		}
+
+		snap, err := m.loadRestoreSnapshot(ctx, task)
+		if err != nil {
+			reason := baseReason + "；恢复前快照不可用：" + err.Error()
+			_ = m.Store.FailRestoreSnapshot(context.Background(), task.SnapshotID,
+				"服务启动时恢复前快照不可用："+err.Error())
+			finishErr := m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskRollbackFail,
+				reason, RollbackFailed, "恢复前快照不可用，保留现场等待人工抢救", time.Now())
+			if finishErr != nil {
+				m.Log.Error("记录快照不可用状态失败", slog.String("task", task.ID), slog.String("error", finishErr.Error()))
+			}
+			m.Log.Error("中断恢复任务快照不可用，进入 rollback_failed",
+				slog.String("task", task.ID), slog.String("error", err.Error()))
+			unsafe = true
+			continue
+		}
+
+		// 已经写过：重新走原有选择性表回滚，不直接整库覆盖。
 		if err := m.rollbackRestore(ctx, &task, snap); err != nil {
-			_ = m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskRollbackFail, reason, RollbackFailed, err.Error(), time.Now())
+			reason := baseReason + "；自动回滚失败：" + err.Error()
+			_ = m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskRollbackFail,
+				reason, RollbackFailed, err.Error(), time.Now())
+			m.Log.Error("中断恢复任务自动回滚失败，进入 rollback_failed",
+				slog.String("task", task.ID), slog.String("error", err.Error()))
+			unsafe = true
 			continue
 		}
-		_ = m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskFailed, reason+"；已自动回滚", RollbackOK, "服务重启后已回滚到恢复前快照", time.Now())
-		m.Log.Warn("中断恢复任务已自动回滚", slog.String("task", task.ID))
+		reason := baseReason + "；" + restoreStateReason(task.State) + "，已按原始 selected 自动回滚"
+		if err := m.Store.FinishRestoreTask(context.Background(), task.ID, RestoreTaskFailed,
+			reason, RollbackOK, "服务启动后已回滚到恢复前快照", time.Now()); err != nil {
+			m.Log.Error("记录中断恢复任务回滚结果失败", slog.String("task", task.ID), slog.String("error", err.Error()))
+			unsafe = true
+			continue
+		}
+		m.Log.Warn("中断恢复任务已自动回滚", slog.String("task", task.ID), slog.String("state", string(task.State)))
 	}
-	return nil
+	return unsafe, nil
+}
+
+func restoreStateMayWrite(state RestoreTaskState) bool {
+	switch state {
+	case RestoreTaskIdle, RestoreTaskValidating, RestoreTaskSnapshotting, RestoreTaskReady:
+		return false
+	case RestoreTaskRestoring, RestoreTaskVerifying, RestoreTaskRollingBack:
+		return true
+	default:
+		// 未知状态按可能已写入处理，宁可多一次快照回滚，不可覆盖现场。
+		return true
+	}
+}
+
+func restoreStateReason(state RestoreTaskState) string {
+	switch state {
+	case RestoreTaskIdle, RestoreTaskValidating:
+		return "任务处于 " + string(state) + "，尚未开始正式数据写入"
+	case RestoreTaskSnapshotting:
+		return "任务处于 snapshotting，恢复前快照尚未确认完成"
+	case RestoreTaskReady:
+		return "任务处于 ready，快照已就绪但尚未开始正式数据写入"
+	case RestoreTaskRestoring:
+		return "任务处于 restoring，数据库或图标可能已经写入"
+	case RestoreTaskVerifying:
+		return "任务处于 verifying，数据写入已完成但最终验证未完成"
+	case RestoreTaskRollingBack:
+		return "任务处于 rolling_back，上次回滚可能已部分执行"
+	default:
+		return "任务处于 " + string(state) + "，按可能已写入处理"
+	}
+}
+
+func validRecoverySelected(selected []string) bool {
+	if len(selected) == 0 {
+		return false
+	}
+	allowed := map[string]bool{"database": true, "bookmarks": true, "layouts": true, "icons": true, "config": true}
+	business := false
+	for _, key := range selected {
+		if !allowed[key] {
+			return false
+		}
+		if key != "database" {
+			business = true
+		}
+	}
+	return business
 }
 
 func copyIconTree(src, dst string) ([]archiveFile, int64, error) {
@@ -1628,6 +1748,13 @@ func (m *Manager) replaceIcons(taskID, stage string) error {
 			return fmt.Errorf("备份当前图标目录失败：%w", err)
 		}
 	} else if !os.IsNotExist(err) {
+		return err
+	}
+	// 当前图标目录已经改名、新目录尚未换入的窗口；真实进程中断时 icons/ 缺失。
+	if err := m.injectRestoreFault("icons_swap"); err != nil {
+		if hadTarget {
+			_ = os.Rename(oldPath, target)
+		}
 		return err
 	}
 	if err := os.Rename(stage, target); err != nil {

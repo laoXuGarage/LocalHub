@@ -314,3 +314,20 @@ func TestRestoreFailureKeepsReadsHealthAndSession(t *testing.T) {
 		t.Fatalf("session lost after failed restore: %d", r.code)
 	}
 }
+
+func TestP632R1StartupRecoveryHealthAndBookmarks(t *testing.T) {
+	s, ts := newTestServer(t, nil)
+	// 写权限巡检是独立的后台任务；这里只验证启动收尾后健康接口与只读接口可用。
+	s.state.set(true, nil)
+	if r := do(t, ts, "GET", "/health", "", "", nil); r.code != http.StatusOK {
+		t.Fatalf("启动收尾完成后健康检查应 200：%d %s", r.code, r.body)
+	}
+	bootstrap(t, s, "Adm1nPassw0rd!2026")
+	login := do(t, ts, "POST", "/api/auth/login", `{"username":"admin","password":"Adm1nPassw0rd!2026"}`, "", nil)
+	if login.code != http.StatusOK {
+		t.Fatalf("登录失败：%d %s", login.code, login.body)
+	}
+	if r := do(t, ts, "GET", "/api/bookmarks", "", login.cookie, nil); r.code != http.StatusOK {
+		t.Fatalf("启动收尾完成后书签读取应 200：%d %s", r.code, r.body)
+	}
+}

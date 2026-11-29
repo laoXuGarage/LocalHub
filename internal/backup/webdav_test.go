@@ -359,6 +359,9 @@ func TestWebDAVConfigAndRemoteStateSurviveRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := m2.WaitForStartupRecovery(context.Background()); err != nil {
+		t.Fatalf("startup recovery: %v", err)
+	}
 	st, err := m2.WebDAV.Settings(context.Background())
 	if err != nil || !st.Enabled || !st.PasswordSet {
 		t.Fatalf("webdav config lost after restart: %+v err=%v", st, err)

@@ -112,6 +112,9 @@ func TestBackupAdminAPIAndManualRun(t *testing.T) {
 	if err != nil {
 		t.Fatalf("重启恢复失败：%v", err)
 	}
+	if err := bm.WaitForStartupRecovery(context.Background()); err != nil {
+		t.Fatalf("启动恢复收尾失败：%v", err)
+	}
 	restarted, err := bm.History(context.Background(), 10)
 	if err != nil {
 		t.Fatalf("重启后读取历史失败：%v", err)

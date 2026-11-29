@@ -61,6 +61,9 @@ func newTestManager(t *testing.T, d *db.DB, dir string) *Manager {
 	if err != nil {
 		t.Fatalf("new manager: %v", err)
 	}
+	if err := m.WaitForStartupRecovery(context.Background()); err != nil {
+		t.Fatalf("startup recovery: %v", err)
+	}
 	return m
 }
 

@@ -20,6 +20,10 @@ import (
 
 const backupOperationTimeout = 15 * time.Minute
 
+// ErrStartupRecoveryUnsafe 表示启动时存在无法安全收尾的中断恢复任务。
+// 此时备份、恢复和预览写入入口继续保持锁定，服务只提供只读功能。
+var ErrStartupRecoveryUnsafe = errors.New("startup restore recovery left an unresolved task")
+
 // Manager 是 LocalHub 唯一备份执行入口。手动、每日、每周和间隔计划都调用 Start。
 type Manager struct {
 	DataDir     string
@@ -38,6 +42,12 @@ type Manager struct {
 	dataMu    sync.Mutex
 	// restoreFault 仅供测试注入真实执行路径上的失败；生产环境永远为 nil。
 	restoreFault func(stage string) error
+
+	// 启动中断恢复收尾在后台进行；完成前 restoreMu + dataMu 一直被持有，
+	// 新的备份、恢复和预览只能得到冲突错误。
+	recoveryDone   chan struct{}
+	recoveryUnsafe bool
+	recoveryErr    error
 }
 
 // NewManager 初始化设置、恢复重启前未完成记录，并清理遗留临时文件。
@@ -69,13 +79,74 @@ func NewManager(ctx context.Context, dataDir, allowedRoot string, database *db.D
 	} else {
 		m.WebDAV = newWebDAVManager(store, log)
 	}
-	// 进程可能在恢复写入中途退出；启动时用恢复前快照收尾，避免留下半恢复数据。
-	recoverCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-	defer cancel()
-	if err := m.recoverInterruptedRestores(recoverCtx); err != nil {
-		m.Log.Warn("恢复中断恢复任务失败", slog.String("error", err.Error()))
-	}
+	// 进程可能在恢复写入中途退出；启动时在后台用恢复前快照收尾。
+	// 收尾完成前持有备份/恢复互斥锁，HTTP 只读接口仍可启动。
+	m.startStartupRecovery()
 	return m, nil
+}
+
+func (m *Manager) startStartupRecovery() {
+	m.restoreMu.Lock()
+	m.dataMu.Lock()
+	m.recoveryDone = make(chan struct{})
+	go m.runStartupRecovery()
+}
+
+// runStartupRecovery 在后台完成中断恢复收尾。只有确认没有恢复写入且收尾全部成功时才释放
+// restoreMu + dataMu；任何错误、异常或无法确认的状态都会永久保持写锁，避免覆盖现场。
+func (m *Manager) runStartupRecovery() {
+	defer close(m.recoveryDone)
+	unsafe, err := true, error(nil)
+	defer func() {
+		if r := recover(); r != nil {
+			unsafe = true
+			err = fmt.Errorf("启动恢复收尾异常：%v", r)
+		}
+		m.mu.Lock()
+		m.recoveryUnsafe = unsafe
+		m.recoveryErr = err
+		m.mu.Unlock()
+		if unsafe || err != nil {
+			m.Log.Error("中断恢复收尾未安全完成，备份与恢复写入保持锁定",
+				slog.Bool("unsafe", unsafe), slog.String("error", errText(err)))
+			return
+		}
+		m.dataMu.Unlock()
+		m.restoreMu.Unlock()
+		m.Log.Info("中断恢复任务收尾完成")
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	unsafe, err = m.recoverInterruptedRestores(ctx)
+}
+
+// WaitForStartupRecovery 等待启动收尾完成；无法安全收尾时返回 ErrStartupRecoveryUnsafe。
+// 测试和运维脚本使用；HTTP 请求不等待，而是通过互斥锁得到 409。
+func (m *Manager) WaitForStartupRecovery(ctx context.Context) error {
+	if m.recoveryDone == nil {
+		return nil
+	}
+	select {
+	case <-m.recoveryDone:
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if m.recoveryErr != nil {
+			return m.recoveryErr
+		}
+		if m.recoveryUnsafe {
+			return ErrStartupRecoveryUnsafe
+		}
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
 }
 
 func (m *Manager) cleanupPartialFiles(ctx context.Context) {

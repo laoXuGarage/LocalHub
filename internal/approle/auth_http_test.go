@@ -74,6 +74,9 @@ func newTestServer(t *testing.T, mutate func(*config.Config)) (*server, *httptes
 	if err != nil {
 		t.Fatalf("初始化备份失败：%v", err)
 	}
+	if err := bm.WaitForStartupRecovery(context.Background()); err != nil {
+		t.Fatalf("启动恢复收尾失败：%v", err)
+	}
 	s.backup = bm
 	ts := httptest.NewServer(s.logMiddleware(s.routes()))
 	t.Cleanup(ts.Close)
