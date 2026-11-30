@@ -7,7 +7,6 @@ import {
   loadBookmarks,
   loadLayout,
   loadNetworkProbeTargets,
-  loadSystemHealth,
   refreshFavicon,
   saveLayout,
   updateBookmark,
@@ -49,15 +48,11 @@ import {
   type Layouts,
 } from './editor'
 import {
-  ArchiveIcon,
   BrandMark,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   FolderIcon,
-  HomeIcon,
+  PencilIcon,
   PlusIcon,
   RefreshIcon,
-  ServerIcon,
   SettingsIcon,
   WifiOffIcon,
 } from './components/Icons'
@@ -65,24 +60,7 @@ import {
 type LoadState = 'loading' | 'ready' | 'error'
 type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: number[] }
 
-const navItems = [
-  { id: 'home', label: '首页', icon: HomeIcon },
-  { id: 'services', label: '服务', icon: ServerIcon },
-  { id: 'backup', label: '备份', icon: ArchiveIcon },
-] as const
-
-const mobileNavItems = navItems
-
 const emptyLayouts: Layouts = { desktop: [], mobile: [] }
-
-function roleName(role: Role): string {
-  return role === 'admin' ? '管理员' : '访客'
-}
-
-function avatarText(auth: AuthStatus | null, role: Role): string {
-  if (auth?.authenticated && auth.username) return Array.from(auth.username)[0].toUpperCase()
-  return role === 'admin' ? 'A' : '访'
-}
 
 function initialDevice(): LayoutDevice {
   if (typeof window === 'undefined') return 'desktop'
@@ -106,7 +84,6 @@ export default function App() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [reloadKey, setReloadKey] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
-  const [appVersion, setAppVersion] = useState('')
   const [networkOpen, setNetworkOpen] = useState(false)
   const [dockerOpen, setDockerOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
@@ -119,27 +96,7 @@ export default function App() {
   const auto = useSyncExternalStore(autoDetector.subscribe, autoDetector.getSnapshot, autoDetector.getSnapshot)
   const autoProbing = auto.phase === 'probing'
   const autoStatus: AutoNetworkStatus | null = auto.result?.status ?? null
-  const versionLabel = appVersion ? `v${appVersion.replace(/^v/, '')}` : '版本'
-
-  useEffect(() => {
-    let alive = true
-    loadSystemHealth()
-      .then((health) => {
-        if (alive) setAppVersion(health.version)
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [])
   const bookmarkAddress = bookmarkAddressMode(networkMode, autoStatus, autoProbing)
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('localhub.sidebar') === 'collapsed'
-    } catch {
-      return false
-    }
-  })
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const toastCounter = useRef(0)
 
@@ -270,18 +227,6 @@ export default function App() {
   }, [editing, isAdmin])
 
   const changeTheme = useCallback((mode: ThemeMode) => setThemeMode(mode), [])
-
-  const toggleSidebar = useCallback(() => {
-    setCollapsed((value) => {
-      const next = !value
-      try {
-        localStorage.setItem('localhub.sidebar', next ? 'collapsed' : 'expanded')
-      } catch {
-        /* 存储失败不影响本次交互 */
-      }
-      return next
-    })
-  }, [])
 
   const refresh = useCallback(
     (message?: string) => {
@@ -631,124 +576,45 @@ export default function App() {
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
 
-      <aside className={`sidebar${collapsed ? ' is-collapsed' : ''}`} aria-label="主导航">
-        <div className="sidebar-head">
+      <header className="topbar" aria-label="顶部栏">
+        <div className="topbar-inner">
           <div className="brand">
-            <BrandMark size={36} />
+            <BrandMark size={34} />
             <div className="brand-copy">
               <strong>LocalHub</strong>
               <span>Home</span>
             </div>
           </div>
-          <button
-            type="button"
-            className="icon-button collapse-button"
-            onClick={toggleSidebar}
-            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
-            aria-expanded={!collapsed}
-            title={collapsed ? '展开侧边栏' : '收起侧边栏'}
-          >
-            {collapsed ? <ChevronRightIcon size={17} /> : <ChevronLeftIcon size={17} />}
-          </button>
-        </div>
-
-        <nav className="sidebar-nav">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const active = item.id === 'home'
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-item${active ? ' is-active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-                title={collapsed ? item.label : undefined}
-                onClick={() => {
-                  if (item.id === 'services') openDocker()
-                  else if (item.id === 'backup') openBackup()
-                }}
-              >
-                <Icon size={19} />
-                <span>{item.label}</span>
+          <div className="topbar-actions">
+            {loadState === 'error' && (
+              <button type="button" className="icon-button" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
+                <RefreshIcon size={18} />
               </button>
-            )
-          })}
-        </nav>
-
-        <div className="sidebar-foot">
-          <button type="button" className="account-row" onClick={openAccount} aria-label="打开账户面板">
-            <span className="avatar" aria-hidden="true">
-              {avatarText(auth, currentRole)}
-            </span>
-            <span className="account-copy">
-              <strong>{auth?.authenticated ? auth.username : '访客'}</strong>
-              <span>{roleName(currentRole)}</span>
-            </span>
-            <ChevronRightIcon size={15} />
-          </button>
-        </div>
-      </aside>
-
-      <header className="mobile-topbar">
-        <div className="mobile-brand">
-          <BrandMark size={32} />
-          <div>
-            <strong>LocalHub</strong>
-            <span>Home</span>
+            )}
+            {isAdmin && loadState === 'ready' && !editing && (
+              <button
+                type="button"
+                className="icon-button edit-entry"
+                onClick={beginEditing}
+                aria-label="编辑首页"
+                title="编辑首页"
+              >
+                <PencilIcon size={18} />
+              </button>
+            )}
+            <button type="button" className="icon-button settings-entry" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
+              <SettingsIcon size={18} />
+            </button>
           </div>
-        </div>
-        <div className="mobile-actions">
-          <button
-            type="button"
-            className="version-entry version-entry--compact"
-            onClick={() => openSettings('system', true)}
-            aria-label={`当前版本 ${versionLabel}，点击检查更新`}
-            title="检查更新"
-          >
-            {versionLabel}
-          </button>
-          <button type="button" className="icon-button" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
-            <SettingsIcon size={18} />
-          </button>
-          <button type="button" className="avatar avatar-button" onClick={openAccount} aria-label="打开账户面板">
-            {avatarText(auth, currentRole)}
-          </button>
         </div>
       </header>
 
+
       <main className="main-content">
-        <section className="content-inner" aria-labelledby="page-title">
-          <header className="page-heading">
-            <div>
-              <h1 id="page-title">书签</h1>
-              {editing && <span className="heading-mode">{preview ? '预览模式' : '编辑模式'}</span>}
-            </div>
-            <div className="page-actions">
-              <button
-                type="button"
-                className="version-entry"
-                onClick={() => openSettings('system', true)}
-                aria-label={`当前版本 ${versionLabel}，点击检查更新`}
-                title="检查更新"
-              >
-                {versionLabel}
-              </button>
-              <button
-                type="button"
-                className="icon-button settings-entry"
-                onClick={() => openSettings()}
-                aria-label="打开系统设置"
-                title="系统设置"
-              >
-                <SettingsIcon size={18} />
-              </button>
-              {loadState === 'error' && (
-                <button type="button" className="icon-button" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
-                  <RefreshIcon size={18} />
-                </button>
-              )}
-            </div>
-          </header>
+        <section className="content-inner" aria-label="书签">
+          {editing && (
+            <div className="editing-indicator">{preview ? '预览模式' : '编辑模式'}</div>
+          )}
 
           {editing && (
             <EditToolbar
@@ -840,27 +706,6 @@ export default function App() {
         </section>
       </main>
 
-      <nav className="mobile-nav" aria-label="移动端导航">
-        {mobileNavItems.map((item) => {
-          const Icon = item.icon
-          const active = item.id === 'home'
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`mobile-nav-item${active ? ' is-active' : ''}`}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                if (item.id === 'services') openDocker()
-                else if (item.id === 'backup') openBackup()
-              }}
-            >
-              <Icon size={22} />
-              <span>{item.label}</span>
-            </button>
-          )
-        })}
-      </nav>
 
       {networkOpen && (
         <NetworkSheet

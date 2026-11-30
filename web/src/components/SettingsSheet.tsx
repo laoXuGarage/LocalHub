@@ -61,6 +61,7 @@ import { ThemeSwitcher } from './ThemeSwitcher'
 import {
   ArchiveIcon,
   CloseIcon,
+  GithubIcon,
   KeyIcon,
   LogoutIcon,
   NetworkIcon,
@@ -115,7 +116,7 @@ type WebDAVForm = {
 const tabs: Array<{ id: SettingsTab; label: string; hint: string; icon: typeof NetworkIcon; adminOnly: boolean }> = [
   { id: 'appearance', label: '外观', hint: '主题与显示', icon: SettingsIcon, adminOnly: false },
   { id: 'network', label: '网络', hint: '模式与目标', icon: NetworkIcon, adminOnly: false },
-  { id: 'docker', label: 'Docker', hint: '只读连接', icon: ServerIcon, adminOnly: true },
+  { id: 'docker', label: '服务', hint: 'Docker 只读连接', icon: ServerIcon, adminOnly: true },
   { id: 'backup', label: '备份', hint: '计划与 WebDAV', icon: ArchiveIcon, adminOnly: true },
   { id: 'account', label: '账户', hint: '登录与密码', icon: UserIcon, adminOnly: false },
   { id: 'system', label: '系统状态', hint: '版本与服务', icon: ShieldIcon, adminOnly: false },
@@ -824,7 +825,7 @@ export function SettingsSheet({
                     </span>
                   </div>
                 </div>
-                <p className="settings-footnote">桌面的侧边栏、移动端底部导航和所有面板共用同一套主题变量。</p>
+                <p className="settings-footnote">顶部栏、书签网格与所有设置面板共用同一套主题变量。</p>
                 {isAdmin && (
                   <div className="settings-card">
                     <div className="settings-subhead settings-subhead--inside">
@@ -1338,6 +1339,20 @@ export function SettingsSheet({
                 ) : (
                   <p className="settings-footnote">正在读取系统健康状态…</p>
                 )}
+                <div className="settings-card">
+                  <div className="settings-subhead settings-subhead--inside">
+                    <div>
+                      <h4>项目主页</h4>
+                      <p>laoXuGarage/LocalHub · 源码、Release 与离线安装包。</p>
+                    </div>
+                    <GithubIcon size={18} />
+                  </div>
+                  <div className="settings-action-row">
+                    <a className="quiet-button" href="https://github.com/laoXuGarage/LocalHub" target="_blank" rel="noreferrer">
+                      打开 GitHub
+                    </a>
+                  </div>
+                </div>
                 <div className="settings-card">
                   <div className="settings-subhead settings-subhead--inside"><div><h4>关键服务</h4><p>Docker、网络与备份的最近一次状态。</p></div></div>
                   <div className="settings-service-list">
