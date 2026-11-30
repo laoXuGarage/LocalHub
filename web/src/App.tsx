@@ -42,6 +42,7 @@ import { NetworkSheet } from './components/NetworkSheet'
 import { SettingsSheet, type SettingsTab } from './components/SettingsSheet'
 import {
   buildHomeTiles,
+  folderCapacity,
   folderNameOf,
   folderSizeFor,
   nextFolderName,
@@ -153,7 +154,6 @@ export default function App() {
   const [dragOverKey, setDragOverKey] = useState<string | null>(null)
   const [mergeTarget, setMergeTarget] = useState<string | null>(null)
   const [openFolder, setOpenFolder] = useState<string | null>(null)
-  const [folderAnchor, setFolderAnchor] = useState<DOMRect | null>(null)
   const [folderDialog, setFolderDialog] = useState<string | null>(null)
   const [folderSizes, setFolderSizes] = useState<FolderSizeMap>(() => readFolderSizes())
 
@@ -498,6 +498,19 @@ export default function App() {
   function mergeIntoFolder(sourceKey: string, target: { kind: 'bookmark'; key: string } | { kind: 'folder'; name: string }) {
     const existing = Array.from(new Set(drafts.map((item) => folderNameOf(item)).filter((item): item is string => Boolean(item))))
     const name = target.kind === 'folder' ? target.name : nextFolderName(existing)
+    if (target.kind === 'folder') {
+      const count = drafts.filter((item) => folderNameOf(item) === name).length
+      const size = folderSizeFor(folderSizes, device, name, count)
+      if (count >= folderCapacity(size)) {
+        if (size === 'grid8' && count < 16) {
+          setFolderSizes(saveFolderSize(device, name, 'grid16'))
+          notify(`「${name}」已扩展到占 16 格`, 'success')
+        } else {
+          notify(`「${name}」已满（16 个），请先移出一个图标`, 'error')
+          return
+        }
+      }
+    }
     const nextBookmarks = drafts.map((item) => {
       if (target.kind === 'bookmark' && item.key === target.key) {
         return { ...item, folder_path: [name, ...(item.folder_path ?? []).slice(1)] }
@@ -610,7 +623,7 @@ export default function App() {
     pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
     setFolderSizes(() => {
       removeFolderSize(device, from)
-      return saveFolderSize(device, cleaned, folderSizes[device]?.[from] ?? 'small')
+      return saveFolderSize(device, cleaned, folderSizes[device]?.[from] ?? 'grid8')
     })
     setFolderDialog(cleaned)
     notify(`文件夹已改名为「${cleaned}」`, 'success')
@@ -899,10 +912,11 @@ export default function App() {
                       key={`folder-${tile.name}`}
                       name={tile.name}
                       bookmarks={tile.bookmarks}
+                      addressMode={bookmarkAddress}
                       size={folderSizeFor(folderSizes, device, tile.name, tile.bookmarks.length)}
                       editing={editing && !preview}
                       dragOver={mergeTarget === `f:${tile.name}`}
-                      onOpen={(anchor) => { setFolderAnchor(anchor); setOpenFolder(tile.name) }}
+                      onOpen={() => setOpenFolder(tile.name)}
                       onManage={() => setFolderDialog(tile.name)}
                     />
                   )
@@ -933,7 +947,6 @@ export default function App() {
           name={openFolder}
           bookmarks={openFolderBookmarks}
           addressMode={bookmarkAddress}
-          anchor={folderAnchor}
           onClose={() => setOpenFolder(null)}
         />
       )}

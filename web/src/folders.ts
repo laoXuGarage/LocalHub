@@ -2,18 +2,25 @@ import type { Bookmark, LayoutDevice } from './types'
 import type { LayoutEntry } from './editor'
 
 /** 一级菜单上的文件夹窗口尺寸档；只有文件夹有大小，单个书签固定为一个图标格。 */
-export type FolderSize = 'small' | 'medium' | 'large'
+export type FolderSize = 'grid8' | 'grid16'
 
-export const folderSizeOrder: FolderSize[] = ['small', 'medium', 'large']
+export const folderSizeOrder: FolderSize[] = ['grid8', 'grid16']
 
 export const folderSizeLabels: Record<FolderSize, string> = {
-  small: '小',
-  medium: '中',
-  large: '大',
+  grid8: '占 8 格',
+  grid16: '占 16 格',
+}
+
+/** 旧版存的是 small/medium/large，读取时折算到新的 8/16 格。 */
+export function normalizeFolderSize(value: unknown): FolderSize | null {
+  if (value === 'grid8' || value === 'grid16') return value
+  if (value === 'small' || value === 'medium') return 'grid8'
+  if (value === 'large') return 'grid16'
+  return null
 }
 
 export function isFolderSize(value: string | null): value is FolderSize {
-  return value === 'small' || value === 'medium' || value === 'large'
+  return value === 'grid8' || value === 'grid16'
 }
 
 /** 书签所属的一级文件夹名；folder_path 为空表示直接放在一级菜单。 */
@@ -74,15 +81,11 @@ export function buildHomeTiles(bookmarks: Bookmark[], entries: LayoutEntry[]): H
 
 /** 文件夹大小按成员数给默认值，用户可在编辑模式里改并存到本机。 */
 export function defaultFolderSize(count: number): FolderSize {
-  if (count <= 6) return 'small'
-  if (count <= 12) return 'medium'
-  return 'large'
+  return count <= 8 ? 'grid8' : 'grid16'
 }
 
 export function folderCapacity(size: FolderSize): number {
-  if (size === 'small') return 6
-  if (size === 'medium') return 9
-  return 16
+  return size === 'grid8' ? 8 : 16
 }
 
 export type FolderSizeMap = Partial<Record<LayoutDevice, Record<string, FolderSize>>>
@@ -101,8 +104,8 @@ export function readFolderSizes(): FolderSizeMap {
 }
 
 export function folderSizeFor(map: FolderSizeMap, device: LayoutDevice, name: string, count: number): FolderSize {
-  const saved = map[device]?.[name]
-  return isFolderSize(saved ?? null) ? (saved as FolderSize) : defaultFolderSize(count)
+  const saved = normalizeFolderSize(map[device]?.[name])
+  return saved ?? defaultFolderSize(count)
 }
 
 export function saveFolderSize(device: LayoutDevice, name: string, size: FolderSize): FolderSizeMap {

@@ -7433,3 +7433,267 @@ img {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ============ 文件夹窗口：8 格 / 16 格，WeTab 式图标预览 ============ */
+.folder-tile {
+  padding: 10px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(155deg, rgba(26, 28, 38, 0.9), rgba(15, 17, 24, 0.82));
+  box-shadow: 0 12px 30px rgba(20, 24, 40, 0.18);
+  color: #f8fafc;
+}
+
+.folder-tile:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(155deg, rgba(32, 34, 46, 0.94), rgba(18, 20, 28, 0.86));
+}
+
+.folder-tile--grid8 {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+
+.folder-tile--grid16 {
+  grid-column: span 4;
+  grid-row: span 4;
+}
+
+.folder-tile--grid8 .folder-tile-preview {
+  grid-template-columns: repeat(4, 88px);
+  gap: 8px;
+  justify-content: center;
+  align-content: start;
+}
+
+.folder-tile--grid16 .folder-tile-preview {
+  grid-template-columns: repeat(4, 96px);
+  gap: 10px;
+  justify-content: center;
+  align-content: start;
+}
+
+.folder-tile .folder-mini {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 140ms ease;
+}
+
+.folder-tile .folder-mini:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.folder-tile .folder-mini:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 22px;
+}
+
+.folder-tile-name {
+  margin-top: auto;
+  color: #f7f9fc;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.folder-tile-count {
+  top: 8px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  backdrop-filter: blur(6px);
+}
+
+.folder-tile-edit {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.folder-tile.is-drag-over {
+  border-color: #a5b4fc;
+  box-shadow: inset 0 0 0 2px rgba(165, 180, 252, 0.75), 0 12px 30px rgba(20, 24, 40, 0.2);
+}
+
+@media (max-width: 900px) {
+  .folder-tile--grid8 .folder-tile-preview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .folder-tile--grid16 .folder-tile-preview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .folder-tile-name {
+    font-size: 12px;
+  }
+}
+
+/* 文件夹展开：接近整宽的深色玻璃横条，大图标带名称、可直接打开 */
+.folder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 10, 17, 0.34);
+  backdrop-filter: blur(5px);
+}
+
+.folder-panel--bar {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: min(1180px, 100%);
+  max-height: calc(100vh - 64px);
+  padding: 26px 36px 32px;
+  overflow: auto;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(155deg, rgba(30, 32, 43, 0.94), rgba(16, 18, 26, 0.9));
+  box-shadow: 0 28px 70px rgba(5, 8, 18, 0.4);
+  color: #f8fafc;
+}
+
+.folder-panel-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 2;
+}
+
+.folder-panel-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.folder-panel-head--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+}
+
+.folder-panel-head--center strong {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.folder-panel-head--center span {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12px;
+}
+
+.folder-panel-grid--big {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px 30px;
+  margin-top: 24px;
+  grid-template-columns: none;
+}
+
+.folder-big-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 96px;
+  color: #f8fafc;
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+
+.folder-big-item:hover {
+  transform: translateY(-3px);
+}
+
+.folder-big-item .bookmark-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+.folder-big-name {
+  max-width: 96px;
+  overflow: hidden;
+  color: #f2f5fb;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .folder-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .folder-panel--bar {
+    width: 100%;
+    max-height: 74vh;
+    padding: 22px 18px 26px;
+    border-radius: 24px;
+  }
+
+  .folder-panel-grid--big {
+    gap: 18px 16px;
+    margin-top: 18px;
+  }
+
+  .folder-big-item {
+    width: 66px;
+  }
+
+  .folder-big-item .bookmark-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+  }
+
+  .folder-big-name {
+    max-width: 66px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 900px) {
+  .folder-tile--grid16 .folder-tile-preview {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .folder-tile--grid16 .folder-tile-preview .bookmark-icon {
+    width: 100%;
+    height: 100%;
+  }
+
+  .folder-tile .folder-tile-name {
+    flex: 0 0 auto;
+    margin-top: 6px;
+  }
+}
+
+/* 成员未填满时，图标块在卡片内垂直居中，避免大片空白 */
+.folder-tile .folder-tile-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: center;
+}

@@ -1,21 +1,35 @@
 import type { Bookmark } from '../types'
 import type { FolderSize } from '../folders'
-import { hueFor } from '../lib'
+import { hueFor, bookmarkHref, bookmarkTarget } from '../lib'
+import type { BookmarkAddressMode } from '../network'
 import { BookmarkIcon } from './BookmarkIcon'
 
 type Props = {
   name: string
   bookmarks: Bookmark[]
   size: FolderSize
+  addressMode: BookmarkAddressMode
   editing?: boolean
   dragOver?: boolean
-  onOpen?: (anchor: DOMRect) => void
+  onOpen?: () => void
   onManage?: () => void
 }
 
-/** 一级菜单上的文件夹窗口：预览若干图标，点开在当前位置放大展开。 */
-export function FolderTile({ name, bookmarks, size, editing = false, dragOver = false, onOpen, onManage }: Props) {
-  const limit = size === 'small' ? 6 : size === 'medium' ? 9 : 16
+/**
+ * 一级菜单上的文件夹窗口：
+ * 卡片里排小图标预览，单个图标可以直接打开对应网站；点卡片空白处才展开文件夹。
+ */
+export function FolderTile({
+  name,
+  bookmarks,
+  size,
+  addressMode,
+  editing = false,
+  dragOver = false,
+  onOpen,
+  onManage,
+}: Props) {
+  const limit = size === 'grid8' ? 8 : 16
   const preview = bookmarks.slice(0, limit)
   const extra = bookmarks.length - preview.length
 
@@ -26,26 +40,43 @@ export function FolderTile({ name, bookmarks, size, editing = false, dragOver = 
       role="button"
       tabIndex={0}
       title={editing ? '管理文件夹' : `打开 ${name}（${bookmarks.length} 个）`}
-      onClick={(event) => (editing ? onManage?.() : onOpen?.(event.currentTarget.getBoundingClientRect()))}
+      onClick={() => (editing ? onManage?.() : onOpen?.())}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
           if (editing) onManage?.()
-          else onOpen?.(event.currentTarget.getBoundingClientRect())
+          else onOpen?.()
         }
       }}
     >
       <div className={`folder-tile-preview folder-tile-preview--${size}`}>
-        {preview.map((bookmark) => (
-          <span
-            className="folder-mini"
-            style={{ '--card-hue': String(hueFor(bookmark.id || 0)) } as React.CSSProperties}
-            key={bookmark.id}
-          >
-            <BookmarkIcon bookmark={bookmark} compact />
-          </span>
-        ))}
+        {preview.map((bookmark) => {
+          const style = { '--card-hue': String(hueFor(bookmark.id || 0)) } as React.CSSProperties
+          if (editing) {
+            return (
+              <span className="folder-mini" style={style} key={bookmark.id} title={bookmark.name}>
+                <BookmarkIcon bookmark={bookmark} compact />
+              </span>
+            )
+          }
+          const href = bookmarkHref(bookmark, addressMode)
+          const target = bookmarkTarget(bookmark)
+          return (
+            <a
+              className="folder-mini"
+              href={href}
+              target={target}
+              rel={target === '_blank' ? 'noreferrer' : undefined}
+              style={style}
+              key={bookmark.id}
+              title={bookmark.name}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <BookmarkIcon bookmark={bookmark} compact />
+            </a>
+          )
+        })}
         {extra > 0 && <span className="folder-tile-more">+{extra}</span>}
       </div>
       <span className="folder-tile-name">{name}</span>
