@@ -85,16 +85,10 @@ jobs:
           chmod 755 "$ROOT/install.sh"
 
           docker save "localhub:${VERSION}" -o "$DIST/localhub-${VERSION}-amd64.tar"
-          docker pull wollomatic/socket-proxy:1.14.0
-          docker save wollomatic/socket-proxy:1.14.0 \
-            -o "$DIST/wollomatic-socket-proxy-1.14.0-amd64.tar"
 
           (
             cd "$DIST"
-            sha256sum \
-              "localhub-${VERSION}-amd64.tar" \
-              "wollomatic-socket-proxy-1.14.0-amd64.tar" \
-              > "$ROOT/images/SHA256SUMS"
+            sha256sum "localhub-${VERSION}-amd64.tar" > "$ROOT/images/SHA256SUMS"
           )
           (
             cd "$ROOT"
@@ -111,7 +105,6 @@ jobs:
             sha256sum \
               "LocalHub-offline-${VERSION}-amd64-deploy.tar.gz" \
               "localhub-${VERSION}-amd64.tar" \
-              "wollomatic-socket-proxy-1.14.0-amd64.tar" \
               > SHA256SUMS
             cat SHA256SUMS
           )
@@ -125,7 +118,6 @@ jobs:
           ASSETS=(
             "dist/LocalHub-offline-${VERSION}-amd64-deploy.tar.gz"
             "dist/localhub-${VERSION}-amd64.tar"
-            "dist/wollomatic-socket-proxy-1.14.0-amd64.tar"
             "dist/SHA256SUMS"
           )
           if gh release view "$VERSION" >/dev/null 2>&1; then

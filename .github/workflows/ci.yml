@@ -10,7 +10,9 @@ permissions:
   contents: read
 
 env:
-  VERSION: v0.8.1
+  VERSION: v0.8.2
+  # 产品部署是单容器；CI 叠加历史 Socket Proxy 以保留 P5.1 安全回归。
+  COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
 
 jobs:
   go:

@@ -80,7 +80,7 @@ const (
 	startedAtFetchLimit = 100
 )
 
-// ListContainers 通过只读 Socket Proxy 获取容器列表，并补充 Docker API 提供的启动时间。
+// ListContainers 通过只读 Docker API 获取容器列表，并补充 Docker API 提供的启动时间。
 // 单个容器数据异常会被跳过，不影响其余容器。
 func (c *Client) ListContainers(ctx context.Context) ContainerList {
 	now := time.Now().UTC().Format(time.RFC3339)

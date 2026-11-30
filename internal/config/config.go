@@ -44,7 +44,11 @@ type Config struct {
 	LoginLockout     time.Duration
 
 	// P5.1 Docker 只读连接。DockerAPIURL 为空表示未配置，不应阻止启动。
-	DockerAPIURL  string
+	// 单容器部署直接使用 unix:///var/run/docker.sock。
+	DockerAPIURL string
+	// DockerGID 是宿主机 Docker Socket 所属组；设置后作为业务进程的补充组。
+	DockerGID     int
+	DockerGIDSet  bool
 	DockerTimeout time.Duration
 	// DockerRefreshInterval 是前端容器列表自动刷新的默认间隔。
 	DockerRefreshInterval time.Duration
@@ -138,6 +142,15 @@ func LoadFrom(env []string) (*Config, error) {
 			c.PGID = n
 		}
 	}
+	if v, ok := m["LOCALHUB_DOCKER_GID"]; ok && strings.TrimSpace(v) != "" {
+		n, err := strconv.Atoi(strings.TrimSpace(v))
+		if err != nil || n < 0 || n > 65535 {
+			bad("LOCALHUB_DOCKER_GID=%q 非法，必须是 0-65535 的整数", v)
+		} else {
+			c.DockerGID = n
+			c.DockerGIDSet = true
+		}
+	}
 
 	parseBool := func(key string, def bool) (bool, error) {
 		v, ok := m[key]
@@ -224,7 +237,7 @@ func LoadFrom(env []string) (*Config, error) {
 	}
 
 	// —— P5.1 Docker 只读连接 ——
-	// 只接受 HTTP(S) 或 Docker 惯例的 tcp://；unix:// 被拒绝，防止绕过 Socket Proxy。
+	// 单容器部署直接连接只读挂载的 Docker Unix Socket；也兼容 HTTP 代理地址。
 	if v := get("LOCALHUB_DOCKER_API_URL", ""); v != "" {
 		u, err := normalizeDockerAPIURL(v)
 		if err != nil {
@@ -272,12 +285,26 @@ func LoadFrom(env []string) (*Config, error) {
 }
 
 // normalizeDockerAPIURL 校验并归一化 Docker 连接地址。
-// 该函数不允许 unix://、用户信息、路径、查询参数或片段。
+// 单容器部署接受 unix:///绝对/socket/路径，也保留 http(s):// 与 tcp://。
 func normalizeDockerAPIURL(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	lower := strings.ToLower(raw)
 	if strings.HasPrefix(lower, "unix://") {
-		return "", fmt.Errorf("不允许 unix://，必须通过 Docker Socket Proxy")
+		u, err := url.Parse(raw)
+		if err != nil || u.Scheme != "unix" {
+			return "", fmt.Errorf("Unix Socket 地址无法解析")
+		}
+		if u.Host != "" {
+			return "", fmt.Errorf("Unix Socket 地址不得包含主机")
+		}
+		if u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+			return "", fmt.Errorf("Unix Socket 地址不得包含用户信息、查询参数或片段")
+		}
+		path := filepath.Clean(u.Path)
+		if path == "." || path == "/" || !filepath.IsAbs(path) {
+			return "", fmt.Errorf("Unix Socket 地址必须是绝对路径")
+		}
+		return "unix://" + path, nil
 	}
 	if strings.HasPrefix(lower, "tcp://") {
 		raw = "http://" + raw[len("tcp://"):]
@@ -287,7 +314,7 @@ func normalizeDockerAPIURL(raw string) (string, error) {
 		return "", fmt.Errorf("地址无法解析")
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return "", fmt.Errorf("只支持 http://、https:// 或 tcp://")
+		return "", fmt.Errorf("只支持 unix://、http://、https:// 或 tcp://")
 	}
 	if u.User != nil {
 		return "", fmt.Errorf("不得包含用户名或口令")

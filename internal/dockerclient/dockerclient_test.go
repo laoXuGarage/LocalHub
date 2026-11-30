@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -12,7 +13,8 @@ import (
 
 func TestNewRejectsUnsafeURLs(t *testing.T) {
 	cases := []string{
-		"unix:///var/run/docker.sock",
+		"unix://relative/docker.sock",
+		"unix://docker/var/run/docker.sock",
 		"ftp://docker-proxy:2375",
 		"http://user:pass@docker-proxy:2375",
 		"http://docker-proxy:2375/v1.52/containers/json",
@@ -22,6 +24,35 @@ func TestNewRejectsUnsafeURLs(t *testing.T) {
 		if _, err := New(raw, time.Second); err == nil {
 			t.Fatalf("%q 应被拒绝", raw)
 		}
+	}
+}
+
+func TestNewAcceptsUnixSocket(t *testing.T) {
+	socketPath := filepath.Join(t.TempDir(), "docker.sock")
+	listener, err := net.Listen("unix", socketPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/version" {
+			t.Errorf("只读客户端只应访问 /version，实际 %s", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ApiVersion":"1.52","Version":"29.1.3"}`))
+	}))
+	ts.Listener = listener
+	ts.Start()
+	defer ts.Close()
+
+	c, err := New("unix://"+socketPath, time.Second)
+	if err != nil {
+		t.Fatalf("Unix Socket 应被接受：%v", err)
+	}
+	if !c.configured || c.socketPath != socketPath {
+		t.Fatalf("Unix Socket 归一化错误：configured=%v socket=%q", c.configured, c.socketPath)
+	}
+	if got := c.Check(context.Background()).Status; got != StatusConnected {
+		t.Fatalf("Unix Socket 连接应成功，得到 %s", got)
 	}
 }
 

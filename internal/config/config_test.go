@@ -134,15 +134,19 @@ func TestDockerConfigDefaultsAndNormalization(t *testing.T) {
 	}
 
 	c, err = LoadFrom([]string{
-		"LOCALHUB_DOCKER_API_URL=tcp://docker-socket-proxy:2375",
+		"LOCALHUB_DOCKER_API_URL=unix:///var/run/docker.sock",
 		"LOCALHUB_DOCKER_TIMEOUT=5s",
 		"LOCALHUB_DOCKER_REFRESH_INTERVAL=60s",
+		"LOCALHUB_DOCKER_GID=999",
 	})
 	if err != nil {
 		t.Fatalf("合法的 Docker 配置不应报错：%v", err)
 	}
-	if c.DockerAPIURL != "http://docker-socket-proxy:2375" {
-		t.Fatalf("tcp:// 应归一化为 http://，得到 %q", c.DockerAPIURL)
+	if c.DockerAPIURL != "unix:///var/run/docker.sock" {
+		t.Fatalf("unix:// 应保留，得到 %q", c.DockerAPIURL)
+	}
+	if !c.DockerGIDSet || c.DockerGID != 999 {
+		t.Fatalf("Docker GID 解析错误：set=%v gid=%d", c.DockerGIDSet, c.DockerGID)
 	}
 	if c.DockerTimeout != 5*time.Second {
 		t.Fatalf("Docker 超时错误：%v", c.DockerTimeout)
@@ -154,10 +158,12 @@ func TestDockerConfigDefaultsAndNormalization(t *testing.T) {
 
 func TestDockerConfigRejectsUnsafeValues(t *testing.T) {
 	cases := []struct{ name, value, want string }{
-		{"Unix Socket 被拒", "LOCALHUB_DOCKER_API_URL=unix:///var/run/docker.sock", "LOCALHUB_DOCKER_API_URL"},
+		{"Unix Socket 相对路径", "LOCALHUB_DOCKER_API_URL=unix://var/run/docker.sock", "LOCALHUB_DOCKER_API_URL"},
+		{"Unix Socket 带主机", "LOCALHUB_DOCKER_API_URL=unix://docker/var/run/docker.sock", "LOCALHUB_DOCKER_API_URL"},
 		{"非 HTTP 协议", "LOCALHUB_DOCKER_API_URL=ftp://proxy:2375", "LOCALHUB_DOCKER_API_URL"},
 		{"带路径", "LOCALHUB_DOCKER_API_URL=http://proxy:2375/v1.52/containers/json", "LOCALHUB_DOCKER_API_URL"},
 		{"带用户信息", "LOCALHUB_DOCKER_API_URL=http://user:pass@proxy:2375", "LOCALHUB_DOCKER_API_URL"},
+		{"Docker GID 非法", "LOCALHUB_DOCKER_GID=abc", "LOCALHUB_DOCKER_GID"},
 		{"超时过短", "LOCALHUB_DOCKER_TIMEOUT=100ms", "LOCALHUB_DOCKER_TIMEOUT"},
 		{"超时过长", "LOCALHUB_DOCKER_TIMEOUT=60s", "LOCALHUB_DOCKER_TIMEOUT"},
 		{"刷新过短", "LOCALHUB_DOCKER_REFRESH_INTERVAL=5s", "LOCALHUB_DOCKER_REFRESH_INTERVAL"},

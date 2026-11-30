@@ -37,15 +37,15 @@ export function dockerStatusLabel(status: DockerConnectionStatus): string {
 export function dockerStatusDescription(status: DockerConnectionStatus): string {
   switch (status) {
     case 'connected':
-      return '已通过 Docker Socket Proxy 建立只读连接'
+      return '已建立 Docker 只读连接'
     case 'not_connected':
       return '尚未配置 Docker 连接'
     case 'connection_failed':
-      return '无法连接 Docker Socket Proxy，请检查部署配置'
+      return '无法连接 Docker，请检查 Socket 挂载与组权限'
     case 'permission_denied':
-      return 'Docker Socket Proxy 拒绝了访问，请检查只读权限配置'
+      return 'Docker 拒绝了访问，请检查 Socket 组权限'
     case 'service_unavailable':
-      return 'Docker Socket Proxy 或 Docker 服务暂时不可用'
+      return 'Docker 服务暂时不可用'
     default:
       return '暂时无法确定 Docker 连接状态'
   }

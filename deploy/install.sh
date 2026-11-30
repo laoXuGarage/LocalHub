@@ -35,12 +35,12 @@ if [ "$PUID" -eq 0 ]; then
 fi
 
 [ -f "$IMAGE_DIR/localhub-__VERSION__-amd64.tar" ] || die "缺少 LocalHub 离线镜像；请把镜像放入 $IMAGE_DIR 或设置 LOCALHUB_IMAGE_DIR"
-[ -f "$IMAGE_DIR/wollomatic-socket-proxy-1.14.0-amd64.tar" ] || die "缺少 Socket Proxy 离线镜像；请把镜像放入 $IMAGE_DIR 或设置 LOCALHUB_IMAGE_DIR"
 [ -f "$BUNDLE_DIR/docker-compose.yml" ] || die "缺少 docker-compose.yml"
 
 say "检查 Docker"
 command -v docker >/dev/null 2>&1 || die "未找到 docker 命令"
 docker info >/dev/null 2>&1 || die "Docker 未运行或当前用户无权限"
+[ -S /var/run/docker.sock ] || die "未找到 /var/run/docker.sock；单容器部署需要挂载 Docker Socket"
 
 if docker compose version >/dev/null 2>&1; then
   COMPOSE=(docker compose)
@@ -74,9 +74,7 @@ mkdir -p "$APP_DIR/data" "$COMPOSE_DIR"
 
 say "加载离线镜像"
 docker load -i "$IMAGE_DIR/localhub-__VERSION__-amd64.tar"
-docker load -i "$IMAGE_DIR/wollomatic-socket-proxy-1.14.0-amd64.tar"
 docker image inspect localhub:__VERSION__ >/dev/null || die "LocalHub 镜像加载后不存在 localhub:__VERSION__"
-docker image inspect wollomatic/socket-proxy:1.14.0 >/dev/null || die "Socket Proxy 镜像加载失败"
 
 say "生成 Compose 配置"
 if [ -e "$COMPOSE_DIR/.env" ]; then
@@ -124,13 +122,11 @@ LOCALHUB_LOGIN_MAX_FAILURES=5
 LOCALHUB_LOGIN_WINDOW=15m
 LOCALHUB_LOGIN_LOCKOUT=15m
 
-LOCALHUB_DOCKER_API_URL=http://docker-socket-proxy:2375
+LOCALHUB_DOCKER_API_URL=unix:///var/run/docker.sock
+LOCALHUB_DOCKER_SOCKET=/var/run/docker.sock
 LOCALHUB_DOCKER_TIMEOUT=3s
 LOCALHUB_DOCKER_REFRESH_INTERVAL=30s
 LOCALHUB_DOCKER_GID=${DOCKER_GID}
-LOCALHUB_DOCKER_PROXY_IMAGE=wollomatic/socket-proxy:1.14.0
-LOCALHUB_DOCKER_PROXY_CONTAINER=localhub-docker-socket-proxy
-LOCALHUB_DOCKER_PROXY_ALLOWFROM=localhub
 EOF
 chmod 600 "$COMPOSE_DIR/.env"
 
@@ -151,7 +147,7 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 if [ "$healthy" -ne 1 ]; then
-  "${COMPOSE[@]}" logs --tail=80 localhub docker-socket-proxy || true
+  "${COMPOSE[@]}" logs --tail=80 localhub || true
   die "服务未在 60 秒内变为 healthy"
 fi
 

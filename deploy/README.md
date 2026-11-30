@@ -1,24 +1,23 @@
 # LocalHub __VERSION__ 离线部署包（amd64）
 
-本包只包含 Compose、环境样例、安装脚本和校验文件，**不包含镜像文件**。两个镜像作为独立发布文件单独下载，避免离线包体积过大。
+本包只包含 Compose、环境样例、安装脚本和校验文件，**不包含镜像文件**。LocalHub 镜像作为独立发布文件单独下载，避免离线包体积过大。
 
 离线部署不需要安装 Go/Node，也不需要访问 GitHub 或 Docker Hub。
 
 ## 发布文件
 
-发布目录应包含以下 4 个文件：
+发布目录应包含以下 3 个文件：
 
 ```text
 LocalHub-offline-__VERSION__-amd64-deploy.tar.gz
 localhub-__VERSION__-amd64.tar
-wollomatic-socket-proxy-1.14.0-amd64.tar
 SHA256SUMS
 ```
 
 镜像：
 
 - `localhub:__VERSION__`，amd64，静态二进制 + distroless 根文件系统
-- `wollomatic/socket-proxy:1.14.0`，amd64，用于只读访问 Docker API
+- 单容器运行，直接只读挂载 `/var/run/docker.sock`，不包含 Socket Proxy 镜像
 
 在线环境也可以直接从 GHCR 拉取 LocalHub：
 
@@ -44,7 +43,7 @@ LocalHub-offline-__VERSION__-amd64/
 
 ## 一键安装
 
-把 4 个发布文件上传到飞牛的同一目录，例如 `/tmp/localhub-release`：
+把 3 个发布文件上传到飞牛的同一目录，例如 `/tmp/localhub-release`：
 
 ```bash
 cd /tmp/localhub-release
@@ -54,7 +53,7 @@ tar -xzf LocalHub-offline-__VERSION__-amd64-deploy.tar.gz
 cd LocalHub-offline-__VERSION__-amd64
 
 mkdir -p images
-mv ../localhub-__VERSION__-amd64.tar ../wollomatic-socket-proxy-1.14.0-amd64.tar images/
+mv ../localhub-__VERSION__-amd64.tar images/
 
 sudo bash install.sh
 ```
@@ -111,7 +110,6 @@ sudo FORCE=1 bash install.sh
 ```bash
 # 1. 载入镜像
 sudo docker load -i images/localhub-__VERSION__-amd64.tar
-sudo docker load -i images/wollomatic-socket-proxy-1.14.0-amd64.tar
 
 # 2. 建目录
 sudo mkdir -p /vol1/1000/docker/localhub/data
@@ -193,5 +191,5 @@ sudo docker compose up -d
 - 镜像内没有 Shell，排障使用 `/localhub --healthcheck`、`--selftest` 和容器日志。
 - 不要给 `localhub` 加 `user: root` 或 `cap_drop: ALL`；入口需要以 root 启动并降权到 `PUID/PGID`。
 - `PUID=0` 被应用明确禁止。
-- Docker 集成只通过 `docker-socket-proxy`，`localhub` 不直接挂载 Docker Socket。
+- Docker 集成使用单容器：`localhub` 只读挂载 `/var/run/docker.sock`，不再启动 Socket Proxy。Socket 组号由 `LOCALHUB_DOCKER_GID` 指定。
 - 默认口令只用于首次初始化；管理员已写入数据库后，修改或删除 .env 中的口令都不会覆盖已有账户。

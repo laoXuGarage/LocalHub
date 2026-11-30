@@ -20,17 +20,20 @@ services:
       LOCALHUB_LOGIN_MAX_FAILURES: "${LOCALHUB_LOGIN_MAX_FAILURES:-5}"
       LOCALHUB_LOGIN_WINDOW: "${LOCALHUB_LOGIN_WINDOW:-15m}"
       LOCALHUB_LOGIN_LOCKOUT: "${LOCALHUB_LOGIN_LOCKOUT:-15m}"
-      LOCALHUB_DOCKER_API_URL: "${LOCALHUB_DOCKER_API_URL:-http://docker-socket-proxy:2375}"
+      LOCALHUB_DOCKER_API_URL: "${LOCALHUB_DOCKER_API_URL:-unix:///var/run/docker.sock}"
+      LOCALHUB_DOCKER_GID: "${LOCALHUB_DOCKER_GID:-999}"
       LOCALHUB_DOCKER_TIMEOUT: "${LOCALHUB_DOCKER_TIMEOUT:-3s}"
       LOCALHUB_DOCKER_REFRESH_INTERVAL: "${LOCALHUB_DOCKER_REFRESH_INTERVAL:-30s}"
+    group_add:
+      - "${LOCALHUB_DOCKER_GID:-999}"
     volumes:
       - "${LOCALHUB_DATA_DIR:-/vol1/1000/docker/localhub/data}:/data"
-    networks:
-      - default
-      - docker-proxy
-    depends_on:
-      docker-socket-proxy:
-        condition: service_started
+      - type: bind
+        source: "${LOCALHUB_DOCKER_SOCKET:-/var/run/docker.sock}"
+        target: "/var/run/docker.sock"
+        read_only: true
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/localhub", "--healthcheck"]
@@ -39,31 +42,6 @@ services:
       retries: 3
       start_period: 15s
 
-  # LocalHub 访问 Docker API 的唯一入口，只读 GET/HEAD
-  docker-socket-proxy:
-    image: ${LOCALHUB_DOCKER_PROXY_IMAGE:-wollomatic/socket-proxy:1.14.0}
-    container_name: ${LOCALHUB_DOCKER_PROXY_CONTAINER:-localhub-docker-socket-proxy}
-    environment:
-      SP_ALLOWFROM: "${LOCALHUB_DOCKER_PROXY_ALLOWFROM:-localhub}"
-      SP_LISTENIP: "0.0.0.0"
-      SP_ALLOW_GET: '(/version|/_ping|/containers/json|/containers/[a-zA-Z0-9_.-]+/json|/v1\.[0-9]+/(version|_ping|containers/json|containers/[a-zA-Z0-9_.-]+/json))'
-      SP_ALLOW_HEAD: "/_ping"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    expose:
-      - "2375"
-    group_add:
-      - "${LOCALHUB_DOCKER_GID:-999}"
-    networks:
-      - docker-proxy
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
-
 networks:
   default:
     driver: bridge
-  docker-proxy:
-    driver: bridge
-    internal: true

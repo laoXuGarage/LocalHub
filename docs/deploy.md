@@ -43,8 +43,10 @@ cd /volume1/docker/localhub && docker compose up -d
 
 ## 3. 映射与安全边界
 
-- 只挂载一个目录到 `/data`：`${LOCALHUB_DATA_DIR}:/data`。
-- 不挂载宿主根目录、`/etc`、docker.sock 或无关目录。
+- 数据目录：`${LOCALHUB_DATA_DIR}:/data`。
+- Docker Socket：`/var/run/docker.sock:/var/run/docker.sock:ro`，只读挂载，单容器直接访问，不再启动 Socket Proxy 容器。
+- 不挂载宿主根目录、`/etc` 或无关目录。
+- Docker 客户端只发起 `GET /version`、`GET /containers/json` 与容器详情查询，不提供启停、删除、创建或命令执行入口。
 - 数据目录解析为 realpath，必须位于 `LOCALHUB_DATA_ALLOWED_ROOT`（默认即 `/data`）之内；符号链接与 `../` 逃逸会被拒绝并拒绝启动。
 - 数据库路径必须位于数据根之内。
 - 备份目录固定 `/data/backups`（P6 再落地自定义路径，且仍须落在 `/data` 内）。
@@ -64,6 +66,7 @@ cd /volume1/docker/localhub && docker compose up -d
 - `PUID/PGID` 默认 `1000:1000`。若你的 NAS 用户不是 1000，改 `.env` 即可，入口会自动把属主改成新值（仅顶层与已知子目录；历史文件错乱时用一次性 `CHOWN_RECURSIVE=1`）。
 - **不要写 `cap_drop: ALL`**：init 需要 `CAP_CHOWN`、`CAP_SETUID`、`CAP_SETGID`（Docker 默认具备）。
 - 默认禁止 `PUID=0`。确需排障才设 `ALLOW_ROOT=1`；此时 `/health` 的 `process.is_root` 为 true，非 root 保证失效。
+- `LOCALHUB_DOCKER_GID` 必须等于 `stat -c '%g' /var/run/docker.sock` 的输出。入口会把该组加入业务进程的补充组，否则 Docker 面板显示 `permission_denied`。
 
 ## 5. 验证
 

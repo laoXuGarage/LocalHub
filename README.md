@@ -11,7 +11,7 @@
 
 - 书签 CRUD、分组、网格布局、编辑模式、Spotlight 搜索、导入导出与本地图标
 - 网络模式 AUTO / LAN / WAN；路由器、旁路由、NAS 三种 HTTP 探测目标；在服务面板打开完整网络详情
-- Docker 只读发现：经 Socket Proxy 读取状态、容器与书签关联，不提供容器管理
+- Docker 只读发现：单容器内直接读取只读挂载的 Docker Socket，展示状态、容器与书签关联，不提供容器管理
 - 备份与恢复：本地计划、保留数量、手动备份、归档校验、选择性恢复、失败回滚、WebDAV 异地备份
 - 统一系统设置：外观、网络、Docker、备份、账户、系统状态六个页签；顶部常驻健康摘要与系统提醒
 - 通知：成功/失败 Toast 显示可读原因；离线、超时、服务不可达、鉴权失效分别说明
@@ -45,14 +45,15 @@ curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 | `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / admin | 仅管理员表为空时初始化；默认固定 admin/admin，自定义口令需 12–72 字节 |
 | `LOCALHUB_SESSION_TTL` | 2160h（90 天） | 服务端会话有效期，最长 8760h（365 天） |
 | `LOCALHUB_COOKIE_SECURE` | 0 | HTTPS 前置代理时设为 1 |
-| `LOCALHUB_DOCKER_API_URL` | `http://docker-socket-proxy:2375` | Docker Socket Proxy 地址；后端不向前端暴露该地址 |
+| `LOCALHUB_DOCKER_API_URL` | `unix:///var/run/docker.sock` | Docker API 地址；默认直连只读挂载的 Unix Socket，后端不向前端暴露该地址 |
+| `LOCALHUB_DOCKER_GID` | `999` | 宿主机 Docker Socket 组号，作为业务进程补充组 |
 | `LOCALHUB_DOCKER_TIMEOUT` | 3s | Docker API 单次请求超时 |
 | `LOCALHUB_DOCKER_REFRESH_INTERVAL` | 30s | 服务端容器发现刷新间隔 |
 | `WRITE_CHECK_FATAL` | 1 | 启动写自检失败时是否退出（0 则 degraded 运行，用于排障） |
 | `WRITE_CHECK_INTERVAL` | 60s | 周期性写自检间隔 |
 | `CHOWN_RECURSIVE` | 0 | 仅当历史属主错乱需要一次性递归修正时设为 1 |
 
-宿主机路径（`LOCALHUB_DATA_DIR` 冒号左侧、compose 文件位置）全部由部署者决定，仓库中不写死任何 NAS 实际路径。Docker 连接只能通过 Compose 环境变量配置，符合只读与最小暴露边界。详见 [docs/deploy.md](docs/deploy.md)。
+宿主机路径（`LOCALHUB_DATA_DIR` 冒号左侧、compose 文件位置）全部由部署者决定，仓库中不写死任何 NAS 实际路径。Docker 以单容器部署，Socket 只读挂载，客户端只发起 GET 请求。详见 [docs/deploy.md](docs/deploy.md)。
 
 ## 系统设置
 
@@ -78,7 +79,7 @@ internal/bookmark/      书签、分组、布局、导入导出
 internal/icon/          图标抓取与本地文件
 internal/network/       网络目标与 LAN/WAN 判断
 internal/probe/         HTTP 探测
-internal/dockerclient/  Socket Proxy 只读客户端
+internal/dockerclient/  Docker 只读客户端
 internal/backup/        计划、归档、WebDAV、恢复与回滚
 internal/static/        前端产物 embed
 web/                    Vite + React + TS

@@ -900,7 +900,7 @@ export function SettingsSheet({
                   <div>
                     <p className="eyebrow">DOCKER</p>
                     <h3 id="settings-docker-title">Docker 只读连接</h3>
-                    <p>连接由部署环境变量指向 Socket Proxy；界面不接收 Socket 路径，也不提供容器管理。</p>
+                    <p>连接由部署环境变量指向 Docker Socket；界面不接收 Socket 路径，也不提供容器管理。</p>
                   </div>
                   <span className="settings-chip" data-tone={dockerTone}>{docker ? dockerStatusLabel(docker.status) : '读取中'}</span>
                 </header>
@@ -934,7 +934,7 @@ export function SettingsSheet({
                     <button type="button" className="quiet-button" onClick={onOpenDocker}>查看容器列表</button>
                   </div>
                 </div>
-                <p className="settings-footnote">配置入口：在 Compose 中设置 <code>LOCALHUB_DOCKER_API_URL</code>、超时和刷新间隔，并保持 Socket Proxy 只允许 GET/HEAD。</p>
+                <p className="settings-footnote">配置入口：在 Compose 中设置 <code>LOCALHUB_DOCKER_API_URL</code>、超时和刷新间隔；Socket 只读挂载，客户端只发起 GET 请求。</p>
               </section>
             )}
 

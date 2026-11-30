@@ -26,6 +26,7 @@ func Run(cfg *config.Config, log *slog.Logger, self string) int {
 		slog.String("allowed_root", cfg.AllowedRoot),
 		slog.Int("puid", cfg.PUID),
 		slog.Int("pgid", cfg.PGID),
+		slog.Int("docker_gid", cfg.DockerGID),
 		slog.Bool("allow_root", cfg.AllowRoot),
 	)
 
@@ -77,12 +78,16 @@ func Run(cfg *config.Config, log *slog.Logger, self string) int {
 	cmd.Stderr = os.Stderr
 
 	if euid == 0 && cfg.PUID != 0 {
+		groups := []uint32{uint32(cfg.PGID)}
+		if cfg.DockerGIDSet && cfg.DockerGID != cfg.PGID {
+			groups = append(groups, uint32(cfg.DockerGID))
+		}
 		// 不在多线程进程中调用 setuid；由父进程在 fork 时指定子进程凭据。
 		cmd.SysProcAttr = &syscall.SysProcAttr{
 			Credential: &syscall.Credential{
 				Uid:    uint32(cfg.PUID),
 				Gid:    uint32(cfg.PGID),
-				Groups: []uint32{uint32(cfg.PGID)},
+				Groups: groups,
 			},
 		}
 	}

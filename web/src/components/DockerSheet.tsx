@@ -310,7 +310,7 @@ export function DockerSheet({ isAdmin, onClose }: Props) {
             ) : null}
 
             <p className="network-footnote network-footnote--muted">
-              LocalHub 仅通过 Docker Socket Proxy 读取容器状态；不提供启停、删除、创建、命令执行、日志、镜像、网络或卷管理入口。标签只作为普通文本数据展示，不执行其中内容。
+              LocalHub 仅通过只读挂载的 Docker Socket 读取容器状态；不提供启停、删除、创建、命令执行、日志、镜像、网络或卷管理入口。标签只作为普通文本数据展示，不执行其中内容。
             </p>
           </>
         )}

@@ -1,0 +1,39 @@
+# 仅用于 CI 复现历史 P5.1 Socket Proxy 安全验收。
+# 生产部署使用 docker-compose.yml 的单容器模式，本文件不打包、不参与安装。
+
+services:
+  localhub:
+    environment:
+      LOCALHUB_DOCKER_API_URL: "http://docker-socket-proxy:2375"
+    networks:
+      - default
+      - docker-proxy
+    depends_on:
+      docker-socket-proxy:
+        condition: service_started
+
+  docker-socket-proxy:
+    image: wollomatic/socket-proxy:1.14.0
+    container_name: localhub-docker-socket-proxy
+    environment:
+      SP_ALLOWFROM: "localhub"
+      SP_LISTENIP: "0.0.0.0"
+      SP_ALLOW_GET: '(/version|/_ping|/containers/json|/containers/[a-zA-Z0-9_.-]+/json|/v1\.[0-9]+/(version|_ping|containers/json|containers/[a-zA-Z0-9_.-]+/json))'
+      SP_ALLOW_HEAD: "/_ping"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    expose:
+      - "2375"
+    group_add:
+      - "${LOCALHUB_DOCKER_GID:-999}"
+    networks:
+      - docker-proxy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  docker-proxy:
+    driver: bridge
+    internal: true
