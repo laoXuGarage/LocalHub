@@ -13,13 +13,12 @@ import {
   updateBookmark,
   uploadBookmarkIcon,
 } from './api'
-import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, CardSize, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
+import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
 import { applyTheme, persistTheme, readTheme, watchSystemTheme } from './theme'
 import { explainError } from './errors'
 import {
   autoStatusText,
   bookmarkAddressMode,
-  bookmarkAddressShortLabel,
   isNetworkMode,
   networkEntryState,
   networkModeLabel,
@@ -28,7 +27,10 @@ import {
   readNetworkMode,
 } from './network'
 import { AUTO_CACHE_TTL_MS, createAutoDetector } from './autodetect'
-import { BookmarkCard } from './components/BookmarkCard'
+import { IconTile } from './components/IconTile'
+import { FolderTile } from './components/FolderTile'
+import { FolderOverlay } from './components/FolderOverlay'
+import { FolderDialog } from './components/FolderDialog'
 import { AccountSheet } from './components/AccountSheet'
 import { Toast, type ToastMessage, type ToastTone } from './components/Toast'
 import { BookmarkDrawer } from './components/BookmarkDrawer'
@@ -39,14 +41,23 @@ import { DockerSheet } from './components/DockerSheet'
 import { NetworkSheet } from './components/NetworkSheet'
 import { SettingsSheet, type SettingsTab } from './components/SettingsSheet'
 import {
+  buildHomeTiles,
+  folderNameOf,
+  folderSizeFor,
+  nextFolderName,
+  readFolderSizes,
+  removeFolderSize,
+  saveFolderSize,
+  type FolderSize,
+  type FolderSizeMap,
+} from './folders'
+import {
   appendEntry,
-  bookmarksByLayout,
   buildLayouts,
   findEntry,
   layoutPayload,
   moveEntry,
   removeEntry,
-  resizeEntry,
   toDraft,
   type DraftBookmark,
   type Layouts,
@@ -55,7 +66,6 @@ import {
   BrandMark,
   FolderIcon,
   GithubIcon,
-  NetworkIcon,
   PencilIcon,
   PlusIcon,
   RefreshIcon,
@@ -141,10 +151,18 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [dragKey, setDragKey] = useState<string | null>(null)
   const [dragOverKey, setDragOverKey] = useState<string | null>(null)
+  const [mergeTarget, setMergeTarget] = useState<string | null>(null)
+  const [openFolder, setOpenFolder] = useState<string | null>(null)
+  const [folderAnchor, setFolderAnchor] = useState<DOMRect | null>(null)
+  const [folderDialog, setFolderDialog] = useState<string | null>(null)
+  const [folderSizes, setFolderSizes] = useState<FolderSizeMap>(() => readFolderSizes())
 
   const historyRef = useRef<Snapshot[]>([])
   const historyIndexRef = useRef(0)
   const dragOverRef = useRef<string | null>(null)
+  const mergeTargetRef = useRef<string | null>(null)
+  const mergeTimerRef = useRef<number | null>(null)
+  const hoverTargetRef = useRef<string | null>(null)
   const createdIDsRef = useRef<Map<string, number>>(new Map())
 
   const notify = useCallback((text: string, tone: ToastTone = 'info', detail?: string) => {
@@ -314,11 +332,17 @@ export default function App() {
 
   const viewDrafts = useMemo(() => bookmarks.map(toDraft), [bookmarks])
   const viewLayouts = useMemo(() => buildLayouts(viewDrafts, serverLayout), [viewDrafts, serverLayout])
-  const visibleDrafts = useMemo(
-    () => bookmarksByLayout(editing ? drafts : viewDrafts, (editing ? layouts : viewLayouts)[device]),
-    [editing, drafts, viewDrafts, layouts, viewLayouts, device],
-  )
   const currentEntries = (editing ? layouts : viewLayouts)[device]
+  const sourceDrafts = editing ? drafts : viewDrafts
+  const homeTiles = useMemo(() => buildHomeTiles(sourceDrafts, currentEntries), [sourceDrafts, currentEntries])
+  const openFolderBookmarks = useMemo(
+    () => (openFolder ? sourceDrafts.filter((item) => folderNameOf(item) === openFolder) : []),
+    [openFolder, sourceDrafts],
+  )
+  const dialogBookmarks = useMemo(
+    () => (folderDialog ? sourceDrafts.filter((item) => folderNameOf(item) === folderDialog) : []),
+    [folderDialog, sourceDrafts],
+  )
   const isDirty = editing && historyIndex > 0
   const canUndo = editing && historyIndex > 0
   const canRedo = editing && historyIndex < history.length - 1
@@ -369,6 +393,9 @@ export default function App() {
     setHistoryIndex(0)
     setDragKey(null)
     setDragOverKey(null)
+    setMergeTarget(null)
+    setOpenFolder(null)
+    setFolderDialog(null)
   }, [])
 
   const requestCancel = useCallback(() => {
@@ -455,34 +482,98 @@ export default function App() {
     })
   }
 
-  function changeSize(key: string, size: CardSize) {
-    const nextEntries = resizeEntry(layouts[device], key, size)
-    if (nextEntries === layouts[device]) return
-    pushHistory({ bookmarks: drafts, layouts: { ...layouts, [device]: nextEntries }, deletedIDs })
+  function resetDragState() {
+    if (mergeTimerRef.current !== null) {
+      window.clearTimeout(mergeTimerRef.current)
+      mergeTimerRef.current = null
+    }
+    dragOverRef.current = null
+    mergeTargetRef.current = null
+    hoverTargetRef.current = null
+    setDragKey(null)
+    setDragOverKey(null)
+    setMergeTarget(null)
+  }
+
+  function mergeIntoFolder(sourceKey: string, target: { kind: 'bookmark'; key: string } | { kind: 'folder'; name: string }) {
+    const existing = Array.from(new Set(drafts.map((item) => folderNameOf(item)).filter((item): item is string => Boolean(item))))
+    const name = target.kind === 'folder' ? target.name : nextFolderName(existing)
+    const nextBookmarks = drafts.map((item) => {
+      if (target.kind === 'bookmark' && item.key === target.key) {
+        return { ...item, folder_path: [name, ...(item.folder_path ?? []).slice(1)] }
+      }
+      if (item.key === sourceKey) {
+        return { ...item, folder_path: [name] }
+      }
+      return item
+    })
+    pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
+    notify(target.kind === 'folder' ? `已加入「${name}」` : `已创建文件夹「${name}」`, 'success')
+    if (target.kind === 'bookmark') {
+      setFolderSizes(readFolderSizes())
+      setFolderDialog(name)
+    }
   }
 
   const finishDrag = useCallback(() => {
     const source = dragKey
-    const target = dragOverRef.current
-    if (source && target && source !== target) {
-      const nextEntries = moveEntry(layouts[device], source, target)
-      if (nextEntries !== layouts[device]) {
-        pushHistory({ bookmarks: drafts, layouts: { ...layouts, [device]: nextEntries }, deletedIDs })
+    const merge = mergeTargetRef.current
+    if (source && merge) {
+      if (merge.startsWith('f:')) {
+        mergeIntoFolder(source, { kind: 'folder', name: merge.slice(2) })
+      } else if (merge.startsWith('b:')) {
+        const targetKey = merge.slice(2)
+        if (targetKey !== source) mergeIntoFolder(source, { kind: 'bookmark', key: targetKey })
+      }
+    } else {
+      const target = dragOverRef.current
+      if (source && target && source !== target) {
+        const nextEntries = moveEntry(layouts[device], source, target)
+        if (nextEntries !== layouts[device]) {
+          pushHistory({ bookmarks: drafts, layouts: { ...layouts, [device]: nextEntries }, deletedIDs })
+        }
       }
     }
-    setDragKey(null)
-    dragOverRef.current = null
-    setDragOverKey(null)
+    resetDragState()
   }, [dragKey, layouts, drafts, deletedIDs, device])
 
   useEffect(() => {
     if (!dragKey) return
+    const clearMerge = () => {
+      if (mergeTimerRef.current !== null) {
+        window.clearTimeout(mergeTimerRef.current)
+        mergeTimerRef.current = null
+      }
+      mergeTargetRef.current = null
+      setMergeTarget(null)
+    }
     const move = (event: PointerEvent) => {
       const element = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null
       const card = element?.closest('[data-key]') as HTMLElement | null
+      const folder = element?.closest('[data-folder]') as HTMLElement | null
       const key = card?.dataset.key ?? null
+      const folderName = folder?.dataset.folder ?? null
       dragOverRef.current = key
       setDragOverKey(key)
+
+      const targetID = folderName ? `f:${folderName}` : key ? `b:${key}` : null
+      if (targetID === hoverTargetRef.current) return
+      hoverTargetRef.current = targetID
+      clearMerge()
+      if (!targetID) return
+      if (folderName) {
+        // 拖到文件夹窗口上直接加入，不需要停留。
+        mergeTargetRef.current = targetID
+        setMergeTarget(targetID)
+        return
+      }
+      if (key === dragKey) return
+      // 停在另一个图标上约 0.45 秒才合成文件夹，短拖仍然只是排序。
+      mergeTimerRef.current = window.setTimeout(() => {
+        if (hoverTargetRef.current !== targetID) return
+        mergeTargetRef.current = targetID
+        setMergeTarget(targetID)
+      }, 450)
     }
     const up = () => finishDrag()
     window.addEventListener('pointermove', move, { passive: true })
@@ -492,6 +583,10 @@ export default function App() {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
+      if (mergeTimerRef.current !== null) {
+        window.clearTimeout(mergeTimerRef.current)
+        mergeTimerRef.current = null
+      }
     }
   }, [dragKey, finishDrag])
 
@@ -499,9 +594,46 @@ export default function App() {
     if (saving) return
     event.preventDefault()
     event.stopPropagation()
-    dragOverRef.current = null
-    setDragOverKey(null)
+    resetDragState()
     setDragKey(key)
+  }
+
+  function renameFolder(from: string, to: string) {
+    const cleaned = to.trim().slice(0, 32)
+    if (!cleaned || cleaned === from) {
+      setFolderDialog(null)
+      return
+    }
+    const nextBookmarks = drafts.map((item) =>
+      folderNameOf(item) === from ? { ...item, folder_path: [cleaned, ...(item.folder_path ?? []).slice(1)] } : item,
+    )
+    pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
+    setFolderSizes(() => {
+      removeFolderSize(device, from)
+      return saveFolderSize(device, cleaned, folderSizes[device]?.[from] ?? 'small')
+    })
+    setFolderDialog(cleaned)
+    notify(`文件夹已改名为「${cleaned}」`, 'success')
+  }
+
+  function changeFolderSize(name: string, size: FolderSize) {
+    setFolderSizes(saveFolderSize(device, name, size))
+  }
+
+  function removeFromFolder(bookmark: DraftBookmark) {
+    const nextBookmarks = drafts.map((item) => (item.key === bookmark.key ? { ...item, folder_path: (item.folder_path ?? []).slice(1) } : item))
+    pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
+    notify(`「${bookmark.name}」已移回一级菜单`, 'info')
+  }
+
+  function dissolveFolder(name: string) {
+    const nextBookmarks = drafts.map((item) =>
+      folderNameOf(item) === name ? { ...item, folder_path: [] } : item,
+    )
+    pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
+    setFolderSizes(removeFolderSize(device, name))
+    setFolderDialog(null)
+    notify(`已解散「${name}」`, 'info')
   }
 
   function inputFor(draft: DraftBookmark): BookmarkInput {
@@ -619,23 +751,35 @@ export default function App() {
               </button>
             )}
             {!editing && (
-              <button
-                type="button"
-                className="network-entry topbar-chip"
-                onClick={openNetwork}
-                aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}，书签使用${bookmarkAddressShortLabel(bookmarkAddress)}，打开网络设置`}
-                title={`网络 ${networkEntry.label} · ${bookmarkAddressShortLabel(bookmarkAddress)}`}
+              <div
+                className="network-segment"
+                role="group"
+                aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}`}
               >
-                <NetworkIcon size={16} />
-                <span className="network-entry-label">网络</span>
-                <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
-                <strong className={`network-state-text network-state-text--${networkEntry.tone}`}>
-                  {networkEntry.label}
-                </strong>
-                {networkEntry.preference === 'auto' && networkEntry.label !== 'AUTO' && (
-                  <span className="network-entry-auto">AUTO</span>
-                )}
-              </button>
+                {(['auto', 'lan', 'wan'] as NetworkMode[]).map((mode) => {
+                  const active = networkMode === mode
+                  const label = mode === 'auto' ? 'AUTO' : mode.toUpperCase()
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      className={`network-segment-option${active ? ' is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => changeNetworkMode(mode)}
+                      title={
+                        mode === 'auto'
+                          ? `自动识别网络（当前 ${networkEntry.label}）`
+                          : `使用 ${label} 地址打开书签`
+                      }
+                    >
+                      {label}
+                      {mode === 'auto' && active && (
+                        <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
             )}
             <button
               type="button"
@@ -724,7 +868,7 @@ export default function App() {
             </div>
           )}
 
-          {loadState === 'ready' && visibleDrafts.length === 0 && (
+          {loadState === 'ready' && homeTiles.length === 0 && (
             <div className="state-card">
               <span className="state-icon">
                 <FolderIcon size={30} />
@@ -746,32 +890,65 @@ export default function App() {
             </div>
           )}
 
-          {loadState === 'ready' && visibleDrafts.length > 0 && (
-            <div className={`bookmark-grid${editing && !preview ? ' is-editing-grid' : ''}`} aria-label={preview ? '首页预览' : '书签列表'}>
-              {visibleDrafts.map((bookmark, index) => {
-                const size = editing ? findEntry(currentEntries, bookmark.key)?.size ?? 'medium' : currentEntries.find((entry) => entry.key === bookmark.key)?.size ?? 'medium'
+          {loadState === 'ready' && homeTiles.length > 0 && (
+            <div className={`home-grid${editing && !preview ? ' is-editing-grid' : ''}`} aria-label={preview ? '首页预览' : '书签列表'}>
+              {homeTiles.map((tile) => {
+                if (tile.type === 'folder') {
+                  return (
+                    <FolderTile
+                      key={`folder-${tile.name}`}
+                      name={tile.name}
+                      bookmarks={tile.bookmarks}
+                      size={folderSizeFor(folderSizes, device, tile.name, tile.bookmarks.length)}
+                      editing={editing && !preview}
+                      dragOver={mergeTarget === `f:${tile.name}`}
+                      onOpen={(anchor) => { setFolderAnchor(anchor); setOpenFolder(tile.name) }}
+                      onManage={() => setFolderDialog(tile.name)}
+                    />
+                  )
+                }
                 return (
-                  <BookmarkCard
-                    bookmark={bookmark}
-                    index={index}
-                    size={size}
+                  <IconTile
+                    key={tile.key}
+                    bookmark={tile.bookmark}
+                    dataKey={tile.key}
                     addressMode={bookmarkAddress}
-                    key={bookmark.key}
                     editing={editing && !preview}
-                    dragOver={dragOverKey === bookmark.key}
-                    dataKey={bookmark.key}
-                    onEdit={() => setDrawer({ open: true, initial: bookmark })}
-                    onSizeChange={(nextSize) => changeSize(bookmark.key, nextSize)}
-                    onDragStart={(event) => startDrag(bookmark.key, event)}
+                    dragOver={dragOverKey === tile.key}
+                    mergeHint={mergeTarget === `b:${tile.key}`}
+                    onEdit={() => setDrawer({ open: true, initial: tile.bookmark as DraftBookmark })}
+                    onDragStart={(event) => startDrag(tile.key, event)}
                   />
                 )
               })}
             </div>
           )}
+
         </section>
       </main>
 
 
+      {openFolder && openFolderBookmarks.length > 0 && (
+        <FolderOverlay
+          name={openFolder}
+          bookmarks={openFolderBookmarks}
+          addressMode={bookmarkAddress}
+          anchor={folderAnchor}
+          onClose={() => setOpenFolder(null)}
+        />
+      )}
+      {folderDialog && dialogBookmarks.length > 0 && (
+        <FolderDialog
+          name={folderDialog}
+          bookmarks={dialogBookmarks}
+          size={folderSizeFor(folderSizes, device, folderDialog, dialogBookmarks.length)}
+          onRename={(next) => renameFolder(folderDialog, next)}
+          onSizeChange={(size) => changeFolderSize(folderDialog, size)}
+          onRemove={removeFromFolder}
+          onDissolve={() => dissolveFolder(folderDialog)}
+          onClose={() => setFolderDialog(null)}
+        />
+      )}
       {networkOpen && (
         <NetworkSheet
           mode={networkMode}
