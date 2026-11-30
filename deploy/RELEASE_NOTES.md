@@ -3,7 +3,7 @@ LocalHub 离线部署包与 amd64 Docker 镜像。
 ## 镜像
 
 ```bash
-docker pull ghcr.io/laoxuhome/localhub:__VERSION__
+docker pull ghcr.io/laoxugarage/localhub:__VERSION__
 ```
 
 ## 发布文件

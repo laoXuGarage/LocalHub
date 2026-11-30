@@ -23,8 +23,8 @@ SHA256SUMS
 在线环境也可以直接从 GHCR 拉取 LocalHub：
 
 ```bash
-docker pull ghcr.io/laoxuhome/localhub:__VERSION__
-docker tag ghcr.io/laoxuhome/localhub:__VERSION__ localhub:__VERSION__
+docker pull ghcr.io/laoxugarage/localhub:__VERSION__
+docker tag ghcr.io/laoxugarage/localhub:__VERSION__ localhub:__VERSION__
 ```
 
 离线部署仍使用发布附件中的 `localhub-__VERSION__-amd64.tar`。

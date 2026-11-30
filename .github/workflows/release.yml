@@ -15,7 +15,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: laoxuhome/localhub
+  IMAGE_NAME: laoxugarage/localhub
 
 jobs:
   release:

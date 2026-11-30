@@ -72,7 +72,7 @@ import {
 type LoadState = 'loading' | 'ready' | 'error'
 type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: number[] }
 
-const PROJECT_URL = 'https://github.com/laoXuHome/LocalHub'
+const PROJECT_URL = 'https://github.com/laoXuGarage/LocalHub'
 
 const navItems = [
   { id: 'home', label: '首页', icon: HomeIcon },
@@ -722,7 +722,7 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
             aria-label="打开 LocalHub GitHub 项目"
-            title="GitHub · laoXuHome/LocalHub"
+            title="GitHub · laoXuGarage/LocalHub"
           >
             <GithubIcon size={18} />
           </a>
@@ -780,7 +780,7 @@ export default function App() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="打开 LocalHub GitHub 项目"
-                title="GitHub · laoXuHome/LocalHub"
+                title="GitHub · laoXuGarage/LocalHub"
               >
                 <GithubIcon size={18} />
               </a>

@@ -38,7 +38,7 @@ LABEL org.opencontainers.image.title="LocalHub" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${COMMIT}" \
       org.opencontainers.image.created="${BUILD_TIME}" \
-      org.opencontainers.image.source="https://github.com/laoXuHome/LocalHub"
+      org.opencontainers.image.source="https://github.com/laoXuGarage/LocalHub"
 
 COPY --from=build /out/localhub /localhub
 
