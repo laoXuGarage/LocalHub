@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   changePassword,
+  changeUsername,
+  checkUpdate,
   loadBackupOverview,
   loadBackupRestoreTasks,
   loadDockerContainers,
@@ -33,6 +35,7 @@ import type {
   RestoreTask,
   SystemHealth,
   ThemeMode,
+  UpdateCheck,
 } from '../types'
 import type { AutoDetectionResult } from '../autodetect'
 import {
@@ -61,6 +64,7 @@ import {
   KeyIcon,
   LogoutIcon,
   NetworkIcon,
+  PencilIcon,
   RefreshIcon,
   ServerIcon,
   SettingsIcon,
@@ -68,7 +72,7 @@ import {
   UserIcon,
 } from './Icons'
 
-type SettingsTab = 'appearance' | 'network' | 'docker' | 'backup' | 'account' | 'system'
+export type SettingsTab = 'appearance' | 'network' | 'docker' | 'backup' | 'account' | 'system'
 
 type Props = {
   isAdmin: boolean
@@ -86,6 +90,9 @@ type Props = {
   onOpenBackup: () => void
   onOpenAccount: () => void
   onRefreshApp: (message: string) => void
+  onBeginEditing: () => void
+  initialTab?: SettingsTab
+  checkUpdateOnOpen?: boolean
 }
 
 type BackupForm = {
@@ -185,8 +192,11 @@ export function SettingsSheet({
   onOpenBackup,
   onOpenAccount,
   onRefreshApp,
+  onBeginEditing,
+  initialTab = 'appearance',
+  checkUpdateOnOpen = false,
 }: Props) {
-  const [tab, setTab] = useState<SettingsTab>('appearance')
+  const [tab, setTab] = useState<SettingsTab>(initialTab)
   const [health, setHealth] = useState<SystemHealth | null>(null)
   const [network, setNetwork] = useState<NetworkProbeStatus | null>(null)
   const [targets, setTargets] = useState<NetworkConfig | null>(null)
@@ -204,6 +214,11 @@ export function SettingsSheet({
   const [probeRun, setProbeRun] = useState<NetworkProbeRun | null>(null)
   const [passwordNotice, setPasswordNotice] = useState('')
   const [passwordError, setPasswordError] = useState('')
+  const [usernameNotice, setUsernameNotice] = useState('')
+  const [usernameError, setUsernameError] = useState('')
+  const [update, setUpdate] = useState<UpdateCheck | null>(null)
+  const [updateBusy, setUpdateBusy] = useState(false)
+  const [updateError, setUpdateError] = useState('')
   const [backupNotice, setBackupNotice] = useState('')
   const [backupError, setBackupError] = useState('')
   const [webdavNotice, setWebdavNotice] = useState('')
@@ -608,6 +623,49 @@ export function SettingsSheet({
     }
   }
 
+  async function submitUsername(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setBusy('username')
+    setUsernameError('')
+    setUsernameNotice('')
+    try {
+      await changeUsername(String(data.get('username_current_password') || ''), String(data.get('new_username') || ''))
+      form.reset()
+      setUsernameNotice('账号已修改')
+      onRefreshApp('账号已修改')
+    } catch (error) {
+      setUsernameError(errorText(error, '修改账号失败'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const runUpdateCheck = useCallback(async () => {
+    if (updateBusy) return
+    setUpdateBusy(true)
+    setUpdateError('')
+    try {
+      const result = await checkUpdate()
+      setUpdate(result)
+      if (result.error) setUpdateError(result.error)
+    } catch (error) {
+      setUpdateError(errorText(error, '检查更新失败'))
+    } finally {
+      setUpdateBusy(false)
+    }
+  }, [updateBusy])
+
+  useEffect(() => {
+    setTab(initialTab)
+  }, [initialTab])
+
+  useEffect(() => {
+    if (checkUpdateOnOpen) void runUpdateCheck()
+  }, [checkUpdateOnOpen, runUpdateCheck])
+
   async function submitPassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
@@ -767,6 +825,29 @@ export function SettingsSheet({
                   </div>
                 </div>
                 <p className="settings-footnote">桌面的侧边栏、移动端底部导航和所有面板共用同一套主题变量。</p>
+                {isAdmin && (
+                  <div className="settings-card">
+                    <div className="settings-subhead settings-subhead--inside">
+                      <div>
+                        <h4>首页编辑</h4>
+                        <p>添加、删除、排序与调整卡片尺寸，保存后立即生效。</p>
+                      </div>
+                      <PencilIcon size={18} />
+                    </div>
+                    <div className="settings-action-row">
+                      <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => {
+                          onClose()
+                          onBeginEditing()
+                        }}
+                      >
+                        进入编辑首页
+                      </button>
+                    </div>
+                  </div>
+                )}
               </section>
             )}
 
@@ -1117,6 +1198,30 @@ export function SettingsSheet({
                     <div className="settings-card">
                       <div className="settings-subhead settings-subhead--inside">
                         <div>
+                          <h4>修改账号</h4>
+                          <p>账号 1–64 字节，不能包含空白字符。</p>
+                        </div>
+                        <UserIcon size={18} />
+                      </div>
+                      <form className="settings-password-form" onSubmit={submitUsername}>
+                        <label>
+                          当前密码
+                          <input name="username_current_password" type="password" autoComplete="current-password" required disabled={Boolean(busy)} />
+                        </label>
+                        <label>
+                          新账号
+                          <input name="new_username" type="text" autoComplete="username" defaultValue={auth?.username || 'admin'} minLength={1} maxLength={64} required disabled={Boolean(busy)} />
+                        </label>
+                        <button type="submit" className="primary-button" disabled={Boolean(busy)}>
+                          {busy === 'username' ? '处理中…' : '保存新账号'}
+                        </button>
+                      </form>
+                      {usernameNotice && <p className="form-message form-message--ok">{usernameNotice}</p>}
+                      {usernameError && <p className="form-message form-message--error" role="alert">{usernameError}</p>}
+                    </div>
+                    <div className="settings-card">
+                      <div className="settings-subhead settings-subhead--inside">
+                        <div>
                           <h4>修改密码</h4>
                           <p>新密码任意非空，最长 72 字节；修改后其他设备会话会被注销。</p>
                         </div>
@@ -1177,6 +1282,35 @@ export function SettingsSheet({
                         <div><span>运行时长</span><strong>{formatUptime(health.uptime_seconds)}</strong></div>
                         <div><span>时区</span><strong>{health.tz}</strong></div>
                         <div><span>进程 UID/GID</span><strong>{health.process.uid}:{health.process.gid}{health.process.is_root ? ' · root' : ''}</strong></div>
+                      </div>
+                    </div>
+                    <div className="settings-card">
+                      <div className="settings-subhead settings-subhead--inside">
+                        <div>
+                          <h4>版本与更新</h4>
+                          <p>读取 GitHub 最新 Release，与归档离线安装包版本比较。</p>
+                        </div>
+                        <span className="settings-chip" data-tone={update?.has_update ? 'warn' : 'ok'}>
+                          {updateBusy ? '检查中' : update?.has_update ? '有新版本' : update ? '已是最新' : '未检查'}
+                        </span>
+                      </div>
+                      <div className="settings-kv-grid settings-kv-grid--wide">
+                        <div><span>当前版本</span><strong>{health.version}</strong></div>
+                        <div><span>最新版本</span><strong>{update?.latest ? `v${update.latest}` : '—'}</strong></div>
+                        <div><span>离线安装包</span><strong>{update?.offline_package || '—'}</strong></div>
+                        <div><span>检查时间</span><strong>{update?.checked_at ? formatBackupTime(update.checked_at) : '—'}</strong></div>
+                      </div>
+                      {updateError && <p className="form-message form-message--error" role="alert">{updateError}</p>}
+                      <div className="settings-action-row">
+                        <button type="button" className="quiet-button" onClick={() => void runUpdateCheck()} disabled={updateBusy}>
+                          <RefreshIcon size={14} />
+                          {updateBusy ? '检查中…' : '检查更新'}
+                        </button>
+                        {update?.release_url && (
+                          <a className="quiet-button" href={update.release_url} target="_blank" rel="noreferrer">
+                            打开发布页
+                          </a>
+                        )}
                       </div>
                     </div>
                     <div className="settings-card">

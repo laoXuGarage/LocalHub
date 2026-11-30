@@ -7,6 +7,7 @@ import {
   loadBookmarks,
   loadLayout,
   loadNetworkProbeTargets,
+  loadSystemHealth,
   refreshFavicon,
   saveLayout,
   updateBookmark,
@@ -18,10 +19,7 @@ import { explainError } from './errors'
 import {
   autoStatusText,
   bookmarkAddressMode,
-  bookmarkAddressShortLabel,
   isNetworkMode,
-  networkEntryState,
-  networkModeLabel,
   networkModeStorageKey,
   persistNetworkMode,
   readNetworkMode,
@@ -36,8 +34,7 @@ import { EditToolbar } from './components/EditToolbar'
 import { BackupSheet } from './components/BackupSheet'
 import { DockerSheet } from './components/DockerSheet'
 import { NetworkSheet } from './components/NetworkSheet'
-import { SpotlightSearch } from './components/SpotlightSearch'
-import { SettingsSheet } from './components/SettingsSheet'
+import { SettingsSheet, type SettingsTab } from './components/SettingsSheet'
 import {
   appendEntry,
   bookmarksByLayout,
@@ -54,16 +51,12 @@ import {
 import {
   ArchiveIcon,
   BrandMark,
-  GithubIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   FolderIcon,
   HomeIcon,
-  NetworkIcon,
-  PencilIcon,
   PlusIcon,
   RefreshIcon,
-  SearchIcon,
   ServerIcon,
   SettingsIcon,
   WifiOffIcon,
@@ -71,8 +64,6 @@ import {
 
 type LoadState = 'loading' | 'ready' | 'error'
 type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: number[] }
-
-const PROJECT_URL = 'https://github.com/laoXuGarage/LocalHub'
 
 const navItems = [
   { id: 'home', label: '首页', icon: HomeIcon },
@@ -115,18 +106,32 @@ export default function App() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [reloadKey, setReloadKey] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [appVersion, setAppVersion] = useState('')
   const [networkOpen, setNetworkOpen] = useState(false)
   const [dockerOpen, setDockerOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
+  const [settingsCheckUpdate, setSettingsCheckUpdate] = useState(false)
   const [networkMode, setNetworkMode] = useState<NetworkMode>(readNetworkMode)
   // P4.3 自动判断只在当前浏览器执行；首页渲染与书签加载不等待它。
   const autoDetector = useMemo(() => createAutoDetector({ loadTargets: loadNetworkProbeTargets }), [])
   const auto = useSyncExternalStore(autoDetector.subscribe, autoDetector.getSnapshot, autoDetector.getSnapshot)
   const autoProbing = auto.phase === 'probing'
   const autoStatus: AutoNetworkStatus | null = auto.result?.status ?? null
-  const networkEntry = networkEntryState(networkMode, autoStatus, autoProbing)
+  const versionLabel = appVersion ? `v${appVersion.replace(/^v/, '')}` : '版本'
+
+  useEffect(() => {
+    let alive = true
+    loadSystemHealth()
+      .then((health) => {
+        if (alive) setAppVersion(health.version)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
   const bookmarkAddress = bookmarkAddressMode(networkMode, autoStatus, autoProbing)
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -287,24 +292,14 @@ export default function App() {
   )
 
   const openAccount = useCallback(() => {
-    setSearchOpen(false)
     setNetworkOpen(false)
     setBackupOpen(false)
     setSettingsOpen(false)
     setAccountOpen(true)
   }, [])
   const closeAccount = useCallback(() => setAccountOpen(false), [])
-  const openSearch = useCallback(() => {
-    setAccountOpen(false)
-    setNetworkOpen(false)
-    setBackupOpen(false)
-    setSettingsOpen(false)
-    setSearchOpen(true)
-  }, [])
-  const closeSearch = useCallback(() => setSearchOpen(false), [])
   const openNetwork = useCallback(() => {
     setAccountOpen(false)
-    setSearchOpen(false)
     setBackupOpen(false)
     setSettingsOpen(false)
     setNetworkOpen(true)
@@ -319,17 +314,17 @@ export default function App() {
   const openBackup = useCallback(() => {
     setDockerOpen(false)
     setAccountOpen(false)
-    setSearchOpen(false)
     setNetworkOpen(false)
     setSettingsOpen(false)
     setBackupOpen(true)
   }, [])
-  const openSettings = useCallback(() => {
+  const openSettings = useCallback((tab: SettingsTab = 'appearance', checkUpdate = false) => {
     setDockerOpen(false)
     setBackupOpen(false)
     setAccountOpen(false)
-    setSearchOpen(false)
     setNetworkOpen(false)
+    setSettingsCheckUpdate(checkUpdate)
+    setSettingsTab(tab)
     setSettingsOpen(true)
   }, [])
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
@@ -387,7 +382,6 @@ export default function App() {
 
   const beginEditing = useCallback(() => {
     if (!isAdmin) return
-    setSearchOpen(false)
     setNetworkOpen(false)
     resetEditor(bookmarks, serverLayout)
   }, [isAdmin, bookmarks, serverLayout])
@@ -704,29 +698,16 @@ export default function App() {
           </div>
         </div>
         <div className="mobile-actions">
-          {!editing && (
-            <button
-              type="button"
-              className="mobile-network-entry"
-              onClick={openNetwork}
-              aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}，书签使用${bookmarkAddressShortLabel(bookmarkAddress)}，打开网络设置`}
-            >
-              <NetworkIcon size={15} />
-              <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
-              <strong>{networkEntry.label}</strong>
-            </button>
-          )}
-          <a
-            className="icon-button project-link"
-            href={PROJECT_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="打开 LocalHub GitHub 项目"
-            title="GitHub · laoXuGarage/LocalHub"
+          <button
+            type="button"
+            className="version-entry version-entry--compact"
+            onClick={() => openSettings('system', true)}
+            aria-label={`当前版本 ${versionLabel}，点击检查更新`}
+            title="检查更新"
           >
-            <GithubIcon size={18} />
-          </a>
-          <button type="button" className="icon-button" onClick={openSettings} aria-label="打开系统设置" title="系统设置">
+            {versionLabel}
+          </button>
+          <button type="button" className="icon-button" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
             <SettingsIcon size={18} />
           </button>
           <button type="button" className="avatar avatar-button" onClick={openAccount} aria-label="打开账户面板">
@@ -743,48 +724,22 @@ export default function App() {
               {editing && <span className="heading-mode">{preview ? '预览模式' : '编辑模式'}</span>}
             </div>
             <div className="page-actions">
-              {!editing && (
-                <button
-                  type="button"
-                  className="network-entry"
-                  onClick={openNetwork}
-                  aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}，书签使用${bookmarkAddressShortLabel(bookmarkAddress)}，打开网络设置`}
-                >
-                  <NetworkIcon size={16} />
-                  <span className="network-entry-label">网络</span>
-                  <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
-                  <strong className={`network-state-text network-state-text--${networkEntry.tone}`}>
-                    {networkEntry.label}
-                  </strong>
-                  {networkEntry.preference === 'auto' && networkEntry.label !== 'AUTO' && (
-                    <span className="network-entry-auto">AUTO</span>
-                  )}
-                </button>
-              )}
-              {loadState === 'ready' && !editing && (
-                <button type="button" className="search-entry" onClick={openSearch} aria-label="搜索书签">
-                  <SearchIcon size={16} />
-                  搜索
-                </button>
-              )}
-              {loadState === 'ready' && isAdmin && !editing && (
-                <button type="button" className="edit-entry" onClick={beginEditing}>
-                  <PencilIcon size={16} />
-                  编辑首页
-                </button>
-              )}
-              <span className="action-divider" aria-hidden="true" />
-              <a
-                className="icon-button project-link"
-                href={PROJECT_URL}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="打开 LocalHub GitHub 项目"
-                title="GitHub · laoXuGarage/LocalHub"
+              <button
+                type="button"
+                className="version-entry"
+                onClick={() => openSettings('system', true)}
+                aria-label={`当前版本 ${versionLabel}，点击检查更新`}
+                title="检查更新"
               >
-                <GithubIcon size={18} />
-              </a>
-              <button type="button" className="icon-button settings-entry" onClick={openSettings} aria-label="打开系统设置" title="系统设置">
+                {versionLabel}
+              </button>
+              <button
+                type="button"
+                className="icon-button settings-entry"
+                onClick={() => openSettings()}
+                aria-label="打开系统设置"
+                title="系统设置"
+              >
                 <SettingsIcon size={18} />
               </button>
               {loadState === 'error' && (
@@ -848,7 +803,7 @@ export default function App() {
                 {editing
                   ? '新增书签后，它会以中号卡片加入桌面和移动端布局。'
                   : currentRole === 'admin'
-                    ? '点击右上角「编辑首页」添加第一枚书签。'
+                    ? '点击右上角设置图标，在「外观」里进入编辑首页后添加第一枚书签。'
                     : '管理员公开书签后，会显示在这里。'}
               </p>
               {editing && (
@@ -931,6 +886,9 @@ export default function App() {
           onThemeChange={changeTheme}
           onNetworkModeChange={changeNetworkMode}
           onRecheck={recheckNetwork}
+          initialTab={settingsTab}
+          checkUpdateOnOpen={settingsCheckUpdate}
+          onBeginEditing={() => { closeSettings(); beginEditing() }}
           onClose={closeSettings}
           onOpenNetwork={() => { setSettingsOpen(false); openNetwork() }}
           onOpenDocker={() => { setSettingsOpen(false); openDocker() }}
@@ -939,7 +897,6 @@ export default function App() {
           onRefreshApp={refresh}
         />
       )}
-      {searchOpen && <SpotlightSearch bookmarks={bookmarks} addressMode={bookmarkAddress} onClose={closeSearch} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
 
       {accountOpen && <AccountSheet auth={auth} onClose={closeAccount} onRefresh={refresh} />}

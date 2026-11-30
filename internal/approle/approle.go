@@ -360,6 +360,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/network/status", s.handlePublicNetworkStatus)
 	// P4.3 浏览器自动判断：公开只读最小启用目标；不包含禁用项、失败详情与任意 URL 能力。
 	mux.HandleFunc("GET /api/network/targets", s.handlePublicNetworkProbeTargets)
+	// 版本更新检查：公开只读，比较 GitHub 最新 Release 与当前版本。
+	mux.HandleFunc("GET /api/update/check", s.handleUpdateCheck)
 	mux.Handle("GET /api/admin/docker/status", s.requireAdmin(http.HandlerFunc(s.handleAdminDockerStatus)))
 	mux.Handle("GET /api/admin/docker/containers", s.requireAdmin(http.HandlerFunc(s.handleAdminDockerContainers)))
 	mux.Handle("GET /api/admin/docker/bookmark-links", s.requireAdmin(http.HandlerFunc(s.handleAdminDockerBookmarkLinks)))

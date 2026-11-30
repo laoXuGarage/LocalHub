@@ -451,3 +451,13 @@ export type SystemHealth = {
     is_root: boolean
   }
 }
+
+export type UpdateCheck = {
+  current: string
+  latest: string
+  has_update: boolean
+  release_url: string
+  offline_package: string
+  checked_at: string
+  error?: string
+}

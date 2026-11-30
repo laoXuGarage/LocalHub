@@ -23,6 +23,7 @@ import type {
   RestoreTask,
   RestoreTasksResponse,
   SystemHealth,
+  UpdateCheck,
   WebDAVSettings,
   WebDAVSettingsInput,
   WebDAVTestResult,
@@ -232,6 +233,10 @@ export function loadBackupRestoreTask(id: string, signal?: AbortSignal): Promise
 }
 
 // P7 系统状态：/health 是公开只读接口；降级时返回 503，但响应体仍可用于展示。
+export function checkUpdate(signal?: AbortSignal): Promise<UpdateCheck> {
+  return getJSON<UpdateCheck>('/api/update/check', signal)
+}
+
 export async function loadSystemHealth(signal?: AbortSignal): Promise<SystemHealth> {
   const response = await fetch('/health', { credentials: 'same-origin', cache: 'no-store', signal })
   let payload: SystemHealth | null = null
