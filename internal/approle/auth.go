@@ -18,6 +18,8 @@ import (
 const (
 	sessionCookie = "localhub_session"
 	maxBodyBytes  = 8 << 10
+	// importBodyOverhead 为导入请求体在文件内容之外预留的 JSON 包装余量。
+	importBodyOverhead = 1 << 20
 )
 
 // 用于在“用户不存在”时也执行一次 bcrypt 比较，避免时间差泄露账户是否存在。
@@ -79,6 +81,12 @@ func writeError(w http.ResponseWriter, code int, errCode, msg string) {
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	return decodeJSONLimit(w, r, dst, maxBodyBytes)
+}
+
+// decodeJSONLimit 与 decodeJSON 相同，但使用调用方指定的体积上限。
+// 导入等大请求体场景必须走这里，否则会被通用上限截断。
+func decodeJSONLimit(w http.ResponseWriter, r *http.Request, dst any, limit int64) bool {
 	switch r.Method {
 	case http.MethodPost, http.MethodPut, http.MethodPatch:
 	default:
@@ -90,10 +98,15 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
 		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "需要 application/json")
 		return false
 	}
-	body := http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	body := http.MaxBytesReader(w, r.Body, limit)
 	dec := json.NewDecoder(body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil && !errors.Is(err, io.EOF) {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			writeError(w, http.StatusRequestEntityTooLarge, "body_too_large", "请求体超过上限")
+			return false
+		}
 		writeError(w, http.StatusBadRequest, "invalid_body", "请求体不是合法 JSON")
 		return false
 	}

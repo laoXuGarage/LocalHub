@@ -358,3 +358,25 @@ func TestImportInvalidIconDoesNotBlockBookmark(t *testing.T) {
 		t.Fatalf("坏图标不应被保存")
 	}
 }
+
+// 导入请求体经常超过通用 JSON 上限（8KB），必须按导入上限单独放行。
+func TestImportAcceptsBodyLargerThanGenericLimit(t *testing.T) {
+	s, ts := newTestServer(t, nil)
+	ck := adminCookie(t, ts, s)
+
+	apps := make([]string, 0, 200)
+	for i := 0; i < 200; i++ {
+		apps = append(apps, fmt.Sprintf(`{"name":"站点%d","url":"https://large%d.example.com/path/abcdefghij","description":"%s"}`, i, i, strings.Repeat("x", 30)))
+	}
+	sun := `{"data":[{"name":"批量","apps":[` + strings.Join(apps, ",") + `]}]}`
+	if len(sun) <= maxBodyBytes {
+		t.Fatalf("测试数据应大于通用上限 %d，实际 %d", maxBodyBytes, len(sun))
+	}
+	pv := do(t, ts, "POST", "/api/admin/bookmarks/import/preview", importJSONBody(t, "auto", []byte(sun), nil), ck, nil)
+	if pv.code != http.StatusOK {
+		t.Fatalf("超过通用上限的导入请求应成功，got %d %s", pv.code, pv.body)
+	}
+	if got := int(pv.json(t)["total"].(float64)); got != 200 {
+		t.Fatalf("预览条数不符：%d", got)
+	}
+}

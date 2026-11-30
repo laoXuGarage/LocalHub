@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	maxPageBytes  = 512 << 10
+	maxPageBytes  = 2 << 20
 	maxRedirects  = 5
 	maxCandidates = 4
 )
@@ -26,7 +26,8 @@ const (
 var ErrBlocked = errors.New("目标地址不允许访问")
 
 // Fetcher 负责从书签 URL 安全抓取 Favicon。
-// 所有出站连接都经过地址校验，DNS 解析结果在拨号前逐个检查，重定向逐跳校验。
+// 直连模式下所有出站连接都经过地址校验，DNS 解析结果在拨号前逐个检查，重定向逐跳校验。
+// 配置了出站代理时域名由代理解析，校验退化为字面主机校验（拒绝本地主机名与字面私有/回环 IP）。
 type Fetcher struct {
 	Client  *http.Client
 	maxPage int64
@@ -35,10 +36,31 @@ type Fetcher struct {
 	resolve func(ctx context.Context, host string) ([]net.IP, error)
 	// allowLoopback 仅供同包测试使用；生产构造不会开启。
 	allowLoopback bool
+	// viaProxy 表示出站经代理，私有地址无法在本地校验。
+	viaProxy bool
 }
 
 // New 构造带 SSRF 防护的抓取器：不使用环境代理，限制总超时与响应大小。
 func New() *Fetcher {
+	return newFetcher(nil)
+}
+
+// NewWithProxy 构造允许出站代理的抓取器，用于目标站点直连不可达（如境外站点）的环境。
+// raw 形如 http://192.168.33.250:7080，支持 http/https/socks5。
+func NewWithProxy(raw string) (*Fetcher, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" {
+		return nil, fmt.Errorf("代理地址非法")
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "http", "https", "socks5", "socks5h":
+	default:
+		return nil, fmt.Errorf("代理协议不支持：%s", u.Scheme)
+	}
+	return newFetcher(u), nil
+}
+
+func newFetcher(proxy *url.URL) *Fetcher {
 	f := &Fetcher{
 		maxPage: maxPageBytes,
 		resolve: func(ctx context.Context, host string) ([]net.IP, error) {
@@ -53,18 +75,55 @@ func New() *Fetcher {
 			return ips, nil
 		},
 	}
+	transport := &http.Transport{
+		Proxy:                 nil, // 默认忽略 HTTP(S)_PROXY，避免被代理绕过校验
+		DialContext:           f.safeDial,
+		TLSHandshakeTimeout:   5 * time.Second,
+		ResponseHeaderTimeout: 5 * time.Second,
+		DisableKeepAlives:     true,
+	}
+	if proxy != nil {
+		f.viaProxy = true
+		// 局域网/内网目标继续直连，公网目标才走代理。
+		transport.Proxy = func(req *http.Request) (*url.URL, error) {
+			if isLocalHost(req.URL.Hostname()) {
+				return nil, nil
+			}
+			return proxy, nil
+		}
+		transport.DialContext = (&net.Dialer{Timeout: 5 * time.Second}).DialContext
+	}
 	f.Client = &http.Client{
-		Transport: &http.Transport{
-			Proxy:                 nil, // 忽略 HTTP(S)_PROXY，避免被代理绕过校验
-			DialContext:           f.safeDial,
-			TLSHandshakeTimeout:   5 * time.Second,
-			ResponseHeaderTimeout: 5 * time.Second,
-			DisableKeepAlives:     true,
-		},
+		Transport:     transport,
 		Timeout:       10 * time.Second,
 		CheckRedirect: f.checkRedirect,
 	}
 	return f
+}
+
+// isLocalHost 判断主机是否为局域网/本机目标，用于代理模式下的直连分流。
+func isLocalHost(host string) bool {
+	h := strings.ToLower(strings.TrimSuffix(host, "."))
+	if h == "localhost" || strings.HasSuffix(h, ".localhost") {
+		return true
+	}
+	ip := net.ParseIP(h)
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast()
+}
+
+// checkHost 校验目标主机：直连模式做 DNS 级校验，代理模式只做字面校验。
+func (f *Fetcher) checkHost(ctx context.Context, host string) error {
+	if !f.viaProxy {
+		_, err := f.resolveChecked(ctx, host)
+		return err
+	}
+	if isLocalHost(host) {
+		return fmt.Errorf("%w：内网地址", ErrBlocked)
+	}
+	return nil
 }
 
 // Fetch 抓取图标，返回通过校验的图片字节与规范 mime。
@@ -74,7 +133,7 @@ func (f *Fetcher) Fetch(ctx context.Context, raw string) ([]byte, string, error)
 	if err != nil {
 		return nil, "", err
 	}
-	if _, err := f.resolveChecked(ctx, u.Hostname()); err != nil {
+	if err := f.checkHost(ctx, u.Hostname()); err != nil {
 		return nil, "", err
 	}
 
@@ -107,7 +166,7 @@ func (f *Fetcher) Fetch(ctx context.Context, raw string) ([]byte, string, error)
 		}
 		return data, mimeType, nil
 	case mt == "text/html", mt == "application/xhtml+xml", mt == "":
-		page, err := readLimited(resp.Body, f.maxPage)
+		page, err := readTruncated(resp.Body, f.maxPage)
 		if err != nil {
 			return nil, "", err
 		}
@@ -134,7 +193,7 @@ func (f *Fetcher) fetchImage(ctx context.Context, raw string) ([]byte, string, e
 	if err != nil {
 		return nil, "", err
 	}
-	if _, err := f.resolveChecked(ctx, u.Hostname()); err != nil {
+	if err := f.checkHost(ctx, u.Hostname()); err != nil {
 		return nil, "", err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
@@ -223,9 +282,7 @@ func (f *Fetcher) checkRedirect(req *http.Request, via []*http.Request) error {
 	if _, err := parseTarget(req.URL.String()); err != nil {
 		return err
 	}
-	if _, err := f.resolveChecked(req.Context(), req.URL.Hostname()); err != nil {
-		return err
-	}
+	return f.checkHost(req.Context(), req.URL.Hostname())
 	return nil
 }
 
@@ -332,6 +389,15 @@ func iconLinks(page []byte, base *url.URL) []string {
 		out = append(out, s)
 	}
 	return out
+}
+
+// readTruncated 读取最多 limit 字节；超出部分直接丢弃，页头通常已包含图标链接。
+func readTruncated(body io.Reader, limit int64) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(body, limit))
+	if err != nil {
+		return nil, fmt.Errorf("读取响应失败")
+	}
+	return data, nil
 }
 
 func readLimited(body io.Reader, limit int64) ([]byte, error) {

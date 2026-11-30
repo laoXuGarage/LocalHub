@@ -115,7 +115,7 @@ func Run(cfg *config.Config, log *slog.Logger) int {
 		log.Warn("图标存储初始化失败，图标能力不可用", slog.String("error", err.Error()))
 	} else {
 		app.icons = st
-		app.favicon = favicon.New()
+		app.favicon = newFaviconFetcher(log)
 		app.autoFavicon = true
 	}
 
@@ -486,4 +486,19 @@ type statusWriter struct {
 func (w *statusWriter) WriteHeader(code int) {
 	w.status = code
 	w.ResponseWriter.WriteHeader(code)
+}
+
+// newFaviconFetcher 按 LOCALHUB_FAVICON_PROXY 构造抓取器；未配置时保持直连。
+func newFaviconFetcher(log *slog.Logger) *favicon.Fetcher {
+	raw := strings.TrimSpace(os.Getenv("LOCALHUB_FAVICON_PROXY"))
+	if raw == "" {
+		return favicon.New()
+	}
+	f, err := favicon.NewWithProxy(raw)
+	if err != nil {
+		log.Warn("图标代理配置非法，回退直连", slog.String("error", err.Error()))
+		return favicon.New()
+	}
+	log.Info("图标抓取启用出站代理", slog.String("proxy", raw))
+	return f
 }

@@ -25,8 +25,9 @@ type importRequest struct {
 
 func (s *server) decodeImportRequest(w http.ResponseWriter, r *http.Request) (importRequest, bool) {
 	var req importRequest
-	r.Body = http.MaxBytesReader(w, r.Body, transfer.MaxImportBytes*2)
-	if !decodeJSON(w, r, &req) {
+	// base64 后的请求体最大约为文件的 1.34 倍，另留包装余量。
+	limit := int64(base64.StdEncoding.EncodedLen(int(transfer.MaxImportBytes))) + importBodyOverhead
+	if !decodeJSONLimit(w, r, &req, limit) {
 		return req, false
 	}
 	if req.DataBase64 == "" {
