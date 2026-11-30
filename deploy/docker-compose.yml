@@ -3,14 +3,14 @@ services:
     image: ${LOCALHUB_IMAGE:-localhub:__VERSION__}
     container_name: localhub
     ports:
-      - "${LOCALHUB_PORT:-11020}:11030"
+      - "${LOCALHUB_PORT:-11020}:11050"
     environment:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       TZ: "${LOCALHUB_TZ:-Asia/Shanghai}"
       LOCALHUB_DATA_DIR: "/data"
       LOCALHUB_HTTP_ADDR: "0.0.0.0"
-      LOCALHUB_HTTP_PORT: "11030"
+      LOCALHUB_HTTP_PORT: "11050"
       LOCALHUB_LOG_LEVEL: "${LOCALHUB_LOG_LEVEL:-info}"
       LOCALHUB_ADMIN_USERNAME: "${LOCALHUB_ADMIN_USERNAME:-admin}"
       LOCALHUB_ADMIN_PASSWORD: "${LOCALHUB_ADMIN_PASSWORD:-admin}"

@@ -1118,7 +1118,7 @@ export function SettingsSheet({
                       <div className="settings-subhead settings-subhead--inside">
                         <div>
                           <h4>修改密码</h4>
-                          <p>新密码 12–72 字节；修改后其他设备会话会被注销。</p>
+                          <p>新密码任意非空，最长 72 字节；修改后其他设备会话会被注销。</p>
                         </div>
                         <KeyIcon size={18} />
                       </div>
@@ -1129,7 +1129,7 @@ export function SettingsSheet({
                         </label>
                         <label>
                           新密码
-                          <input name="new_password" type="password" autoComplete="new-password" required minLength={12} disabled={Boolean(busy)} />
+                          <input name="new_password" type="password" autoComplete="new-password" required minLength={1} disabled={Boolean(busy)} />
                         </label>
                         <button type="submit" className="primary-button" disabled={Boolean(busy)}>
                           {busy === 'password' ? '处理中…' : '保存新密码'}

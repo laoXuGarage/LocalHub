@@ -23,12 +23,12 @@ cp .env.example .env
 # 编辑 .env：至少改 LOCALHUB_DATA_DIR 为你自己的宿主机目录
 # 默认管理员账号 admin / admin，可直接登录
 docker compose up -d --build
-curl -s http://127.0.0.1:11030/health | python3 -m json.tool
+curl -s http://127.0.0.1:11050/health | python3 -m json.tool
 ```
 
 期望：`"status": "ok"`、`database.status == "ok"`、`data.writable == true`、`process.uid == 1000`、`process.is_root == false`。
 
-默认账号和密码均为 `admin`；首次登录后建议在系统设置 → 账户修改密码（新口令需 12–72 字节）。
+默认账号和密码均为 `admin`；首次登录后建议在系统设置 → 账户修改密码（口令不限长度，最长 72 字节）。
 
 ## 配置
 
@@ -40,9 +40,9 @@ curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 | `LOCALHUB_DATA_DIR` | `/data` | **容器内**数据根，固定约定，不要改 |
 | `LOCALHUB_DATA_ALLOWED_ROOT` | 同 `LOCALHUB_DATA_DIR` | 允许访问的根，用于拒绝符号链接逃逸 |
 | `LOCALHUB_DB_PATH` | `/data/localhub.db` | 必须位于数据根之内 |
-| `LOCALHUB_HTTP_ADDR` / `LOCALHUB_HTTP_PORT` | 0.0.0.0 / 11030 | 监听地址与端口 |
+| `LOCALHUB_HTTP_ADDR` / `LOCALHUB_HTTP_PORT` | 0.0.0.0 / 11050 | 监听地址与端口 |
 | `LOCALHUB_LOG_LEVEL` | info | debug / info / warn / error |
-| `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / admin | 仅管理员表为空时初始化；默认固定 admin/admin，自定义口令需 12–72 字节 |
+| `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / admin | 仅管理员表为空时初始化；默认固定 admin/admin；自定义口令不限长度，最长 72 字节 |
 | `LOCALHUB_SESSION_TTL` | 2160h（90 天） | 服务端会话有效期，最长 8760h（365 天） |
 | `LOCALHUB_COOKIE_SECURE` | 0 | HTTPS 前置代理时设为 1 |
 | `LOCALHUB_DOCKER_API_URL` | `unix:///var/run/docker.sock` | Docker API 地址；默认直连只读挂载的 Unix Socket，后端不向前端暴露该地址 |
@@ -109,7 +109,7 @@ docker exec --user 1001:1001 localhub /localhub --selftest; echo $?
 go build ./cmd/localhub
 LOCALHUB_DATA_DIR=/tmp/localhub-data PUID=$(id -u) PGID=$(id -g) ./localhub
 
-# 前端热更新（/health 与 /api 代理到 11030）
+# 前端热更新（/health 与 /api 代理到 11050）
 cd web && npm install && npm run dev
 ```
 

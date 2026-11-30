@@ -31,10 +31,11 @@ func TestValidatePassword(t *testing.T) {
 		pw   string
 		want bool
 	}{
-		{"short", false},
-		{"12345678901", false}, // 11 字节
+		{"short", true},
+		{"12345678901", true},  // 11 字节
 		{"123456789012", true}, // 12 字节
-		{"   ", false},
+		{"   ", true},
+		{"", false},
 		{strings.Repeat("a", 73), false},
 		{strings.Repeat("a", 72), true},
 	}
@@ -54,8 +55,8 @@ func TestHashInitialPasswordAllowsFixedAdmin(t *testing.T) {
 	if !ComparePassword(h, BootstrapAdminPassword) {
 		t.Fatal("固定默认口令哈希校验失败")
 	}
-	if _, err := HashInitialPassword("short"); err == nil {
-		t.Fatal("非默认短口令仍应被拒绝")
+	if _, err := HashInitialPassword("short"); err != nil {
+		t.Fatalf("短口令不再受最小长度限制，应可初始化：%v", err)
 	}
 }
 

@@ -192,13 +192,13 @@ export function AccountSheet({
                 <input name="current_password" type="password" autoComplete="current-password" required disabled={busy} />
               </label>
               <label>
-                新密码 <small>12–72 字节</small>
+                新密码 <small>任意非空口令，最长 72 字节</small>
                 <input
                   name="new_password"
                   type="password"
                   autoComplete="new-password"
                   required
-                  minLength={12}
+                  minLength={1}
                   disabled={busy}
                 />
               </label>
@@ -222,7 +222,7 @@ export function AccountSheet({
             {needsSetup ? (
               <div className="setup-note">
                 <strong>管理员尚未初始化</strong>
-                <p>请设置 `LOCALHUB_ADMIN_PASSWORD`（默认 admin，或 12–72 字节口令）后重启容器，再返回此面板登录。</p>
+                <p>请设置 `LOCALHUB_ADMIN_PASSWORD`（默认 admin，或任意口令，最长 72 字节）后重启容器，再返回此面板登录。</p>
               </div>
             ) : (
               <form className="account-form" onSubmit={submitLogin}>

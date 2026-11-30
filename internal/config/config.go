@@ -89,7 +89,7 @@ func LoadFrom(env []string) (*Config, error) {
 		problems = append(problems, fmt.Sprintf(format, args...))
 	}
 
-	if v := get("LOCALHUB_HTTP_PORT", "11030"); v != "" {
+	if v := get("LOCALHUB_HTTP_PORT", "11050"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n < 1 || n > 65535 {
 			bad("LOCALHUB_HTTP_PORT=%q 非法，必须是 1-65535 的整数", v)
@@ -352,21 +352,14 @@ func authNameOK(v string) (string, error) {
 	return v, nil
 }
 
-// 首次初始化允许的固定默认口令；与 internal/auth.BootstrapAdminPassword 保持一致。
-const bootstrapAdminPassword = "admin"
-
-// authPasswordOK 校验初始口令策略，与 internal/auth 的规则保持一致。
-// 首次初始化额外放行固定默认口令 admin；常规口令仍为 12-72 字节。
+// authPasswordOK 校验初始口令，与 internal/auth 的规则保持一致。
+// 口令不设最小长度，任意非空口令均可；仅拒绝超过 bcrypt 72 字节上限的输入。
 func authPasswordOK(v string) error {
-	if v == bootstrapAdminPassword {
-		return nil
-	}
-	n := len([]byte(v))
-	if n < 12 || n > 72 {
-		return fmt.Errorf("长度需在 12-72 字节之间（当前 %d 字节）", n)
-	}
-	if strings.TrimSpace(v) == "" {
+	if v == "" {
 		return fmt.Errorf("口令不能为空")
+	}
+	if n := len([]byte(v)); n > 72 {
+		return fmt.Errorf("口令不能超过 72 字节（当前 %d 字节）", n)
 	}
 	return nil
 }

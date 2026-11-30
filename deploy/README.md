@@ -80,7 +80,7 @@ sudo LOCALHUB_IMAGE_DIR=/path/to/images bash install.sh
 | 项目 | 默认值 |
 |---|---|
 | 宿主机端口 | `11020` |
-| 容器内端口 | `11030` |
+| 容器内端口 | `11050` |
 | 项目目录 | `/vol1/1000/docker/compose/localhub` |
 | 数据目录 | `/vol1/1000/docker/localhub/data` |
 | PUID/PGID | `1000/1000` |
@@ -91,7 +91,7 @@ sudo LOCALHUB_IMAGE_DIR=/path/to/images bash install.sh
 需要改端口、路径或 UID：
 
 ```bash
-sudo LOCALHUB_PORT=11030 \
+sudo LOCALHUB_PORT=11020 \
   LOCALHUB_APP_DIR=/vol1/1000/docker/localhub \
   PUID=1000 PGID=1000 \
   bash install.sh
@@ -120,7 +120,7 @@ sudo cp docker-compose.yml /vol1/1000/docker/compose/localhub/
 sudo cp .env.example /vol1/1000/docker/compose/localhub/.env
 sudo chmod 600 /vol1/1000/docker/compose/localhub/.env
 
-# 4. 编辑 .env：默认 admin/admin 可直接使用；如需自定义口令则填 12-72 字节，并替换 Docker GID
+# 4. 编辑 .env：默认 admin/admin 可直接使用；如需自定义口令任意填写，最长 72 字节，并替换 Docker GID
 DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
 sudo sed -i "s/^LOCALHUB_DOCKER_GID=.*/LOCALHUB_DOCKER_GID=${DOCKER_GID}/" \
   /vol1/1000/docker/compose/localhub/.env
@@ -137,7 +137,7 @@ sudo docker compose ps
 http://<飞牛IP>:11020
 ```
 
-默认登录账号 `admin`，密码 `admin`。首次登录后建议在“系统设置 → 账户”修改密码；修改后的口令仍需 12-72 字节。
+默认登录账号 `admin`，密码 `admin`。首次登录后建议在“系统设置 → 账户”修改密码；修改后的口令不限长度，最长 72 字节。
 
 ## 验证
 

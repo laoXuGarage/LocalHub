@@ -6,15 +6,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"strings"
-	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-// MinPasswordLen / MaxPasswordLen 定义口令长度边界（bcrypt 只处理前 72 字节）。
+// 口令策略：不设最小长度，任意非空口令均可；上限 72 字节是 bcrypt 的硬限制。
 const (
-	MinPasswordLen = 12
+	MinPasswordLen = 1
 	MaxPasswordLen = 72
 )
 
@@ -53,20 +51,13 @@ func ComparePassword(hash, plain string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)) == nil
 }
 
-// ValidatePassword 校验口令策略：长度 12–72 字节、不能全为空白、不能与用户名相同。
+// ValidatePassword 校验口令：只拒绝空口令和超过 72 字节（bcrypt 上限）的输入，其余不受限制。
 func ValidatePassword(plain string) error {
-	if strings.TrimSpace(plain) == "" {
+	if plain == "" {
 		return fmt.Errorf("%w：口令不能为空", ErrPasswordPolicy)
 	}
-	n := len([]byte(plain))
-	if n < MinPasswordLen || n > MaxPasswordLen {
-		return fmt.Errorf("%w：长度需在 %d-%d 字节之间（当前 %d 字节）", ErrPasswordPolicy, MinPasswordLen, MaxPasswordLen, n)
-	}
-	if len(strings.TrimSpace(plain)) < MinPasswordLen {
-		return fmt.Errorf("%w：长度需在 %d-%d 字节之间", ErrPasswordPolicy, MinPasswordLen, MaxPasswordLen)
-	}
-	if utf8.RuneCountInString(plain) == 1 {
-		return fmt.Errorf("%w：口令过于简单", ErrPasswordPolicy)
+	if n := len([]byte(plain)); n > MaxPasswordLen {
+		return fmt.Errorf("%w：口令不能超过 %d 字节（当前 %d 字节）", ErrPasswordPolicy, MaxPasswordLen, n)
 	}
 	return nil
 }

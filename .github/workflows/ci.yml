@@ -824,7 +824,7 @@ jobs:
         run: |
           rm -rf .ci-data && mkdir -p .ci-data
           docker run -d --name lh-arm64 --platform linux/arm64 \
-            -p 18085:11030 -v "$PWD/.ci-data:/data" \
+            -p 18085:11050 -v "$PWD/.ci-data:/data" \
             -e PUID=1000 -e PGID=1000 localhub:arm64
           code=000
           for i in $(seq 1 40); do

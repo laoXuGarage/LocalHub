@@ -90,11 +90,9 @@ case "$ADMIN_PASSWORD" in
   *"'"*) die "LOCALHUB_ADMIN_PASSWORD 不能包含单引号；请换一个密码" ;;
   *$'\r'*) die "LOCALHUB_ADMIN_PASSWORD 不能包含回车" ;;
 esac
-if [ "$ADMIN_PASSWORD" != "admin" ]; then
-  PASS_BYTES="$(printf '%s' "$ADMIN_PASSWORD" | wc -c | tr -d ' ')"
-  if [ "$PASS_BYTES" -lt 12 ] || [ "$PASS_BYTES" -gt 72 ]; then
-    die "自定义 LOCALHUB_ADMIN_PASSWORD 必须是 12-72 字节；或保持默认 admin"
-  fi
+PASS_BYTES="$(printf '%s' "$ADMIN_PASSWORD" | wc -c | tr -d ' ')"
+if [ "$PASS_BYTES" -lt 1 ] || [ "$PASS_BYTES" -gt 72 ]; then
+  die "LOCALHUB_ADMIN_PASSWORD 不能为空且不超过 72 字节（bcrypt 上限）"
 fi
 
 DOCKER_GID="$(stat -c '%g' /var/run/docker.sock 2>/dev/null || true)"
@@ -165,5 +163,5 @@ printf '管理员:   admin\n'
 printf '初始密码: %s\n' "$ADMIN_PASSWORD"
 printf '数据目录: %s\n' "$APP_DIR/data"
 printf 'Compose:  %s\n\n' "$COMPOSE_DIR"
-printf '首次登录后建议在系统设置中修改管理员密码（需 12-72 字节）。\n'
+printf '首次登录后建议在系统设置中修改管理员密码（口令不限长度，最长 72 字节）。\n'
 printf '\nDocker 状态若显示 permission_denied，检查 LOCALHUB_DOCKER_GID=%s 是否与 socket 组号一致。\n' "$DOCKER_GID"

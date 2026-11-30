@@ -45,12 +45,12 @@ COPY --from=build /out/localhub /localhub
 # 容器内数据根固定为 /data；宿主机路径由 compose 的 volume 决定
 ENV LOCALHUB_DATA_DIR=/data \
     LOCALHUB_HTTP_ADDR=0.0.0.0 \
-    LOCALHUB_HTTP_PORT=11030 \
+    LOCALHUB_HTTP_PORT=11050 \
     TZ=Asia/Shanghai \
     PUID=1000 \
     PGID=1000
 
-EXPOSE 11030
+EXPOSE 11050
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD ["/localhub", "--healthcheck"]

@@ -70,7 +70,7 @@ log "T2 init 修正 /data 属主"
 mkdir -p "$TMP/data1"
 chmod 0755 "$TMP/data1"
 docker run -d --name "$NAME" --platform "$PLATFORM" \
-  -p "${PORT}:11030" -v "$TMP/data1:/data" \
+  -p "${PORT}:11050" -v "$TMP/data1:/data" \
   -e PUID=1000 -e PGID=1000 -e TZ=Asia/Shanghai \
   "$IMAGE" > /dev/null || fail "T2 容器启动" "docker run 失败"
 CODE=$(wait_health "$PORT" "$TMP/health.json" 200)
@@ -154,7 +154,7 @@ log "T6 SIGINT 转发（独立容器）"
 SIGNAME="${NAME}-sigint"
 SIGPORT=18083
 mkdir -p "$TMP/data5"; chmod 0755 "$TMP/data5"
-docker run -d --name "$SIGNAME" --platform "$PLATFORM" -p "${SIGPORT}:11030" \
+docker run -d --name "$SIGNAME" --platform "$PLATFORM" -p "${SIGPORT}:11050" \
   -v "$TMP/data5:/data" -e PUID=1000 -e PGID=1000 "$IMAGE" > /dev/null
 CODE_INT=$(wait_health "$SIGPORT" "$TMP/health-int.json" 200)
 if [ "$CODE_INT" = "200" ]; then
@@ -207,7 +207,7 @@ RC=$?
 # ---------- T8：/data 不可写时健康状态反映异常 ----------
 log "T8 不可写时 health=503 且 writable=false"
 mkdir -p "$TMP/data4/icons" "$TMP/data4/backups" "$TMP/data4/logs"; chmod 0755 "$TMP/data4"
-docker run -d --name "${NAME}-2" --platform "$PLATFORM" -p "18082:11030" \
+docker run -d --name "${NAME}-2" --platform "$PLATFORM" -p "18082:11050" \
   -v "$TMP/data4:/data:ro" --user 1000:1000 \
   -e PUID=1000 -e PGID=1000 -e WRITE_CHECK_FATAL=false "$IMAGE" > /dev/null
 CODE=$(wait_health 18082 "$TMP/health-ro.json" 503)
@@ -263,7 +263,7 @@ RC=$?
 # ---------- A5：数据持久化（容器重建后仍在） ----------
 log "A5 持久化验证"
 docker rm -f "$NAME" >/dev/null 2>&1
-docker run -d --name "$NAME" --platform "$PLATFORM" -p "${PORT}:11030" \
+docker run -d --name "$NAME" --platform "$PLATFORM" -p "${PORT}:11050" \
   -v "$TMP/data1:/data" -e PUID=1000 -e PGID=1000 "$IMAGE" > /dev/null
 CODE=$(wait_health "$PORT" "$TMP/health2.json" 200)
 SV=$(jget "$TMP/health2.json" database.schema_version)

@@ -11,8 +11,8 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("默认配置应合法，得到错误：%v", err)
 	}
-	if c.HTTPPort != 11030 {
-		t.Errorf("默认端口应为 11030，得到 %d", c.HTTPPort)
+	if c.HTTPPort != 11050 {
+		t.Errorf("默认端口应为 11050，得到 %d", c.HTTPPort)
 	}
 	if c.DataDir != "/data" {
 		t.Errorf("默认数据目录应为 /data，得到 %q", c.DataDir)
@@ -66,7 +66,7 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		{"PUID 为 0 被拒", []string{"PUID=0"}, "ALLOW_ROOT=1"},
 		{"PUID 非法", []string{"PUID=abc"}, "PUID"},
 		{"布尔值非法", []string{"WRITE_CHECK_FATAL=maybe"}, "WRITE_CHECK_FATAL"},
-		{"初始口令过短", []string{"LOCALHUB_ADMIN_PASSWORD=short"}, "LOCALHUB_ADMIN_PASSWORD"},
+		{"初始口令超长", []string{"LOCALHUB_ADMIN_PASSWORD=" + strings.Repeat("a", 73)}, "LOCALHUB_ADMIN_PASSWORD"},
 		{"用户名含空白", []string{"LOCALHUB_ADMIN_USERNAME=a b"}, "LOCALHUB_ADMIN_USERNAME"},
 		{"会话时长非法", []string{"LOCALHUB_SESSION_TTL=1m"}, "LOCALHUB_SESSION_TTL"},
 		{"会话时长超过一年", []string{"LOCALHUB_SESSION_TTL=8761h"}, "LOCALHUB_SESSION_TTL"},
