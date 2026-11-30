@@ -6657,3 +6657,49 @@ img {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+
+/* ============ 顶栏右侧入口：网络 / 版本 / GitHub / 编辑 / 设置 ============ */
+
+.topbar-actions {
+  gap: 4px;
+}
+
+.topbar .network-entry {
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.topbar .network-entry strong {
+  padding: 1px 5px;
+  font-size: 9px;
+}
+
+.topbar .version-entry {
+  min-height: 32px;
+}
+
+@media (max-width: 900px) {
+  .topbar .network-entry {
+    display: inline-flex;
+    min-height: 30px;
+    padding: 4px 7px;
+    gap: 5px;
+  }
+
+  .topbar .network-entry-label,
+  .topbar .network-entry-auto {
+    display: none;
+  }
+
+  .topbar .version-entry {
+    padding: 4px 5px;
+    font-size: 10.5px;
+  }
+
+  .topbar-actions {
+    gap: 2px;
+  }
+}

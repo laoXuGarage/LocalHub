@@ -6,6 +6,7 @@ import {
   loadAuth,
   loadBookmarks,
   loadLayout,
+  loadSystemHealth,
   loadNetworkProbeTargets,
   refreshFavicon,
   saveLayout,
@@ -18,7 +19,10 @@ import { explainError } from './errors'
 import {
   autoStatusText,
   bookmarkAddressMode,
+  bookmarkAddressShortLabel,
   isNetworkMode,
+  networkEntryState,
+  networkModeLabel,
   networkModeStorageKey,
   persistNetworkMode,
   readNetworkMode,
@@ -50,6 +54,8 @@ import {
 import {
   BrandMark,
   FolderIcon,
+  GithubIcon,
+  NetworkIcon,
   PencilIcon,
   PlusIcon,
   RefreshIcon,
@@ -61,6 +67,8 @@ type LoadState = 'loading' | 'ready' | 'error'
 type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: number[] }
 
 const emptyLayouts: Layouts = { desktop: [], mobile: [] }
+
+const PROJECT_URL = 'https://github.com/laoXuGarage/LocalHub'
 
 function initialDevice(): LayoutDevice {
   if (typeof window === 'undefined') return 'desktop'
@@ -84,6 +92,7 @@ export default function App() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [reloadKey, setReloadKey] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
+  const [appVersion, setAppVersion] = useState('')
   const [networkOpen, setNetworkOpen] = useState(false)
   const [dockerOpen, setDockerOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
@@ -97,6 +106,24 @@ export default function App() {
   const autoProbing = auto.phase === 'probing'
   const autoStatus: AutoNetworkStatus | null = auto.result?.status ?? null
   const bookmarkAddress = bookmarkAddressMode(networkMode, autoStatus, autoProbing)
+  const networkEntry = networkEntryState(networkMode, autoStatus, autoProbing)
+  const versionLabel = appVersion
+    ? appVersion === 'dev'
+      ? 'dev'
+      : `v${appVersion.replace(/^v/, '')}`
+    : '版本'
+
+  useEffect(() => {
+    let alive = true
+    loadSystemHealth()
+      .then((health) => {
+        if (alive) setAppVersion(health.version)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const toastCounter = useRef(0)
 
@@ -591,6 +618,44 @@ export default function App() {
                 <RefreshIcon size={18} />
               </button>
             )}
+            {!editing && (
+              <button
+                type="button"
+                className="network-entry topbar-chip"
+                onClick={openNetwork}
+                aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}，书签使用${bookmarkAddressShortLabel(bookmarkAddress)}，打开网络设置`}
+                title={`网络 ${networkEntry.label} · ${bookmarkAddressShortLabel(bookmarkAddress)}`}
+              >
+                <NetworkIcon size={16} />
+                <span className="network-entry-label">网络</span>
+                <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
+                <strong className={`network-state-text network-state-text--${networkEntry.tone}`}>
+                  {networkEntry.label}
+                </strong>
+                {networkEntry.preference === 'auto' && networkEntry.label !== 'AUTO' && (
+                  <span className="network-entry-auto">AUTO</span>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              className="version-entry topbar-chip"
+              onClick={() => openSettings('system', true)}
+              aria-label={`当前版本 ${versionLabel}，点击检查更新`}
+              title="检查更新"
+            >
+              {versionLabel}
+            </button>
+            <a
+              className="icon-button project-link"
+              href={PROJECT_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="打开 LocalHub GitHub 项目"
+              title="GitHub · laoXuGarage/LocalHub"
+            >
+              <GithubIcon size={18} />
+            </a>
             {isAdmin && loadState === 'ready' && !editing && (
               <button
                 type="button"
