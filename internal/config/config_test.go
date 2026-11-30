@@ -32,14 +32,24 @@ func TestDefaults(t *testing.T) {
 	if c.AdminUsername != "admin" {
 		t.Errorf("默认管理员用户名应为 admin，得到 %q", c.AdminUsername)
 	}
-	if c.SessionTTL != 12*time.Hour {
-		t.Errorf("默认会话有效期应为 12h，得到 %v", c.SessionTTL)
+	if c.SessionTTL != 90*24*time.Hour {
+		t.Errorf("默认会话有效期应为 90d，得到 %v", c.SessionTTL)
 	}
 	if c.LoginMaxFailures != 5 || c.LoginWindow != 15*time.Minute || c.LoginLockout != 15*time.Minute {
 		t.Errorf("默认登录限制参数不符：%d %v %v", c.LoginMaxFailures, c.LoginWindow, c.LoginLockout)
 	}
 	if c.CookieSecure || c.TrustProxy {
 		t.Error("默认不要求 Secure Cookie、默认不信任代理头")
+	}
+}
+
+func TestSessionTTLAcceptsOneYear(t *testing.T) {
+	c, err := LoadFrom([]string{"LOCALHUB_SESSION_TTL=8760h"})
+	if err != nil {
+		t.Fatalf("一年期会话时长应被接受：%v", err)
+	}
+	if c.SessionTTL != 365*24*time.Hour {
+		t.Fatalf("会话时长解析错误：%v", c.SessionTTL)
 	}
 }
 
@@ -59,6 +69,7 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		{"初始口令过短", []string{"LOCALHUB_ADMIN_PASSWORD=short"}, "LOCALHUB_ADMIN_PASSWORD"},
 		{"用户名含空白", []string{"LOCALHUB_ADMIN_USERNAME=a b"}, "LOCALHUB_ADMIN_USERNAME"},
 		{"会话时长非法", []string{"LOCALHUB_SESSION_TTL=1m"}, "LOCALHUB_SESSION_TTL"},
+		{"会话时长超过一年", []string{"LOCALHUB_SESSION_TTL=8761h"}, "LOCALHUB_SESSION_TTL"},
 		{"失败阈值非法", []string{"LOCALHUB_LOGIN_MAX_FAILURES=0"}, "LOCALHUB_LOGIN_MAX_FAILURES"},
 		{"窗口时长非法", []string{"LOCALHUB_LOGIN_WINDOW=1s"}, "LOCALHUB_LOGIN_WINDOW"},
 		{"锁定时长非法", []string{"LOCALHUB_LOGIN_LOCKOUT=99h"}, "LOCALHUB_LOGIN_LOCKOUT"},

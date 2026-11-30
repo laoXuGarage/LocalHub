@@ -17,7 +17,7 @@ services:
       - LOCALHUB_ADMIN_USERNAME=${LOCALHUB_ADMIN_USERNAME:-admin}
       - LOCALHUB_ADMIN_PASSWORD=${LOCALHUB_ADMIN_PASSWORD:-}
       # 会话有效期与 Cookie 安全标记（HTTPS 前置代理时设为 1）
-      - LOCALHUB_SESSION_TTL=${LOCALHUB_SESSION_TTL:-12h}
+      - LOCALHUB_SESSION_TTL=${LOCALHUB_SESSION_TTL:-2160h}
       - LOCALHUB_COOKIE_SECURE=${LOCALHUB_COOKIE_SECURE:-0}
       # P5.1 Docker 只读连接：只指向 Socket Proxy，绝不挂载 Docker Socket
       - LOCALHUB_DOCKER_API_URL=${LOCALHUB_DOCKER_API_URL:-http://docker-socket-proxy:2375}

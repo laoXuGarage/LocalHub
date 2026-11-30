@@ -3,6 +3,7 @@ package approle
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -215,6 +216,29 @@ func TestLoginLogoutFlow(t *testing.T) {
 	}
 	if r := do(t, ts, "GET", "/api/admin/whoami", "", login.cookie, nil); r.code != http.StatusUnauthorized {
 		t.Fatalf("退出后会话必须失效，got %d", r.code)
+	}
+}
+
+func TestLoginCookiePersists(t *testing.T) {
+	s, ts := newTestServer(t, func(c *config.Config) {
+		c.SessionTTL = 90 * 24 * time.Hour
+	})
+	bootstrap(t, s, "Adm1nPassw0rd!2026")
+
+	login := do(t, ts, "POST", "/api/auth/login", `{"username":"admin","password":"Adm1nPassw0rd!2026"}`, "", nil)
+	if login.code != http.StatusOK {
+		t.Fatalf("登录失败：%d", login.code)
+	}
+	setCookie := login.header.Get("Set-Cookie")
+	if !strings.Contains(setCookie, "Expires=") || !strings.Contains(setCookie, "Max-Age=") {
+		t.Fatalf("登录 Cookie 必须是带过期时间的持久 Cookie，got %q", setCookie)
+	}
+	var maxAge int
+	if _, err := fmt.Sscanf(setCookie[strings.Index(setCookie, "Max-Age="):], "Max-Age=%d", &maxAge); err != nil {
+		t.Fatalf("解析 Max-Age 失败：%v，cookie=%q", err, setCookie)
+	}
+	if maxAge < int((89 * 24 * time.Hour).Seconds()) {
+		t.Fatalf("Cookie Max-Age 过短：%d 秒", maxAge)
 	}
 }
 

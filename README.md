@@ -43,7 +43,7 @@ curl -s http://127.0.0.1:11030/health | python3 -m json.tool
 | `LOCALHUB_HTTP_ADDR` / `LOCALHUB_HTTP_PORT` | 0.0.0.0 / 11030 | 监听地址与端口 |
 | `LOCALHUB_LOG_LEVEL` | info | debug / info / warn / error |
 | `LOCALHUB_ADMIN_USERNAME` / `LOCALHUB_ADMIN_PASSWORD` | admin / admin | 仅管理员表为空时初始化；默认固定 admin/admin，自定义口令需 12–72 字节 |
-| `LOCALHUB_SESSION_TTL` | 12h | 服务端会话有效期 |
+| `LOCALHUB_SESSION_TTL` | 2160h（90 天） | 服务端会话有效期，最长 8760h（365 天） |
 | `LOCALHUB_COOKIE_SECURE` | 0 | HTTPS 前置代理时设为 1 |
 | `LOCALHUB_DOCKER_API_URL` | `http://docker-socket-proxy:2375` | Docker Socket Proxy 地址；后端不向前端暴露该地址 |
 | `LOCALHUB_DOCKER_TIMEOUT` | 3s | Docker API 单次请求超时 |

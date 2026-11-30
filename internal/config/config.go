@@ -185,11 +185,11 @@ func LoadFrom(env []string) (*Config, error) {
 		}
 	}
 
-	c.SessionTTL = 12 * time.Hour
+	c.SessionTTL = 90 * 24 * time.Hour
 	if v, ok := m["LOCALHUB_SESSION_TTL"]; ok && strings.TrimSpace(v) != "" {
 		d, err := time.ParseDuration(strings.TrimSpace(v))
-		if err != nil || d < 5*time.Minute || d > 30*24*time.Hour {
-			bad("LOCALHUB_SESSION_TTL=%q 非法，需为 5m-720h 的时长（如 12h）", v)
+		if err != nil || d < 5*time.Minute || d > 365*24*time.Hour {
+			bad("LOCALHUB_SESSION_TTL=%q 非法，需为 5m-8760h 的时长（如 2160h）", v)
 		} else {
 			c.SessionTTL = d
 		}
