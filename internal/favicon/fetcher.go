@@ -283,7 +283,6 @@ func (f *Fetcher) checkRedirect(req *http.Request, via []*http.Request) error {
 		return err
 	}
 	return f.checkHost(req.Context(), req.URL.Hostname())
-	return nil
 }
 
 // blockedReason 返回不可访问原因，空字符串表示放行。
