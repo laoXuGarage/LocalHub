@@ -71,22 +71,69 @@ func latestRelease() updateCheckResponse {
 }
 
 func fetchLatestRelease() updateCheckResponse {
+	if resp, ok := fetchReleaseAPI(); ok {
+		return resp
+	}
+	return fetchReleaseRedirect()
+}
+
+// fetchReleaseRedirect 走 releases/latest 的 302 跳转，不消耗 API 限额；
+// 只拿得到版本号，离线包名按固定规则推导。
+func fetchReleaseRedirect() updateCheckResponse {
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://github.com/laoXuGarage/LocalHub/releases/latest", nil)
+	if err != nil {
+		return updateCheckResponse{Error: "构建更新请求失败"}
+	}
+	req.Header.Set("User-Agent", "LocalHub-UpdateCheck")
+	client := &http.Client{
+		Timeout: 8 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return updateCheckResponse{Error: "无法访问 GitHub 发布页，请检查 NAS 外网或代理"}
+	}
+	defer res.Body.Close()
+	loc := res.Header.Get("Location")
+	if res.StatusCode < 300 || res.StatusCode >= 400 || loc == "" {
+		return updateCheckResponse{Error: fmt.Sprintf("无法解析 GitHub 发布页（HTTP %d）", res.StatusCode)}
+	}
+	idx := strings.LastIndex(loc, "/tag/")
+	if idx < 0 {
+		return updateCheckResponse{Error: "发布页跳转地址缺少版本标签"}
+	}
+	latest := strings.TrimPrefix(strings.TrimSpace(loc[idx+len("/tag/"):]), "v")
+	if latest == "" {
+		return updateCheckResponse{Error: "发布页版本标签为空"}
+	}
+	return updateCheckResponse{
+		Latest:         latest,
+		ReleaseURL:     loc,
+		OfflinePackage: "LocalHub-offline-v" + latest + "-amd64-deploy.tar.gz",
+	}
+}
+
+func fetchReleaseAPI() (updateCheckResponse, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, releaseAPIURL, nil)
 	if err != nil {
-		return updateCheckResponse{Error: "构建更新请求失败"}
+		return updateCheckResponse{}, false
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "LocalHub-UpdateCheck")
 	client := &http.Client{Timeout: 8 * time.Second}
 	res, err := client.Do(req)
 	if err != nil {
-		return updateCheckResponse{Error: "无法访问 GitHub 发布页，请检查 NAS 外网或代理"}
+		return updateCheckResponse{}, false
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return updateCheckResponse{Error: fmt.Sprintf("GitHub 返回 HTTP %d", res.StatusCode)}
+		return updateCheckResponse{}, false
 	}
 	var payload struct {
 		TagName string `json:"tag_name"`
@@ -96,7 +143,7 @@ func fetchLatestRelease() updateCheckResponse {
 		} `json:"assets"`
 	}
 	if err := json.NewDecoder(res.Body).Decode(&payload); err != nil {
-		return updateCheckResponse{Error: "发布信息解析失败"}
+		return updateCheckResponse{}, false
 	}
 	resp := updateCheckResponse{
 		Latest:     strings.TrimPrefix(payload.TagName, "v"),
@@ -108,7 +155,7 @@ func fetchLatestRelease() updateCheckResponse {
 			break
 		}
 	}
-	return resp
+	return resp, true
 }
 
 // compareVersions 按 vX.Y.Z 数值比较，返回 -1 / 0 / 1；无法解析的段按 0 处理。
