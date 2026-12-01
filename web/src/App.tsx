@@ -15,7 +15,7 @@ import {
 } from './api'
 import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
 import { searchBookmarks } from './search'
-import { filterHomeTiles, folderCountOf } from './homeView'
+import { filterHomeTiles } from './homeView'
 import { applyTheme, persistTheme, readTheme, watchSystemTheme } from './theme'
 import { explainError } from './errors'
 import {
@@ -377,7 +377,6 @@ export default function App() {
     [isSearching, homeTiles, searchMatches, trimmedHomeQuery],
   )
 
-  const folderCount = useMemo(() => folderCountOf(homeTiles), [homeTiles])
   const openFolderBookmarks = useMemo(
     () => (openFolder ? sourceDrafts.filter((item) => folderNameOf(item) === openFolder) : []),
     [openFolder, sourceDrafts],
@@ -888,9 +887,6 @@ export default function App() {
             query={homeQuery}
             onQueryChange={setHomeQuery}
             onOpenPalette={() => setPaletteOpen(true)}
-            total={sourceDrafts.length}
-            folderCount={folderCount}
-            networkLabel={networkEntry.label}
           />
         )}
 

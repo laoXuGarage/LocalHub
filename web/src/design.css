@@ -56,14 +56,20 @@
   --lh-hairline: rgba(255, 255, 255, 0.7);
   --lh-ink: #14171f;
   --lh-ink-soft: #565d6d;
-  --lh-orb-1: rgba(122, 156, 255, 0.42);
-  --lh-orb-2: rgba(184, 146, 255, 0.34);
-  --lh-orb-3: rgba(120, 216, 220, 0.28);
-  --lh-orb-4: rgba(255, 184, 168, 0.26);
+  --lh-orb-1: rgba(255, 138, 42, 0.34);
+  --lh-orb-2: rgba(58, 168, 200, 0.3);
+  --lh-orb-3: rgba(226, 74, 44, 0.26);
+  --lh-orb-4: rgba(30, 108, 150, 0.28);
+  /* iTab 风格：深色高饱和壁纸，壁纸上的文字统一用浅色前景；
+     面板 / 顶栏仍按主题走各自的玻璃明暗，二者互不干扰。 */
+  --lh-on-wall: #ffffff;
+  --lh-on-wall-soft: rgba(255, 255, 255, 0.84);
+  --lh-on-wall-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
   --lh-sheet: rgba(252, 253, 255, 0.88);
   --lh-sidebar: rgba(255, 255, 255, 0.42);
-  --lh-tile: rgba(255, 255, 255, 0.64);
-  --lh-tile-hover: rgba(255, 255, 255, 0.9);
+  --lh-folder-bg: rgba(255, 255, 255, 0.32);
+  --lh-folder-line: rgba(255, 255, 255, 0.62);
+  --lh-folder-shadow: 0 6px 20px rgba(24, 32, 60, 0.045);
 }
 
 :root[data-theme="dark"] {
@@ -101,14 +107,18 @@
   --lh-hairline: rgba(255, 255, 255, 0.1);
   --lh-ink: #f2f4fa;
   --lh-ink-soft: #aab2c2;
-  --lh-orb-1: rgba(72, 104, 224, 0.36);
-  --lh-orb-2: rgba(128, 80, 224, 0.3);
-  --lh-orb-3: rgba(40, 150, 176, 0.24);
-  --lh-orb-4: rgba(196, 92, 128, 0.2);
+  --lh-orb-1: rgba(255, 120, 32, 0.28);
+  --lh-orb-2: rgba(46, 140, 180, 0.26);
+  --lh-orb-3: rgba(210, 60, 36, 0.22);
+  --lh-orb-4: rgba(24, 92, 132, 0.24);
+  --lh-on-wall: #ffffff;
+  --lh-on-wall-soft: rgba(255, 255, 255, 0.82);
+  --lh-on-wall-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
   --lh-sheet: rgba(19, 22, 32, 0.9);
   --lh-sidebar: rgba(255, 255, 255, 0.035);
-  --lh-tile: rgba(45, 51, 68, 0.68);
-  --lh-tile-hover: rgba(60, 67, 88, 0.9);
+  --lh-folder-bg: rgba(255, 255, 255, 0.075);
+  --lh-folder-line: rgba(255, 255, 255, 0.1);
+  --lh-folder-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 /* ------------------------------------------------------------------ 2. Base */
@@ -117,18 +127,14 @@
 html, body, #root { min-height: 100%; }
 
 html {
-  background: var(--bg);
+  background: #16243a;
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   color: var(--text);
-  background:
-    radial-gradient(1200px 800px at 8% -12%, var(--lh-orb-1), transparent 62%),
-    radial-gradient(1000px 720px at 96% 2%, var(--lh-orb-2), transparent 60%),
-    radial-gradient(900px 700px at 50% 110%, var(--lh-orb-3), transparent 64%),
-    linear-gradient(160deg, var(--bg), var(--bg-deep));
+  background: #16243a;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -172,15 +178,27 @@ img { display: block; }
 .lh-wallpaper {
   position: fixed;
   z-index: -1;
-  inset: -20%;
+  inset: 0;
   pointer-events: none;
   overflow: hidden;
+  /* 复刻 iTab 默认壁纸：左上橙红、右上青蓝、左下朱红、右下深青，
+     中间以深蓝灰过渡；全部用渐变，无外部图片、无大面积 blur。 */
+  background:
+    radial-gradient(ellipse 62% 78% at 4% -6%, #f2841f 0%, #dd5312 34%, rgba(203, 62, 18, 0) 70%),
+    radial-gradient(ellipse 58% 76% at 100% -4%, #3fa2b8 0%, #1f6a8b 38%, rgba(24, 82, 112, 0) 72%),
+    radial-gradient(ellipse 52% 66% at -4% 104%, #d33c1c 0%, #8d2617 42%, rgba(120, 34, 20, 0) 74%),
+    radial-gradient(ellipse 62% 76% at 102% 106%, #11688a 0%, #0a3c5c 44%, rgba(9, 48, 74, 0) 76%),
+    radial-gradient(ellipse 44% 52% at 50% 46%, rgba(38, 62, 96, 0.62), rgba(28, 44, 70, 0) 72%),
+    linear-gradient(152deg, #1e2c42 0%, #182840 40%, #122b40 72%, #14283c 100%);
+  background-attachment: fixed;
 }
+:root[data-theme="dark"] .lh-wallpaper { filter: brightness(0.74) saturate(1.08); }
 
 .lh-orb {
   position: absolute;
   display: block;
   border-radius: 50%;
+  opacity: 0.3;
   will-change: transform;
   animation: lh-drift 34s var(--ease-out) infinite alternate;
 }
@@ -217,11 +235,11 @@ img { display: block; }
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  opacity: 0.3;
-  background-image: radial-gradient(rgba(120, 130, 160, 0.12) 0.5px, transparent 0.5px);
+  opacity: 0.14;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
 }
-:root[data-theme="dark"] .lh-grain { opacity: 0.16; }
+:root[data-theme="dark"] .lh-grain { opacity: 0.1; }
 
 /* 旧版遗留的环境光节点不再使用 */
 .ambient { display: none !important; }
@@ -393,144 +411,152 @@ img { display: block; }
 @keyframes lh-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* ------------------------------------------------------------------ 4. Hero */
+/* iTab Hero：70px 时钟 + 一行日期，下面 600×46 胶囊搜索框；无问候语、无统计胶囊。 */
 .lh-hero {
   width: min(1180px, 100%);
   margin: 0 auto;
-  padding: clamp(28px, 5vh, 62px) clamp(14px, 3vw, 36px) clamp(20px, 3vh, 34px);
+  padding: clamp(26px, 4.5vh, 44px) clamp(14px, 3vw, 36px) 18px;
   animation: lh-rise var(--dur-slow) var(--ease-out) both;
 }
 .lh-hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
 .lh-hero-time {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 9px;
-  margin-bottom: 10px;
-  color: var(--text);
-  font-size: clamp(44px, 7vw, 76px);
-  font-weight: 300;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  margin: 0;
+  color: var(--lh-on-wall);
+  font-size: clamp(48px, 6.6vw, 70px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 24px color-mix(in srgb, var(--accent) 12%, transparent);
+  text-shadow: var(--lh-on-wall-shadow);
 }
-.lh-hero-time small {
-  color: var(--muted);
-  font-size: clamp(11px, 1.4vw, 14px);
-  font-weight: 560;
-  letter-spacing: 0.02em;
+.lh-hero-date {
+  margin: 2px 0 0;
+  color: var(--lh-on-wall-soft);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-shadow: var(--lh-on-wall-shadow);
 }
-.lh-hero-greeting {
-  margin: 0 0 6px;
-  font-size: clamp(17px, 2.2vw, 22px);
-  font-weight: 620;
-  letter-spacing: -0.025em;
-}
-.lh-hero-sub { margin: 0; color: var(--muted-strong); font-size: 13px; font-weight: 500; }
 
 .lh-searchbar {
   display: flex;
-  width: min(560px, 100%);
-  height: 52px;
+  width: min(600px, 100%);
+  height: 46px;
   align-items: center;
-  gap: 12px;
-  margin-top: clamp(22px, 3.6vh, 36px);
-  padding: 0 12px 0 18px;
-  border: 1px solid var(--lh-hairline);
-  border-radius: 18px;
-  background: var(--lh-glass-strong);
-  box-shadow: 0 12px 34px rgba(24, 32, 60, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  transition: box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+  gap: 6px;
+  margin-top: 26px;
+  padding: 0 8px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: box-shadow var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
 }
 .lh-searchbar:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-  box-shadow: 0 16px 40px rgba(24, 32, 60, 0.14), 0 0 0 4px var(--accent-soft);
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 }
-:root[data-theme="dark"] .lh-searchbar { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34); }
-.lh-searchbar-icon { flex: 0 0 auto; color: var(--muted-strong); }
+.lh-searchbar-engine {
+  display: inline-flex;
+  width: 50px; height: 44px;
+  flex: 0 0 auto;
+  align-items: center; justify-content: center;
+  border: 0; border-radius: 23px 0 0 23px;
+  background: transparent;
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+.lh-searchbar-engine svg { display: block; }
 .lh-searchbar-input {
   width: 100%;
   min-width: 0;
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text);
-  font-size: 14.5px;
+  color: #222;
+  font-size: 14px;
   font-weight: 500;
 }
-.lh-searchbar-input::placeholder { color: var(--muted); }
+.lh-searchbar-input::placeholder { color: rgba(34, 34, 34, 0.5); }
 .lh-searchbar-input::-webkit-search-cancel-button { display: none; }
 .lh-searchbar-clear {
   display: inline-flex;
-  width: 26px; height: 26px;
+  width: 24px; height: 24px;
   flex: 0 0 auto;
   align-items: center; justify-content: center;
   border: 0; border-radius: 50%;
-  background: var(--surface);
-  color: var(--muted-strong);
+  background: rgba(255, 255, 255, 0.5);
+  color: #555;
+  cursor: pointer;
+}
+.lh-searchbar-clear:hover { background: rgba(255, 255, 255, 0.9); }
+.lh-searchbar-submit {
+  display: inline-flex;
+  width: 36px; height: 36px;
+  flex: 0 0 auto;
+  align-items: center; justify-content: center;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: #4a4f5a;
   cursor: pointer;
   transition: background var(--dur-fast) ease;
 }
-.lh-searchbar-clear:hover { background: var(--surface-strong); color: var(--text); }
-.lh-searchbar-kbd {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 7px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 620;
-  white-space: nowrap;
-}
-
-.lh-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.lh-hero-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted-strong);
-  font-size: 11.5px;
-  font-weight: 560;
-}
-.lh-hero-stat b { color: var(--text); font-weight: 680; font-variant-numeric: tabular-nums; }
+.lh-searchbar-submit:hover { background: rgba(255, 255, 255, 0.55); }
+/* 搜索框固定为「半透明白底 + 深色字」，与 iTab 一致；不随 LIGHT/DARK 反转，
+   否则深色主题下白字会压在白底上看不清。 */
+.lh-searchbar input.lh-searchbar-input,
+.lh-searchbar input.lh-searchbar-input:focus { color: #222 !important; }
+.lh-searchbar input.lh-searchbar-input::placeholder { color: rgba(34, 34, 34, 0.55) !important; }
+:root[data-theme="dark"] .lh-searchbar { background: rgba(255, 255, 255, 0.78); }
 
 /* -------------------------------------------------------------- 5. Content */
-.lh-main { position: relative; padding-bottom: 96px; }
-.lh-content {
-  --lh-cols: 8;
-  width: min(1180px, 100%);
-  margin: 0 auto;
-  padding: 0 clamp(14px, 3vw, 36px);
+.lh-main { position: relative; padding-bottom: 108px; }
+/* 底部一行淡色小字，对应 iTab 底部签名 */
+.lh-main::after {
+  content: "把常用的，放在手边。";
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--lh-on-wall-soft);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-shadow: var(--lh-on-wall-shadow);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.9;
 }
-@media (max-width: 1180px) { .lh-content { --lh-cols: 7; } }
-@media (max-width: 980px)  { .lh-content { --lh-cols: 6; } }
-@media (max-width: 780px)  { .lh-content { --lh-cols: 5; } }
-@media (max-width: 600px)  { .lh-content { --lh-cols: 3; } }
+.lh-app.is-editing .lh-main::after { display: none; }
+/* 编辑态不显示 Hero，给图标网格留出顶部呼吸空间，避免紧贴顶栏 */
+.lh-app.is-editing .lh-main { padding-top: clamp(30px, 5vh, 48px); }
+/* iTab 网格：单元 60×60，横纵间距 30px，14 列时总宽 1230px。
+   图标标签溢出到 30px 间距里（宽 90px），与 iTab 一致。 */
+.lh-content {
+  --lh-cols: 14;
+  --lh-cell: 60px;
+  --lh-gap: 30px;
+  width: min(1290px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 30px);
+}
+@media (max-width: 1300px) { .lh-content { --lh-cols: 12; } }
+@media (max-width: 1120px) { .lh-content { --lh-cols: 10; } }
+@media (max-width: 920px)  { .lh-content { --lh-cols: 8; } }
+@media (max-width: 720px)  { .lh-content { --lh-cols: 6; } }
+@media (max-width: 520px)  { .lh-content { --lh-cols: 4; } }
 
+/* iTab 首页没有分区标题，隐藏以保持搜索框与图标网格的紧凑间距 */
 .lh-section-label {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 10px;
   margin: 0 0 16px 2px;
-  color: var(--muted-strong);
+  color: var(--lh-on-wall-soft);
+  text-shadow: var(--lh-on-wall-shadow);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -550,12 +576,14 @@ img { display: block; }
   gap: 12px;
   margin: 0 0 18px;
   padding: 10px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 14px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   animation: lh-rise var(--dur) var(--ease-out) both;
 }
-.lh-results-count { color: var(--text-soft); font-size: 12.5px; font-weight: 600; }
+.lh-results-count { color: #2b303c; font-size: 12.5px; font-weight: 600; }
 .lh-results-count b { color: var(--accent); font-variant-numeric: tabular-nums; }
 .lh-results-clear {
   border: 0;
@@ -569,89 +597,80 @@ img { display: block; }
 
 .lh-grid {
   display: grid;
-  grid-template-columns: repeat(var(--lh-cols), minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(var(--lh-cols), var(--lh-cell));
+  grid-auto-rows: var(--lh-cell);
   grid-auto-flow: row dense;
-  gap: clamp(10px, 1.3vw, 16px);
+  gap: var(--lh-gap);
   align-items: start;
+  justify-content: center;
 }
 .lh-grid > .lh-tile { align-self: start; }
 .lh-grid > .lh-folder { align-self: stretch; }
-@media (max-width: 600px) { .lh-grid { gap: 12px; } }
-@media (max-width: 380px) { .lh-grid { gap: 10px; } }
 
 /* --------------------------------------------------------------- 6. Tile */
+/* 单个书签：60×60 图标 + 下方 90px 宽的白色标签（标签溢出到 30px 间距里），
+   完全无卡片边框 / 背景 / 阴影。iTab 的 app-item 就是这一规格。 */
 .lh-tile {
   position: relative;
-  display: flex;
+  display: block;
+  width: var(--lh-cell);
+  height: var(--lh-cell);
   min-width: 0;
-  aspect-ratio: 1 / 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 12px 8px 10px;
-  border: 1px solid var(--lh-hairline);
-  border-radius: var(--radius-lg);
-  background: var(--lh-tile);
-  box-shadow: 0 4px 16px rgba(24, 32, 60, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  padding: 0;
+  border: 0;
+  border-radius: 18px; /* 仅用于焦点轮廓形状 */
+  background: transparent;
+  box-shadow: none;
   color: inherit;
   cursor: pointer;
-  /* 单格不使用 backdrop-filter：书签数量多时避免逐格离屏模糊带来的滚动掉帧 */
   animation: lh-tile-in var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--stagger, 0) * 28ms);
-  transition: transform var(--dur) var(--ease-spring), background var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+  transition: transform var(--dur) var(--ease-spring);
 }
-:root[data-theme="dark"] .lh-tile {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.055);
-}
-.lh-tile:hover {
-  transform: translateY(-6px) scale(1.025);
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--lh-hairline));
-  background: var(--lh-tile-hover);
-  box-shadow: var(--shadow-float);
-}
-.lh-tile:active { transform: translateY(-2px) scale(0.98); }
-.lh-tile:focus-visible { outline-offset: 4px; }
+.lh-tile:hover { transform: translateY(-3px); }
+.lh-tile:active { transform: translateY(-1px) scale(0.98); }
+.lh-tile:focus-visible { outline-offset: 2px; }
 
-.lh-tile-icon { display: block; flex: 0 0 auto; }
+.lh-tile-icon { display: block; width: var(--lh-cell); height: var(--lh-cell); }
 .lh-tile-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
   display: block;
-  max-width: 100%;
+  width: 90px;
+  max-width: 90px;
   overflow: hidden;
-  color: var(--text-soft);
-  font-size: clamp(10.5px, 1.1vw, 12.5px);
-  font-weight: 590;
-  line-height: 1.3;
+  transform: translateX(-50%);
+  color: var(--lh-on-wall);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 60%, transparent);
+  text-shadow: var(--lh-on-wall-shadow);
 }
+.lh-tile:hover .lh-tile-label { color: #fff; }
 
 .lh-tile--editing { cursor: pointer; }
-.lh-tile--editing:hover { transform: translateY(-3px) scale(1.01); }
-.lh-tile.is-drag-over {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float);
-  transform: scale(0.95);
-}
-.lh-tile.is-merge-hint {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  transform: scale(0.93);
+.lh-tile--editing:hover { transform: translateY(-2px); }
+/* 拖拽反馈是瞬态，画在图标上而不是给整格加卡片框 */
+.lh-tile.is-drag-over { transform: scale(0.94); }
+.lh-tile.is-merge-hint { transform: scale(0.92); }
+.lh-tile.is-drag-over .lh-tile-icon,
+.lh-tile.is-merge-hint .lh-tile-icon {
+  border-radius: 30%;
+  box-shadow: 0 0 0 3px var(--accent), 0 8px 24px var(--accent-soft);
 }
 .lh-tile-drag {
   position: absolute;
-  top: 8px; right: 8px;
+  top: -8px; right: -8px;
   display: inline-flex;
-  width: 26px; height: 26px;
+  width: 24px; height: 24px;
   align-items: center; justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface-strong);
+  border: 1px solid color-mix(in srgb, var(--lh-hairline) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-strong) 82%, transparent);
   color: var(--muted-strong);
   cursor: grab;
   touch-action: none;
@@ -669,7 +688,7 @@ img { display: block; }
 }
 .lh-tile-merge {
   position: absolute;
-  bottom: 8px; left: 50%;
+  top: -32px; left: 50%;
   padding: 4px 10px;
   transform: translateX(-50%);
   border-radius: 999px;
@@ -682,7 +701,7 @@ img { display: block; }
 }
 .lh-tile-badge {
   position: absolute;
-  top: 9px; left: 9px;
+  top: -7px; left: -7px;
   display: inline-flex;
   width: 20px; height: 20px;
   align-items: center; justify-content: center;
@@ -694,23 +713,24 @@ img { display: block; }
 }
 
 /* 图标本体：squircle + 柔和高光 + 稳定色相 */
+/* iTab 图标本体：60×60、18px 圆角、高饱和彩色 squircle、极轻投影。 */
 .lh-icon {
   --icon-hue: 224;
   position: relative;
   display: inline-flex;
-  width: clamp(48px, 5.2vw, 66px);
-  height: clamp(48px, 5.2vw, 66px);
+  width: var(--lh-cell);
+  height: var(--lh-cell);
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 32%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
   background:
-    radial-gradient(120% 90% at 28% 12%, rgba(255, 255, 255, 0.42), transparent 58%),
-    linear-gradient(155deg, hsl(var(--card-hue, var(--icon-hue)) 88% 74%), hsl(var(--card-hue, var(--icon-hue)) 72% 57%));
-  box-shadow: 0 8px 18px hsl(var(--card-hue, var(--icon-hue)) 58% 52% / 0.26),
-    inset 0 1px 1px rgba(255, 255, 255, 0.4), inset 0 -2px 5px rgba(30, 40, 80, 0.12);
+    radial-gradient(120% 90% at 28% 12%, rgba(255, 255, 255, 0.36), transparent 58%),
+    linear-gradient(155deg, hsl(var(--card-hue, var(--icon-hue)) 90% 66%), hsl(var(--card-hue, var(--icon-hue)) 80% 47%));
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 -2px 5px rgba(20, 30, 60, 0.12);
   color: #fff;
   isolation: isolate;
   transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) var(--ease-out);
@@ -730,7 +750,7 @@ img { display: block; }
 .lh-icon-glyph {
   position: relative;
   z-index: 1;
-  font-size: clamp(24px, 2.7vw, 33px);
+  font-size: 28px;
   font-weight: 600;
   line-height: 1;
   text-shadow: 0 2px 8px rgba(20, 30, 60, 0.18);
@@ -738,119 +758,125 @@ img { display: block; }
 .lh-icon-initial {
   position: relative;
   z-index: 1;
-  font-size: clamp(20px, 2.2vw, 27px);
+  font-size: 26px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   text-shadow: 0 2px 8px rgba(20, 30, 60, 0.18);
 }
+/* 文件夹内的迷你图标：iTab 为 58×58 / 15px 圆角 */
 .lh-icon.is-compact {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 30%;
-  box-shadow: 0 3px 9px hsl(var(--card-hue, var(--icon-hue)) 55% 50% / 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  width: 58px;
+  height: 58px;
+  aspect-ratio: auto;
+  border-radius: 15px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.3);
 }
-.lh-icon.is-compact .lh-icon-glyph { font-size: clamp(14px, 2vw, 22px); }
-.lh-icon.is-compact .lh-icon-initial { font-size: clamp(13px, 1.8vw, 19px); }
-.lh-icon--image.is-compact { box-shadow: 0 3px 9px rgba(24, 32, 60, 0.1); }
-.lh-tile:hover .lh-icon { transform: scale(1.06) translateY(-1px); }
+.lh-icon.is-compact .lh-icon-glyph { font-size: 26px; }
+.lh-icon.is-compact .lh-icon-initial { font-size: 24px; }
+.lh-icon--image.is-compact { box-shadow: 0 0 5px rgba(0, 0, 0, 0.1); }
+.lh-tile:hover .lh-icon { transform: scale(1.09) translateY(-2px); }
 
 /* ------------------------------------------------------------- 7. Folder */
+/* iTab 文件夹：跨 2×2 单元 = 150×150，白色 60% + 18px 圆角 + blur(10px)，
+   内部 2×2 个 58px 迷你图标，名称在卡片下方（白色 12px）。
+   大容量文件夹按同样的跨格规则放大：4 列 / 4 行。 */
 .lh-folder {
   position: relative;
   display: flex;
+  width: 150px;
+  height: 150px;
   min-width: 0;
-  flex-direction: column;
-  gap: 10px;
-  padding: clamp(12px, 1.4vw, 18px);
-  border: 1px solid var(--lh-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--lh-glass-strong);
-  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  color: var(--text);
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  animation: lh-tile-in var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(var(--stagger, 0) * 28ms);
-  transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
-}
-.lh-folder:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); border-color: color-mix(in srgb, var(--accent) 25%, var(--lh-hairline)); }
-.lh-folder:active { transform: translateY(-1px) scale(0.995); }
-.lh-folder:focus-visible { outline-offset: 4px; }
-/* 8/16 指可容纳的图标数，两种尺寸共用一张横向玻璃文件夹卡片 */
-.lh-folder--grid8, .lh-folder--grid16 { grid-column: span 4; grid-row: span 2; }
-.lh-folder.is-drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float); }
-
-.lh-folder-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lh-folder-title {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lh-folder-count {
-  flex: 0 0 auto;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.lh-folder-edit {
-  display: inline-flex;
-  margin-left: auto;
-  color: var(--muted);
-  opacity: 0.6;
-}
-.lh-folder-grid {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 14px);
-  align-content: center;
-  justify-items: center;
-  padding: clamp(8px, 1vw, 14px);
-  border-radius: 18px;
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 100%);
-}
-.lh-folder--grid16 .lh-folder-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(6px, 0.7vw, 10px); }
-.lh-folder-mini {
-  display: flex;
-  width: 100%;
-  max-width: 88px;
+  grid-column: span 2;
+  grid-row: span 2;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+  color: #222;
+  cursor: pointer;
+  animation: lh-tile-in var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--stagger, 0) * 28ms);
+  transition: transform var(--dur) var(--ease-spring), background var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+.lh-folder:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.72); }
+.lh-folder:active { transform: translateY(-1px) scale(0.99); }
+.lh-folder:focus-visible { outline-offset: 3px; }
+/* 8 格档 = iTab 标准 2×2 方块；16 格档 = 4×4 大文件夹（保留用户设置） */
+.lh-folder--grid8  { width: 150px; height: 150px; grid-column: span 2; grid-row: span 2; }
+.lh-folder--grid16 { width: 330px; height: 330px; grid-column: span 4; grid-row: span 4; }
+.lh-folder.is-drag-over { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float); }
+
+.lh-folder-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(2, 66px);
+  grid-auto-rows: 66px;
+  place-content: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+.lh-folder--grid16 .lh-folder-grid { grid-template-columns: repeat(4, 66px); }
+.lh-folder-mini {
+  display: flex;
+  width: 66px;
+  height: 66px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-spring);
 }
-.lh-folder-mini:hover { transform: scale(1.12) translateY(-2px); }
+.lh-folder-mini:hover { transform: scale(1.08); }
 .lh-folder-more {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid var(--border);
-  border-radius: 30%;
-  background: var(--surface);
-  color: var(--muted-strong);
-  font-size: 12px;
+  width: 58px; height: 58px;
+  align-items: center; justify-content: center;
+  align-self: center; justify-self: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #4a505e;
+  font-size: 11px;
   font-weight: 700;
 }
-.lh-folder-foot { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10.5px; font-weight: 560; }
+.lh-folder-name {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  width: 100%;
+  overflow: hidden;
+  transform: translateX(-50%);
+  color: var(--lh-on-wall);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--lh-on-wall-shadow);
+}
+.lh-folder-edit-badge {
+  position: absolute;
+  top: -8px; right: -8px;
+  display: inline-flex;
+  width: 24px; height: 24px;
+  align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4a505e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
 .lh-folder-drop {
   position: absolute;
-  inset: auto 12px 12px;
+  top: -34px; left: 50%;
+  transform: translateX(-50%);
   padding: 8px;
   border-radius: 12px;
   background: var(--accent);
@@ -861,17 +887,7 @@ img { display: block; }
   animation: lh-rise var(--dur-fast) var(--ease-out) both;
 }
 
-@media (max-width: 780px) {
-  .lh-folder--grid8, .lh-folder--grid16 { grid-column: span 3; }
-  .lh-folder--grid16 .lh-folder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  .lh-folder--grid8, .lh-folder--grid16 { grid-column: 1 / -1; grid-row: span 2; }
-  .lh-folder--grid8 .lh-folder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .lh-folder--grid16 .lh-folder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .lh-folder--grid16 { grid-row: span 3; }
-  .lh-folder-mini { max-width: 68px; }
-}
+/* 窄屏仍保持 60px 单元；大文件夹在 4 列时正好占满一行，无需额外缩放 */
 
 /* -------------------------------------------------------------- 8. States */
 .lh-state {
@@ -903,26 +919,32 @@ img { display: block; }
 .lh-state-desc { max-width: 400px; margin: 0; color: var(--muted-strong); font-size: 13px; line-height: 1.7; }
 .lh-state-action { margin-top: 12px; }
 
-.lh-skeleton-grid { display: grid; grid-template-columns: repeat(var(--lh-cols, 8), minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 16px); }
-.lh-skeleton {
-  display: flex;
-  aspect-ratio: 1;
-  flex-direction: column;
-  align-items: center;
+.lh-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--lh-cols), var(--lh-cell));
+  grid-auto-rows: var(--lh-cell);
+  gap: var(--lh-gap);
   justify-content: center;
-  gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+}
+.lh-skeleton {
+  position: relative;
+  display: block;
+  width: var(--lh-cell);
+  height: var(--lh-cell);
 }
 .lh-skeleton-icon, .lh-skeleton-line {
   display: block;
-  background: linear-gradient(100deg, var(--surface-strong) 20%, color-mix(in srgb, var(--muted) 14%, var(--surface-strong)) 45%, var(--surface-strong) 70%);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.42) 20%, rgba(255, 255, 255, 0.72) 45%, rgba(255, 255, 255, 0.42) 70%);
   background-size: 220% 100%;
   animation: lh-shimmer 1.6s linear infinite;
 }
-.lh-skeleton-icon { width: 46%; aspect-ratio: 1; border-radius: 32%; }
-.lh-skeleton-line { width: 56%; height: 9px; border-radius: 999px; }
+.lh-skeleton-icon { width: var(--lh-cell); height: var(--lh-cell); border-radius: 18px; }
+.lh-skeleton-line {
+  position: absolute;
+  top: calc(100% + 6px); left: -15px;
+  width: 90px; height: 9px;
+  border-radius: 999px;
+}
 @keyframes lh-shimmer { from { background-position: 140% 0; } to { background-position: -40% 0; } }
 
 /* ------------------------------------------------------------ 9. Edit dock */
@@ -1049,29 +1071,27 @@ img { display: block; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: color-mix(in srgb, var(--bg-deep) 52%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
-  backdrop-filter: blur(20px) saturate(130%);
+  background: color-mix(in srgb, var(--bg-deep) 36%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   animation: lh-veil-in var(--dur) var(--ease-out) both;
 }
 .lh-overlay-panel {
   position: relative;
   display: flex;
-  width: min(920px, 100%);
-  max-height: min(78vh, 720px);
+  width: min(720px, 100%);
+  max-height: min(78vh, 680px);
   flex-direction: column;
   overflow: hidden;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--lh-hairline);
-  border-radius: var(--radius-xl);
+  padding: clamp(22px, 2.6vw, 30px);
+  border: 1px solid var(--lh-folder-line);
+  border-radius: 28px;
   background: var(--lh-sheet);
   box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
   animation: lh-sheet-in var(--dur-slow) var(--ease-spring) both;
 }
-.lh-overlay-head { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; padding-right: 44px; }
-.lh-overlay-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.035em; }
+.lh-overlay-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-right: 44px; }
+.lh-overlay-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.035em; }
 .lh-overlay-count {
   padding: 4px 10px;
   border-radius: 999px;
@@ -1096,9 +1116,9 @@ img { display: block; }
 .lh-overlay-close:hover { background: var(--surface-strong); color: var(--text); transform: rotate(90deg); }
 .lh-overlay-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 104px);
+  grid-template-columns: repeat(4, minmax(0, 104px));
   justify-content: center;
-  gap: clamp(10px, 1.6vw, 20px);
+  gap: clamp(12px, 1.4vw, 18px);
   overflow: auto;
   padding: 4px 4px 8px;
 }
@@ -1106,17 +1126,22 @@ img { display: block; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 16px 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  gap: 8px;
+  padding: 8px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
   cursor: pointer;
   animation: lh-tile-in var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--stagger, 0) * 26ms);
   transition: transform var(--dur) var(--ease-spring), background var(--dur) ease, box-shadow var(--dur) ease;
 }
-.lh-overlay-item:hover { transform: translateY(-4px); background: var(--surface-strong); box-shadow: var(--shadow-card); }
+.lh-overlay-item:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--surface) 65%, transparent); }
+.lh-overlay-item .lh-icon { width: 58px; height: 58px; }
+@media (max-width: 600px) {
+  .lh-overlay-grid { grid-template-columns: repeat(3, minmax(0, 88px)); gap: 10px; }
+  .lh-overlay-item .lh-icon { width: 52px; height: 52px; }
+}
 .lh-overlay-name { max-width: 100%; overflow: hidden; color: var(--text-soft); font-size: 11.5px; font-weight: 590; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------------------------------------------------- 11. Folder dialog */
@@ -1541,10 +1566,8 @@ label { font-size: 12px; font-weight: 580; color: var(--text-soft); }
   .lh-searchbar { height: 46px; margin-top: 20px; }
   .lh-hero-meta { gap: 6px; }
   .lh-hero-stat { font-size: 10.5px; padding: 5px 9px; }
-  .lh-tile { gap: 8px; padding: 9px 5px 8px; border-radius: 17px; }
-  .lh-tile-label { font-size: 10px; }
-  .lh-icon { border-radius: 30%; }
-  .lh-folder { border-radius: 20px; }
+  .lh-tile-label { font-size: 11px; }
+  .lh-folder { border-radius: 18px; }
   .lh-overlay-panel { padding: 18px; border-radius: 22px; }
   .lh-overlay-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); justify-content: stretch; }
   .lh-dialog-head, .lh-dialog-body, .lh-dialog-foot { padding-left: 18px; padding-right: 18px; }
@@ -1580,7 +1603,7 @@ label { font-size: 12px; font-weight: 580; color: var(--text-soft); }
   .lh-orb { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lh-topbar, .lh-searchbar, .lh-tile, .lh-folder, .lh-dock, .lh-overlay-panel,
+  .lh-topbar, .lh-searchbar, .lh-folder, .lh-dock, .lh-overlay-panel,
   .lh-palette, .lh-toast, .lh-confirm, .lh-dialog,
   .account-sheet, .settings-sheet, .bookmark-drawer, .folder-dialog-card,
   .confirm-dialog, .spotlight-panel, .folder-panel {
@@ -1588,6 +1611,8 @@ label { font-size: 12px; font-weight: 580; color: var(--text-soft); }
     backdrop-filter: none !important;
     background: var(--surface-solid) !important;
   }
+  /* 单图标永远不出现卡片底，降级模式下也一样 */
+  .lh-tile { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
   .sheet-layer, .drawer-layer, .lh-veil, .lh-overlay, .lh-confirm-layer, .lh-dialog-layer {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

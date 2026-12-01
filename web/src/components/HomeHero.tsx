@@ -1,58 +1,75 @@
-import { useEffect, useMemo, useState } from 'react'
-import { CloseIcon, SearchIcon, SparkleIcon } from './Icons'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BrandMark, CloseIcon, SearchIcon } from './Icons'
 
 type Props = {
   query: string
   onQueryChange: (value: string) => void
   onOpenPalette: () => void
-  total: number
-  folderCount: number
-  networkLabel: string
 }
 
-function greetingFor(hour: number): string {
-  if (hour < 5) return '夜深了'
-  if (hour < 11) return '早上好'
-  if (hour < 13) return '中午好'
-  if (hour < 18) return '下午好'
-  if (hour < 23) return '晚上好'
-  return '夜深了'
+const CN_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+
+function chineseDay(day: number): string {
+  if (day <= 10) return `初${CN_DIGITS[day]}`
+  if (day < 20) return `十${CN_DIGITS[day - 10]}`
+  if (day === 20) return '二十'
+  if (day < 30) return `廿${CN_DIGITS[day - 20]}`
+  if (day === 30) return '三十'
+  return String(day)
 }
 
-/** 首页 Hero：时间、问候、即时搜索与轻量状态摘要。 */
-export function HomeHero({ query, onQueryChange, onOpenPalette, total, folderCount, networkLabel }: Props) {
+function lunarLabel(date: Date): string {
+  try {
+    const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(date)
+    const month = parts.find((part) => part.type === 'month')?.value ?? ''
+    const day = Number(parts.find((part) => part.type === 'day')?.value ?? 0)
+    return month && day ? `${month}${chineseDay(day)}` : ''
+  } catch {
+    return ''
+  }
+}
+
+/** 首页 Hero：iTab 规格 —— 居中 70px 时钟 + 一行日期（含农历）+ 600×46 胶囊搜索框。 */
+export function HomeHero({ query, onQueryChange, onOpenPalette }: Props) {
   const [now, setNow] = useState(() => new Date())
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(timer)
   }, [])
 
-  const time = useMemo(() => {
-    const hh = String(now.getHours()).padStart(2, '0')
-    const mm = String(now.getMinutes()).padStart(2, '0')
-    const ss = String(now.getSeconds()).padStart(2, '0')
-    return { hh, mm, ss }
-  }, [now])
-
-  const dateLabel = useMemo(
-    () => new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(now),
+  const time = useMemo(
+    () => `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
     [now],
   )
+
+  const dateLabel = useMemo(() => {
+    const monthDay = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric' }).format(now)
+    const weekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'long' }).format(now)
+    const solar = `${monthDay} ${weekday}`
+    const lunar = lunarLabel(now)
+    return lunar ? `${solar}  ${lunar}` : solar
+  }, [now])
 
   return (
     <section className="lh-hero" aria-label="首页概览">
       <div className="lh-hero-inner">
-        <div className="lh-hero-time" aria-label={`当前时间 ${time.hh}:${time.mm}`}>
-          <span>{time.hh}:{time.mm}</span>
-          <small>:{time.ss}</small>
-        </div>
-        <h1 className="lh-hero-greeting">{greetingFor(now.getHours())}</h1>
-        <p className="lh-hero-sub">{dateLabel} · 你的服务与书签，都在这里</p>
+        <p className="lh-hero-time" aria-label={`当前时间 ${time}`}>{time}</p>
+        <p className="lh-hero-date">{dateLabel}</p>
 
         <div className="lh-searchbar" role="search">
-          <SearchIcon size={19} className="lh-searchbar-icon" />
+          <button
+            type="button"
+            className="lh-searchbar-engine"
+            onClick={onOpenPalette}
+            aria-label="打开全局搜索"
+            title="全局搜索（⌘K / Ctrl+K）"
+          >
+            <BrandMark size={20} />
+          </button>
           <input
+            ref={inputRef}
             className="lh-searchbar-input"
             type="search"
             value={query}
@@ -68,15 +85,15 @@ export function HomeHero({ query, onQueryChange, onOpenPalette, total, folderCou
               <CloseIcon size={14} />
             </button>
           ) : null}
-          <button type="button" className="lh-searchbar-kbd" onClick={onOpenPalette} title="打开全局搜索（⌘K / Ctrl+K）">
-            <span>⌘</span><span>K</span>
+          <button
+            type="button"
+            className="lh-searchbar-submit"
+            onClick={() => inputRef.current?.focus()}
+            aria-label="聚焦搜索框"
+            title="搜索书签"
+          >
+            <SearchIcon size={19} />
           </button>
-        </div>
-
-        <div className="lh-hero-meta">
-          <span className="lh-hero-stat"><SparkleIcon size={13} /><b>{total}</b> 个书签</span>
-          {folderCount > 0 && <span className="lh-hero-stat"><b>{folderCount}</b> 个文件夹</span>}
-          <span className="lh-hero-stat">网络 <b>{networkLabel}</b></span>
         </div>
       </div>
     </section>

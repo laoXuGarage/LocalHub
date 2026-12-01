@@ -18,7 +18,7 @@ type Props = {
   onDragStart?: (event: React.PointerEvent<HTMLButtonElement>) => void
 }
 
-/** 首页一枚书签：玻璃格 + 精致图标 + 名称；编辑态显示拖拽手柄。 */
+/** 首页一枚书签：纯图标 + 下方文字，不带卡片边框/背景；编辑态显示拖拽手柄。 */
 export function IconTile({
   bookmark,
   addressMode,

@@ -3,7 +3,7 @@ import type { FolderSize } from '../folders'
 import { bookmarkHref, bookmarkTarget } from '../lib'
 import type { BookmarkAddressMode } from '../network'
 import { BookmarkIcon } from './BookmarkIcon'
-import { ArrowRightIcon, FolderIcon } from './Icons'
+import { PencilIcon } from './Icons'
 
 type Props = {
   name: string
@@ -17,7 +17,8 @@ type Props = {
   onManage?: () => void
 }
 
-/** 首页文件夹窗口：玻璃面板里直接点小图标打开，点空白处展开整个文件夹。 */
+/** iTab 风格文件夹：半透明方块里 2×2 迷你图标，名称显示在卡片下方；
+ *  8 格档为 150×150 标准方块，16 格档跨 4×4 单元。 */
 export function FolderTile({
   name,
   bookmarks,
@@ -29,7 +30,7 @@ export function FolderTile({
   onOpen,
   onManage,
 }: Props) {
-  const limit = size === 'grid8' ? 8 : 16
+  const limit = size === 'grid8' ? 4 : 16
   const preview = bookmarks.slice(0, limit)
   const extra = bookmarks.length - preview.length
   const style = { '--stagger': String(Math.min(index, 14)) } as React.CSSProperties
@@ -53,13 +54,6 @@ export function FolderTile({
         }
       }}
     >
-      <div className="lh-folder-head">
-        <FolderIcon size={15} />
-        <span className="lh-folder-title">{name}</span>
-        <span className="lh-folder-count">{bookmarks.length}</span>
-        {editing && <span className="lh-folder-edit" aria-hidden="true"><ArrowRightIcon size={14} /></span>}
-      </div>
-
       <div className="lh-folder-grid">
         {preview.map((bookmark) => {
           const href = bookmarkHref(bookmark, addressMode)
@@ -88,10 +82,8 @@ export function FolderTile({
         {extra > 0 && <span className="lh-folder-more">+{extra}</span>}
       </div>
 
-      <div className="lh-folder-foot">
-        <ArrowRightIcon size={12} />
-        <span>{editing ? '点击管理' : '点击展开全部'}</span>
-      </div>
+      <span className="lh-folder-name" title={name}>{name}</span>
+      {editing && <span className="lh-folder-edit-badge" aria-hidden="true"><PencilIcon size={13} /></span>}
       {dragOver && <span className="lh-folder-drop">松开加入「{name}」</span>}
     </div>
   )
