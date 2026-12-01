@@ -23,6 +23,8 @@
   --surface: rgba(255, 255, 255, 0.58);
   --surface-strong: rgba(255, 255, 255, 0.82);
   --surface-solid: rgba(255, 255, 255, 0.9);
+  /* 搜索结果面板用完全不透明底色，避免半透时下方图标影子透进来 */
+  --lh-panel-bg: #ffffff;
   --card: rgba(255, 255, 255, 0.62);
   --card-hover: rgba(255, 255, 255, 0.92);
   --accent: #3b7bff;
@@ -86,6 +88,7 @@
   --surface: rgba(28, 32, 44, 0.6);
   --surface-strong: rgba(32, 36, 50, 0.84);
   --surface-solid: rgba(22, 25, 35, 0.92);
+  --lh-panel-bg: #161923;
   --card: rgba(32, 36, 50, 0.62);
   --card-hover: rgba(44, 49, 66, 0.9);
   --accent: #6ea6ff;
@@ -413,6 +416,10 @@ img { display: block; }
 /* ------------------------------------------------------------------ 4. Hero */
 /* iTab Hero：70px 时钟 + 一行日期，下面 600×46 胶囊搜索框；无问候语、无统计胶囊。 */
 .lh-hero {
+  position: relative;
+  /* Hero 的入场动画会创建层叠上下文；给它一个低于 sticky 顶栏(40)、高于内容区的层级，
+     保证聚焦搜索时展开的结果面板能盖在下方书签/结果条之上。 */
+  z-index: 39;
   width: min(1180px, 100%);
   margin: 0 auto;
   padding: clamp(26px, 4.5vh, 44px) clamp(14px, 3vw, 36px) 18px;
@@ -439,14 +446,20 @@ img { display: block; }
   text-shadow: var(--lh-on-wall-shadow);
 }
 
+/* 搜索框：纯净无图标 —— 纯输入框（文字居中）；聚焦后展开的「引擎 + 本地书签」结果面板。 */
+.lh-search-shell {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
 .lh-searchbar {
   display: flex;
   width: min(600px, 100%);
   height: 46px;
   align-items: center;
-  gap: 6px;
   margin-top: 26px;
-  padding: 0 8px 0 0;
+  padding: 0 20px;
   border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: 23px;
   background: rgba(255, 255, 255, 0.5);
@@ -459,17 +472,6 @@ img { display: block; }
   background: rgba(255, 255, 255, 0.62);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 }
-.lh-searchbar-engine {
-  display: inline-flex;
-  width: 50px; height: 44px;
-  flex: 0 0 auto;
-  align-items: center; justify-content: center;
-  border: 0; border-radius: 23px 0 0 23px;
-  background: transparent;
-  color: var(--muted-strong);
-  cursor: pointer;
-}
-.lh-searchbar-engine svg { display: block; }
 .lh-searchbar-input {
   width: 100%;
   min-width: 0;
@@ -477,34 +479,120 @@ img { display: block; }
   outline: 0;
   background: transparent;
   color: #222;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
+  text-align: center;
 }
 .lh-searchbar-input::placeholder { color: rgba(34, 34, 34, 0.5); }
 .lh-searchbar-input::-webkit-search-cancel-button { display: none; }
-.lh-searchbar-clear {
-  display: inline-flex;
-  width: 24px; height: 24px;
-  flex: 0 0 auto;
-  align-items: center; justify-content: center;
-  border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  color: #555;
-  cursor: pointer;
+
+/* 搜索结果面板：顶部纯文字引擎切换（Google / Bing / 百度 / DuckDuckGo），
+   第一项固定为「用当前引擎搜索」，其后是本地书签命中（点击直达）。 */
+.lh-search-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  /* 用 left/right/margin 居中，避免入场动画的 transform 覆盖 translateX(-50%) 导致面板偏移。 */
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(640px, 100%);
+  max-height: 340px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  /* 面板用完全不透明的表面色，输入时下方首页图标不会透出来干扰文字。 */
+  background: var(--lh-panel-bg);
+  box-shadow: var(--shadow-float);
+  z-index: 60;
+  animation: lh-search-fade var(--dur) var(--ease-out) both;
+  text-align: left;
 }
-.lh-searchbar-clear:hover { background: rgba(255, 255, 255, 0.9); }
-.lh-searchbar-submit {
-  display: inline-flex;
-  width: 36px; height: 36px;
-  flex: 0 0 auto;
-  align-items: center; justify-content: center;
-  border: 0; border-radius: 50%;
+@keyframes lh-search-fade { from { opacity: 0; } to { opacity: 1; } }
+/* 面板展开时隐藏首页那一条搜索结果统计，避免与下拉结果重复。 */
+.lh-main:has(.lh-search-panel) .lh-results-bar { visibility: hidden; }
+.lh-search-engines {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.lh-search-engine {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: #4a4f5a;
+  color: var(--muted-strong);
+  font-size: 11.5px;
+  font-weight: 620;
   cursor: pointer;
-  transition: background var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.lh-searchbar-submit:hover { background: rgba(255, 255, 255, 0.55); }
+.lh-search-engine:hover { background: var(--accent-soft); }
+.lh-search-engine.is-active { background: var(--accent-soft); color: var(--accent); }
+.lh-search-results { display: flex; flex-direction: column; gap: 2px; }
+.lh-search-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.lh-search-item.is-active { border-color: var(--border); background: var(--accent-soft); }
+.lh-search-item.is-disabled { opacity: 0.5; }
+.lh-search-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 620;
+}
+.lh-search-web .lh-search-item-name { color: var(--accent); font-weight: 660; }
+.lh-search-item-url {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+.lh-search-item-hint { flex: 0 0 auto; color: var(--muted); font-size: 10.5px; font-weight: 640; }
+.lh-search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 6px 2px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.lh-search-clear {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 10.5px;
+  font-weight: 640;
+  cursor: pointer;
+}
+.lh-search-clear:hover { background: var(--accent-soft); }
 /* 搜索框固定为「半透明白底 + 深色字」，与 iTab 一致；不随 LIGHT/DARK 反转，
    否则深色主题下白字会压在白底上看不清。 */
 .lh-searchbar input.lh-searchbar-input,
@@ -623,6 +711,8 @@ img { display: block; }
   box-shadow: none;
   color: inherit;
   cursor: pointer;
+  /* 触屏：保留纵向页面滚动，横向拖动交给首页排序（pointer events） */
+  touch-action: pan-y;
   animation: lh-tile-in var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--stagger, 0) * 28ms);
   transition: transform var(--dur) var(--ease-spring);
@@ -778,9 +868,9 @@ img { display: block; }
 .lh-tile:hover .lh-icon { transform: scale(1.09) translateY(-2px); }
 
 /* ------------------------------------------------------------- 7. Folder */
-/* iTab 2×2 文件夹：所有文件夹统一 150×150（跨 2×2 单元），白 60% + blur(10px) + 18px 圆角，
-   内边距 8px。缩略图内部 2×2：左上 / 右上 / 左下 3 个 54px 迷你图标，右下角 +N 计数格。
-   第 4 个及以后的图标不出现在首页，点开文件夹浮层才看得见；文件夹一律不放大。 */
+/* iTab 2×2 文件夹：所有文件夹统一 150×150（跨 2×2 单元），半透白 + blur(10px) + 18px 圆角，
+   内边距 8px。背景更通透（浅色 32% 白，避免「太白太割裂」）；缩略图 2×2：3 个 54px 迷你图标
+   + 右下角 +N 计数格，其余点开文件夹才可见；文件夹一律不放大。 */
 .lh-folder {
   position: relative;
   display: flex;
@@ -794,7 +884,7 @@ img { display: block; }
   padding: 8px;
   border: 0;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.32);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: none;
@@ -804,13 +894,17 @@ img { display: block; }
   animation-delay: calc(var(--stagger, 0) * 28ms);
   transition: transform var(--dur) var(--ease-spring), background var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
-.lh-folder:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.72); }
+.lh-folder:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.45); }
 .lh-folder:active { transform: translateY(-1px) scale(0.99); }
 .lh-folder:focus-visible { outline-offset: 3px; }
+/* 深色主题：适度提亮但保持通透，避免在深色壁纸上灰成一团 */
+:root[data-theme="dark"] .lh-folder { background: rgba(255, 255, 255, 0.16); }
+:root[data-theme="dark"] .lh-folder:hover { background: rgba(255, 255, 255, 0.26); }
+:root[data-theme="dark"] .lh-folder.is-drag-over { background: rgba(255, 255, 255, 0.34); }
 /* 兼容旧数据里的 grid8 / grid16 类名：两档现在完全一样，不再放大 */
 .lh-folder--grid8,
 .lh-folder--grid16 { width: 150px; height: 150px; grid-column: span 2; grid-row: span 2; }
-.lh-folder.is-drag-over { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float); }
+.lh-folder.is-drag-over { background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float); }
 
 .lh-folder-grid {
   display: grid;
@@ -841,7 +935,7 @@ img { display: block; }
   align-items: center; justify-content: center;
   align-self: center; justify-self: center;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.4);
   color: #4a505e;
   font-size: 12px;
   font-weight: 700;
@@ -1565,6 +1659,7 @@ label { font-size: 12px; font-weight: 580; color: var(--text-soft); }
   .lh-hero { padding-top: 30px; }
   .lh-hero-time { font-size: clamp(40px, 13vw, 58px); }
   .lh-searchbar { height: 46px; margin-top: 20px; }
+  .lh-search-panel { width: 100%; }
   .lh-hero-meta { gap: 6px; }
   .lh-hero-stat { font-size: 10.5px; padding: 5px 9px; }
   .lh-tile-label { font-size: 11px; }

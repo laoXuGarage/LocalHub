@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { Bookmark } from '../types'
 import { bookmarkHref, bookmarkTarget } from '../lib'
 import type { BookmarkAddressMode } from '../network'
@@ -15,10 +16,15 @@ type Props = {
   index?: number
   onOpen?: () => void
   onEdit?: () => void
-  onDragStart?: (event: React.PointerEvent<HTMLButtonElement>) => void
+  onTileDragStart?: (event: React.PointerEvent<HTMLElement>) => void
 }
 
-/** 首页一枚书签：纯图标 + 下方文字，不带卡片边框/背景；编辑态显示拖拽手柄。 */
+/** 按住移动超过该距离才进入拖拽，普通点击不受影响。 */
+const DRAG_THRESHOLD_PX = 6
+
+/** 首页一枚书签：纯图标 + 下方文字，不带卡片边框/背景。
+ *  浏览态支持直接按住图标拖动排序（与 iTab 一致）：指针移动超过阈值后交给上层开始拖拽，
+ *  并吞掉这一次 click，避免松手时误打开链接；编辑态由拖拽手柄触发。 */
 export function IconTile({
   bookmark,
   addressMode,
@@ -29,11 +35,13 @@ export function IconTile({
   index = 0,
   onOpen,
   onEdit,
-  onDragStart,
+  onTileDragStart,
 }: Props) {
   const href = bookmarkHref(bookmark, addressMode)
   const target = bookmarkTarget(bookmark)
   const style = { '--stagger': String(Math.min(index, 14)) } as React.CSSProperties
+  const pendingDragRef = useRef<{ x: number; y: number } | null>(null)
+  const suppressClickRef = useRef(false)
 
   if (editing) {
     return (
@@ -61,7 +69,7 @@ export function IconTile({
           className="lh-tile-drag"
           aria-label="拖动书签"
           title="拖动：移动位置；停在另一个图标上可合成文件夹"
-          onPointerDown={(event) => onDragStart?.(event)}
+          onPointerDown={(event) => onTileDragStart?.(event)}
           onClick={(event) => event.stopPropagation()}
         >
           <GripIcon size={15} />
@@ -77,10 +85,42 @@ export function IconTile({
       href={href || undefined}
       target={target}
       rel={target === '_blank' ? 'noreferrer' : undefined}
+      data-key={dataKey}
+      draggable={false}
       style={style}
       title={bookmark.name}
       aria-label={bookmark.name}
+      onDragStart={(event) => event.preventDefault()}
+      onPointerDown={(event) => {
+        // 每次新交互先复位，避免上一次拖拽未产生 click 时残留标志吞掉下次点击。
+        suppressClickRef.current = false
+        if (!onTileDragStart || event.button !== 0) return
+        pendingDragRef.current = { x: event.clientX, y: event.clientY }
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId)
+        } catch {
+          /* setPointerCapture 不可用时退化为窗口级监听 */
+        }
+      }}
+      onPointerMove={(event) => {
+        const pending = pendingDragRef.current
+        if (!pending || suppressClickRef.current) return
+        if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) < DRAG_THRESHOLD_PX) return
+        suppressClickRef.current = true
+        onTileDragStart?.(event)
+      }}
+      onPointerUp={() => {
+        pendingDragRef.current = null
+      }}
+      onPointerCancel={() => {
+        pendingDragRef.current = null
+      }}
       onClick={(event) => {
+        if (suppressClickRef.current) {
+          suppressClickRef.current = false
+          event.preventDefault()
+          return
+        }
         if (!href) event.preventDefault()
         onOpen?.()
       }}

@@ -29,7 +29,7 @@ function bookmark(id, name, folder, glyph, wan = '', lan = '') {
     id,
     name,
     lan_url: lan || `http://192.168.1.${20 + id}:8080`,
-    wan_url: wan || `https://${name.replace(/\s/g, '').toLowerCase()}.example.com`,
+    wan_url: wan || `https://app${id}.example.com`,
     description: `${name} · 本地服务入口`,
     icon_type: glyph ? 'text' : 'none',
     icon_value: glyph || '',
@@ -175,7 +175,17 @@ const server = createServer(async (req, res) => {
   if (path.startsWith('/api/') || path === '/health') {
     const exact = routes[path]
     if (exact) return json(res, exact())
-    // 写操作：回显一个成功对象，避免预览时误报失败
+    // 拖拽排序等写操作在预览服务里真实生效（内存持久化），刷新后顺序保持，
+    // 方便在无 Go 后端时验证「浏览态拖动排序 → 保存布局」链路。
+    if (path === '/api/admin/bookmarks/layout' && req.method === 'PUT') {
+      const body = await readBody(req)
+      if (body && Array.isArray(body.desktop) && Array.isArray(body.mobile)) {
+        layout.desktop = body.desktop
+        layout.mobile = body.mobile
+      }
+      return json(res, layout)
+    }
+    // 其余写操作：回显一个成功对象，避免预览时误报失败
     if (req.method !== 'GET') return json(res, { ok: true, ...((await readBody(req)) || {}) })
     return json(res, { error: 'not_found', message: `预览服务未实现 ${path}` }, 404)
   }

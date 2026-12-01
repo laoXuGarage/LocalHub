@@ -560,7 +560,7 @@ export default function App() {
   const finishDrag = useCallback(() => {
     const source = dragKey
     const merge = mergeTargetRef.current
-    if (source && merge) {
+    if (editing && source && merge) {
       if (merge.startsWith('f:')) {
         mergeIntoFolder(source, { kind: 'folder', name: merge.slice(2) })
       } else if (merge.startsWith('b:')) {
@@ -570,14 +570,33 @@ export default function App() {
     } else {
       const target = dragOverRef.current
       if (source && target && source !== target) {
-        const nextEntries = moveEntry(layouts[device], source, target)
-        if (nextEntries !== layouts[device]) {
-          pushHistory({ bookmarks: drafts, layouts: { ...layouts, [device]: nextEntries }, deletedIDs })
+        if (editing) {
+          const nextEntries = moveEntry(layouts[device], source, target)
+          if (nextEntries !== layouts[device]) {
+            pushHistory({ bookmarks: drafts, layouts: { ...layouts, [device]: nextEntries }, deletedIDs })
+          }
+        } else {
+          // 浏览态直接拖动排序（与 iTab 一致）：先乐观更新布局，管理员身份再静默保存到服务端。
+          const entries = viewLayouts[device]
+          const nextEntries = moveEntry(entries, source, target)
+          if (nextEntries !== entries) {
+            const previous = serverLayout
+            const payload = layoutPayload({ ...viewLayouts, [device]: nextEntries }, viewDrafts)
+            setServerLayout(payload)
+            if (isAdmin) {
+              saveLayout(payload).catch((error: unknown) => {
+                setServerLayout(previous)
+                notify(`排序保存失败：${errorMessage(error)}`, 'error')
+              })
+            } else {
+              notify('访客身份：排序只在本次浏览内生效', 'info')
+            }
+          }
         }
       }
     }
     resetDragState()
-  }, [dragKey, layouts, drafts, deletedIDs, device])
+  }, [dragKey, editing, layouts, drafts, deletedIDs, device, viewLayouts, viewDrafts, serverLayout, isAdmin, notify])
 
   useEffect(() => {
     if (!dragKey) return
@@ -597,6 +616,9 @@ export default function App() {
       const folderName = folder?.dataset.folder ?? null
       dragOverRef.current = key
       setDragOverKey(key)
+
+      // 浏览态只做排序：拖到文件夹上不合成、不合并，停在图标上松手即重排。
+      if (!editing) return
 
       const targetID = folderName ? `f:${folderName}` : key ? `b:${key}` : null
       if (targetID === hoverTargetRef.current) return
@@ -630,9 +652,9 @@ export default function App() {
         mergeTimerRef.current = null
       }
     }
-  }, [dragKey, finishDrag])
+  }, [dragKey, finishDrag, editing])
 
-  function startDrag(key: string, event: React.PointerEvent<HTMLButtonElement>) {
+  function startDrag(key: string, event: React.PointerEvent<HTMLElement>) {
     if (saving) return
     event.preventDefault()
     event.stopPropagation()
@@ -867,7 +889,8 @@ export default function App() {
           <HomeHero
             query={homeQuery}
             onQueryChange={setHomeQuery}
-            onOpenPalette={() => setPaletteOpen(true)}
+            bookmarks={bookmarks}
+            addressMode={bookmarkAddress}
           />
         )}
 
@@ -986,7 +1009,7 @@ export default function App() {
                     mergeHint={mergeTarget === `b:${tile.key}`}
                     index={index}
                     onEdit={() => setDrawer({ open: true, initial: tile.bookmark as DraftBookmark })}
-                    onDragStart={(event) => startDrag(tile.key, event)}
+                    onTileDragStart={(event) => startDrag(tile.key, event)}
                   />
                 )
               })}
