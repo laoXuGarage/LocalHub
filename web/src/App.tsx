@@ -47,10 +47,13 @@ import { SettingsSheet, type SettingsTab } from './components/SettingsSheet'
 import {
   buildHomeTiles,
   folderNameOf,
+  folderSizeFor,
+  folderSizeLabels,
   nextFolderName,
   readFolderSizes,
   removeFolderSize,
   saveFolderSize,
+  type FolderSize,
   type FolderSizeMap,
 } from './folders'
 import {
@@ -168,6 +171,7 @@ export default function App() {
   const mergeTargetRef = useRef<string | null>(null)
   const mergeTimerRef = useRef<number | null>(null)
   const hoverTargetRef = useRef<string | null>(null)
+  const dragIsFolderRef = useRef(false)
   const createdIDsRef = useRef<Map<string, number>>(new Map())
 
   const notify = useCallback((text: string, tone: ToastTone = 'info', detail?: string) => {
@@ -347,8 +351,14 @@ export default function App() {
   const closeBackup = useCallback(() => setBackupOpen(false), [])
   const changeNetworkMode = useCallback((next: NetworkMode) => {
     setNetworkMode(next)
+    const message = next === 'lan'
+      ? '已切换为 LAN：书签将使用局域网地址打开'
+      : next === 'wan'
+        ? '已切换为 WAN：书签将使用外网地址打开'
+        : '已切换为 AUTO：根据当前网络自动选择局域网 / 外网地址'
+    notify(message, 'success')
     return persistNetworkMode(next)
-  }, [])
+  }, [notify])
   const recheckNetwork = useCallback(async () => {
     await autoDetector.run(true)
     const result = autoDetector.current()
@@ -531,6 +541,7 @@ export default function App() {
     dragOverRef.current = null
     mergeTargetRef.current = null
     hoverTargetRef.current = null
+    dragIsFolderRef.current = false
     setDragKey(null)
     setDragOverKey(null)
     setMergeTarget(null)
@@ -539,7 +550,7 @@ export default function App() {
   function mergeIntoFolder(sourceKey: string, target: { kind: 'bookmark'; key: string } | { kind: 'folder'; name: string }) {
     const existing = Array.from(new Set(drafts.map((item) => folderNameOf(item)).filter((item): item is string => Boolean(item))))
     const name = target.kind === 'folder' ? target.name : nextFolderName(existing)
-    // 所有文件夹统一 2×2，缩略图只显示 3 个图标，其余点开才可见；不再有容量上限。
+    // 文件夹尺寸由用户手动选的五档布局决定，合成时不再做容量上限校验。
     const nextBookmarks = drafts.map((item) => {
       if (target.kind === 'bookmark' && item.key === target.key) {
         return { ...item, folder_path: [name, ...(item.folder_path ?? []).slice(1)] }
@@ -618,10 +629,10 @@ export default function App() {
       setDragOverKey(key)
 
       // 浏览态只做排序：拖到文件夹上不合成、不合并，停在图标上松手即重排。
-      if (!editing) return
+      // 拖动文件夹本身时同样只排序，避免误把自己合并进别的文件夹。
+      if (!editing || dragIsFolderRef.current) return
 
       const targetID = folderName ? `f:${folderName}` : key ? `b:${key}` : null
-      if (targetID === hoverTargetRef.current) return
       hoverTargetRef.current = targetID
       clearMerge()
       if (!targetID) return
@@ -632,7 +643,8 @@ export default function App() {
         return
       }
       if (key === dragKey) return
-      // 停在另一个图标上约 0.45 秒才合成文件夹，短拖仍然只是排序。
+      // 只有指针真正停住 0.45 秒才合成文件夹：每次 pointermove 都重置计时，
+      // 保证「拖动排序」经过其它图标时不会被误判成合成文件夹。
       mergeTimerRef.current = window.setTimeout(() => {
         if (hoverTargetRef.current !== targetID) return
         mergeTargetRef.current = targetID
@@ -654,11 +666,12 @@ export default function App() {
     }
   }, [dragKey, finishDrag, editing])
 
-  function startDrag(key: string, event: React.PointerEvent<HTMLElement>) {
+  function startDrag(key: string, event: React.PointerEvent<HTMLElement>, isFolder = false) {
     if (saving) return
     event.preventDefault()
     event.stopPropagation()
     resetDragState()
+    dragIsFolderRef.current = isFolder
     setDragKey(key)
   }
 
@@ -674,10 +687,15 @@ export default function App() {
     pushHistory({ bookmarks: nextBookmarks, layouts, deletedIDs })
     setFolderSizes(() => {
       removeFolderSize(device, from)
-      return saveFolderSize(device, cleaned, folderSizes[device]?.[from] ?? 'grid8')
+      return saveFolderSize(device, cleaned, folderSizes[device]?.[from] ?? '2x2')
     })
     setFolderDialog(cleaned)
     notify(`文件夹已改名为「${cleaned}」`, 'success')
+  }
+
+  function changeFolderSize(name: string, size: FolderSize) {
+    setFolderSizes(saveFolderSize(device, name, size))
+    notify(`「${name}」布局已设为 ${folderSizeLabels[size]}`, 'success')
   }
 
   function removeFromFolder(bookmark: DraftBookmark) {
@@ -813,9 +831,6 @@ export default function App() {
                 <RefreshIcon size={17} />
               </button>
             )}
-            <button type="button" className="lh-icon-btn lh-topbar-search" onClick={() => setPaletteOpen(true)} aria-label="打开全局搜索" title="全局搜索（⌘K / Ctrl+K）">
-              <SearchIcon size={17} />
-            </button>
             <button
               type="button"
               className="lh-version"
@@ -858,6 +873,11 @@ export default function App() {
                     }
                   >
                     {label}
+                    {mode === 'auto' && active && autoStatus && (
+                      <span className="lh-network-auto-state" aria-hidden="true">
+                        {autoStatus === 'lan' ? 'LAN' : autoStatus === 'wan' ? 'WAN' : '?'}
+                      </span>
+                    )}
                     {mode === 'auto' && active && (
                       <span className={`lh-network-dot lh-network-dot--${networkEntry.tone}`} aria-hidden="true" />
                     )}
@@ -990,11 +1010,14 @@ export default function App() {
                       name={tile.name}
                       bookmarks={tile.bookmarks}
                       addressMode={bookmarkAddress}
+                      size={folderSizeFor(folderSizes, device, tile.name, tile.bookmarks.length)}
                       editing={editing && !preview}
                       dragOver={mergeTarget === `f:${tile.name}`}
                       index={index}
+                      dataKey={`b-${tile.bookmarks[0]?.id ?? ''}`}
                       onOpen={() => setOpenFolder(tile.name)}
                       onManage={() => setFolderDialog(tile.name)}
+                      onTileDragStart={(event) => startDrag(`b-${tile.bookmarks[0]?.id ?? ''}`, event, true)}
                     />
                   )
                 }
@@ -1031,7 +1054,9 @@ export default function App() {
         <FolderDialog
           name={folderDialog}
           bookmarks={dialogBookmarks}
+          size={folderSizeFor(folderSizes, device, folderDialog, dialogBookmarks.length)}
           onRename={(next) => renameFolder(folderDialog, next)}
+          onSizeChange={(size) => changeFolderSize(folderDialog, size)}
           onRemove={removeFromFolder}
           onDissolve={() => dissolveFolder(folderDialog)}
           onClose={() => setFolderDialog(null)}
