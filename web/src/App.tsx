@@ -15,6 +15,7 @@ import {
 } from './api'
 import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
 import { searchBookmarks } from './search'
+import { detectViewportDevice, watchViewportDevice } from './viewport'
 import { filterHomeTiles } from './homeView'
 import { applyTheme, persistTheme, readTheme, watchSystemTheme } from './theme'
 import { explainError } from './errors'
@@ -90,8 +91,7 @@ const PROJECT_URL = 'https://github.com/laoXuGarage/LocalHub'
 const NETWORK_ORDER: NetworkMode[] = ['auto', 'lan', 'wan']
 
 function initialDevice(): LayoutDevice {
-  if (typeof window === 'undefined') return 'desktop'
-  return window.matchMedia?.('(max-width: 900px)').matches ? 'mobile' : 'desktop'
+  return detectViewportDevice()
 }
 
 function errorMessage(error: unknown, fallback = '请求失败'): string {
@@ -284,13 +284,12 @@ export default function App() {
     return () => controller.abort()
   }, [reloadKey, notify])
 
-  // 非编辑态跟随屏幕断点切换布局；编辑态保持当前设备，避免拖动中被重置。
+  // 非编辑态跟随视口切换桌面/手机布局；编辑态保持当前设备，避免拖动中被重置。
+  // 判定基于 visualViewport，覆盖 iOS Safari 的旋转与捏合缩放（只监听 resize 会漏掉这些）。
   useEffect(() => {
-    const onResize = () => {
-      if (!editing) setDevice(initialDevice())
-    }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    if (editing) return
+    setDevice(detectViewportDevice())
+    return watchViewportDevice((next) => setDevice(next))
   }, [editing])
 
   const currentRole: Role = auth?.role ?? role
@@ -814,7 +813,7 @@ export default function App() {
   const currentSize = drawer.initial ? findEntry(layouts[device], drawer.initial.key)?.size : undefined
 
   return (
-    <div className={`lh-app${editing ? ' is-editing' : ''}`}>
+    <div className={`lh-app${editing ? ' is-editing' : ''}`} data-device={device}>
       <div className="lh-wallpaper" aria-hidden="true">
         <span className="lh-orb lh-orb--1" />
         <span className="lh-orb lh-orb--2" />
