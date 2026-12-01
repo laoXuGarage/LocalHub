@@ -46,14 +46,11 @@ import { NetworkSheet } from './components/NetworkSheet'
 import { SettingsSheet, type SettingsTab } from './components/SettingsSheet'
 import {
   buildHomeTiles,
-  folderCapacity,
   folderNameOf,
-  folderSizeFor,
   nextFolderName,
   readFolderSizes,
   removeFolderSize,
   saveFolderSize,
-  type FolderSize,
   type FolderSizeMap,
 } from './folders'
 import {
@@ -542,19 +539,7 @@ export default function App() {
   function mergeIntoFolder(sourceKey: string, target: { kind: 'bookmark'; key: string } | { kind: 'folder'; name: string }) {
     const existing = Array.from(new Set(drafts.map((item) => folderNameOf(item)).filter((item): item is string => Boolean(item))))
     const name = target.kind === 'folder' ? target.name : nextFolderName(existing)
-    if (target.kind === 'folder') {
-      const count = drafts.filter((item) => folderNameOf(item) === name).length
-      const size = folderSizeFor(folderSizes, device, name, count)
-      if (count >= folderCapacity(size)) {
-        if (size === 'grid8' && count < 16) {
-          setFolderSizes(saveFolderSize(device, name, 'grid16'))
-          notify(`「${name}」已扩展到占 16 格`, 'success')
-        } else {
-          notify(`「${name}」已满（16 个），请先移出一个图标`, 'error')
-          return
-        }
-      }
-    }
+    // 所有文件夹统一 2×2，缩略图只显示 3 个图标，其余点开才可见；不再有容量上限。
     const nextBookmarks = drafts.map((item) => {
       if (target.kind === 'bookmark' && item.key === target.key) {
         return { ...item, folder_path: [name, ...(item.folder_path ?? []).slice(1)] }
@@ -671,10 +656,6 @@ export default function App() {
     })
     setFolderDialog(cleaned)
     notify(`文件夹已改名为「${cleaned}」`, 'success')
-  }
-
-  function changeFolderSize(name: string, size: FolderSize) {
-    setFolderSizes(saveFolderSize(device, name, size))
   }
 
   function removeFromFolder(bookmark: DraftBookmark) {
@@ -986,7 +967,6 @@ export default function App() {
                       name={tile.name}
                       bookmarks={tile.bookmarks}
                       addressMode={bookmarkAddress}
-                      size={folderSizeFor(folderSizes, device, tile.name, tile.bookmarks.length)}
                       editing={editing && !preview}
                       dragOver={mergeTarget === `f:${tile.name}`}
                       index={index}
@@ -1028,9 +1008,7 @@ export default function App() {
         <FolderDialog
           name={folderDialog}
           bookmarks={dialogBookmarks}
-          size={folderSizeFor(folderSizes, device, folderDialog, dialogBookmarks.length)}
           onRename={(next) => renameFolder(folderDialog, next)}
-          onSizeChange={(size) => changeFolderSize(folderDialog, size)}
           onRemove={removeFromFolder}
           onDissolve={() => dissolveFolder(folderDialog)}
           onClose={() => setFolderDialog(null)}

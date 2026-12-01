@@ -1,5 +1,4 @@
 import type { Bookmark } from '../types'
-import type { FolderSize } from '../folders'
 import { bookmarkHref, bookmarkTarget } from '../lib'
 import type { BookmarkAddressMode } from '../network'
 import { BookmarkIcon } from './BookmarkIcon'
@@ -8,7 +7,6 @@ import { PencilIcon } from './Icons'
 type Props = {
   name: string
   bookmarks: Bookmark[]
-  size: FolderSize
   addressMode: BookmarkAddressMode
   editing?: boolean
   dragOver?: boolean
@@ -17,12 +15,15 @@ type Props = {
   onManage?: () => void
 }
 
-/** iTab 风格文件夹：半透明方块里 2×2 迷你图标，名称显示在卡片下方；
- *  8 格档为 150×150 标准方块，16 格档跨 4×4 单元。 */
+/**
+ * iTab 2×2 文件夹：所有文件夹统一尺寸（150×150，跨 2×2 单元），不再有放大档。
+ * 缩略图固定 2×2 四格，左上 / 右上 / 左下放 3 个 54px 迷你图标，
+ * 右下角是 +N 计数格；第 4 个及以后的图标不出现在首页，
+ * 必须点开文件夹浮层才看得见（与 iTab 一致）。
+ */
 export function FolderTile({
   name,
   bookmarks,
-  size,
   addressMode,
   editing = false,
   dragOver = false,
@@ -30,14 +31,13 @@ export function FolderTile({
   onOpen,
   onManage,
 }: Props) {
-  const limit = size === 'grid8' ? 4 : 16
-  const preview = bookmarks.slice(0, limit)
+  const preview = bookmarks.slice(0, 3)
   const extra = bookmarks.length - preview.length
   const style = { '--stagger': String(Math.min(index, 14)) } as React.CSSProperties
 
   return (
     <div
-      className={`lh-folder lh-folder--${size}${dragOver ? ' is-drag-over' : ''}`}
+      className={`lh-folder${dragOver ? ' is-drag-over' : ''}`}
       data-folder={name}
       role="button"
       tabIndex={0}
@@ -79,7 +79,10 @@ export function FolderTile({
             </a>
           )
         })}
-        {extra > 0 && <span className="lh-folder-more">+{extra}</span>}
+        {/* 第 4 格恒占位：还有剩余时显示 +N，否则留空（iTab 的 2×2 规则） */}
+        <span className={`lh-folder-more${extra > 0 ? '' : ' is-empty'}`} aria-hidden="true">
+          {extra > 0 ? `+${extra}` : ''}
+        </span>
       </div>
 
       <span className="lh-folder-name" title={name}>{name}</span>

@@ -764,12 +764,12 @@ img { display: block; }
   letter-spacing: -0.04em;
   text-shadow: 0 2px 8px rgba(20, 30, 60, 0.18);
 }
-/* 文件夹内的迷你图标：iTab 为 58×58 / 15px 圆角 */
+/* 文件夹内的迷你图标：iTab 为 54×54 / 14px 圆角 */
 .lh-icon.is-compact {
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   aspect-ratio: auto;
-  border-radius: 15px;
+  border-radius: 14px;
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.3);
 }
 .lh-icon.is-compact .lh-icon-glyph { font-size: 26px; }
@@ -778,9 +778,9 @@ img { display: block; }
 .lh-tile:hover .lh-icon { transform: scale(1.09) translateY(-2px); }
 
 /* ------------------------------------------------------------- 7. Folder */
-/* iTab 文件夹：跨 2×2 单元 = 150×150，白色 60% + 18px 圆角 + blur(10px)，
-   内部 2×2 个 58px 迷你图标，名称在卡片下方（白色 12px）。
-   大容量文件夹按同样的跨格规则放大：4 列 / 4 行。 */
+/* iTab 2×2 文件夹：所有文件夹统一 150×150（跨 2×2 单元），白 60% + blur(10px) + 18px 圆角，
+   内边距 8px。缩略图内部 2×2：左上 / 右上 / 左下 3 个 54px 迷你图标，右下角 +N 计数格。
+   第 4 个及以后的图标不出现在首页，点开文件夹浮层才看得见；文件夹一律不放大。 */
 .lh-folder {
   position: relative;
   display: flex;
@@ -791,7 +791,7 @@ img { display: block; }
   grid-row: span 2;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 8px;
   border: 0;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.6);
@@ -807,45 +807,46 @@ img { display: block; }
 .lh-folder:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.72); }
 .lh-folder:active { transform: translateY(-1px) scale(0.99); }
 .lh-folder:focus-visible { outline-offset: 3px; }
-/* 8 格档 = iTab 标准 2×2 方块；16 格档 = 4×4 大文件夹（保留用户设置） */
-.lh-folder--grid8  { width: 150px; height: 150px; grid-column: span 2; grid-row: span 2; }
-.lh-folder--grid16 { width: 330px; height: 330px; grid-column: span 4; grid-row: span 4; }
+/* 兼容旧数据里的 grid8 / grid16 类名：两档现在完全一样，不再放大 */
+.lh-folder--grid8,
+.lh-folder--grid16 { width: 150px; height: 150px; grid-column: span 2; grid-row: span 2; }
 .lh-folder.is-drag-over { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-float); }
 
 .lh-folder-grid {
   display: grid;
   width: 100%;
   height: 100%;
-  grid-template-columns: repeat(2, 66px);
-  grid-auto-rows: 66px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   place-content: center;
   gap: 0;
   padding: 0;
   background: transparent;
 }
-.lh-folder--grid16 .lh-folder-grid { grid-template-columns: repeat(4, 66px); }
 .lh-folder-mini {
   display: flex;
-  width: 66px;
-  height: 66px;
+  width: 100%;
+  height: 100%;
   align-items: center;
   justify-content: center;
-  border-radius: 15px;
+  padding: 2px;
+  border-radius: 14px;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-spring);
 }
-.lh-folder-mini:hover { transform: scale(1.08); }
+.lh-folder-mini:hover { transform: translateY(-3px); }
 .lh-folder-more {
   display: inline-flex;
-  width: 58px; height: 58px;
+  width: 54px; height: 54px;
   align-items: center; justify-content: center;
   align-self: center; justify-self: center;
-  border-radius: 15px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
   color: #4a505e;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
+.lh-folder-more.is-empty { background: transparent; }
 .lh-folder-name {
   position: absolute;
   top: calc(100% + 2px);
