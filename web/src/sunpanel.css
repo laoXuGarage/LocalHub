@@ -1,0 +1,412 @@
+/* =========================================================================
+   LocalHub v2.000 · sun-panel 皮肤层
+   -------------------------------------------------------------------------
+   视觉语言移植自 sun-panel v1.3.0（MIT License, Copyright (c) 2023 红烧猎人，
+   许可证副本见 web/vendor/sun-panel/LICENSE）：
+     · 满屏壁纸 + 深色蒙版，内容单列居中
+     · 居中「品牌名 | 时钟」页头，下方胶囊搜索框
+     · 70×70 半透明深色圆角方块承载图标，下方白色带投影的文字
+     · 右下角常驻竖排半透明操作按钮
+   本文件在 design.css 之后加载，只覆盖首页外壳与书签/文件夹皮肤；
+   业务逻辑、抽屉、设置、备份、Docker、网络面板仍用原设计体系。
+   ========================================================================= */
+
+/* ------------------------------------------------------------- 1. 背景 */
+.lh-wallpaper {
+  background: #0d1117 url("/sunpanel-wallpaper.webp") center / cover no-repeat fixed;
+  filter: none;
+}
+.lh-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.34);
+}
+:root[data-theme="dark"] .lh-wallpaper { filter: brightness(0.86); }
+.lh-orb,
+.lh-grain { display: none !important; }
+
+/* ------------------------------------------------- 2. 页头：品牌 | 时钟 */
+.sun-head {
+  display: flex;
+  width: min(1100px, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto;
+  padding: clamp(34px, 6vh, 64px) clamp(16px, 3vw, 30px) 0;
+  color: #fff;
+  text-align: center;
+  animation: lh-rise var(--dur-slow) var(--ease-out) both;
+}
+.sun-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+.sun-brand {
+  color: #fff;
+  font-size: clamp(26px, 3.6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-shadow: 2px 2px 26px rgba(0, 0, 0, 0.72);
+}
+.sun-sep {
+  color: #fff;
+  font-size: clamp(16px, 1.6vw, 22px);
+  opacity: 0.5;
+}
+.sun-clock {
+  color: #fff;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  text-shadow: 2px 2px 22px rgba(0, 0, 0, 0.72);
+}
+.sun-date {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* -------------------------------------------------------- 3. 搜索框区 */
+.lh-hero {
+  width: min(1100px, 100%);
+  padding: 18px clamp(16px, 3vw, 30px) 0;
+  animation: none;
+}
+.lh-hero-time,
+.lh-hero-date { display: none; }
+
+.lh-searchbar {
+  width: min(620px, 100%);
+  height: 44px;
+  margin-top: 0;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.lh-searchbar:focus-within {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+.lh-searchbar-input { font-weight: 500; }
+
+/* --------------------------------------------------------- 4. 图标网格 */
+.lh-main { padding-bottom: 96px; }
+.lh-content {
+  --lh-cols: 12;
+  --lh-cell: 70px;
+  --lh-gap: 18px;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 30px);
+  margin-top: clamp(26px, 4vh, 40px);
+}
+@media (max-width: 1180px) { .lh-content { --lh-cols: 10; } }
+@media (max-width: 1000px) { .lh-content { --lh-cols: 8; } }
+@media (max-width: 820px)  { .lh-content { --lh-cols: 7; --lh-cell: 66px; --lh-gap: 16px; } }
+@media (max-width: 700px)  { .lh-content { --lh-cols: 6; --lh-cell: 64px; --lh-gap: 14px; } }
+@media (max-width: 560px)  { .lh-content { --lh-cols: 5; --lh-cell: 62px; --lh-gap: 14px; } }
+@media (max-width: 420px)  { .lh-content { --lh-cols: 4; --lh-cell: 60px; --lh-gap: 12px; } }
+
+.lh-grid { justify-content: start; align-content: start; }
+
+/* 分区标题还原为 sun-panel 的分组标题：白色加粗 + 投影，去掉分隔线 */
+.lh-section-label {
+  display: flex;
+  margin: 0 0 14px 2px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: 2px 2px 14px rgba(0, 0, 0, 0.72);
+}
+.lh-section-label::after { display: none; }
+
+/* 单枚书签：70×70 半透明深色方块 + 居中图标，悬停外发光 */
+.lh-tile {
+  border-radius: 16px;
+  animation-delay: calc(var(--stagger, 0) * 26ms);
+  transition: transform 220ms var(--ease-out);
+}
+.lh-tile:hover { transform: translateY(-2px); }
+
+.lh-tile-icon {
+  display: flex;
+  width: var(--lh-cell);
+  height: var(--lh-cell);
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(42, 42, 42, 0.42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 220ms var(--ease-out), background 220ms var(--ease-out);
+}
+.lh-tile:hover .lh-tile-icon {
+  background: rgba(42, 42, 42, 0.5);
+  box-shadow: 0 0 20px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* 图标本体缩到方块的 68%，让半透明底板像 sun-panel 一样露出来 */
+.lh-icon {
+  width: calc(var(--lh-cell) * 0.68);
+  height: calc(var(--lh-cell) * 0.68);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: transform 220ms var(--ease-out);
+}
+.lh-icon--image { background: transparent; box-shadow: none; }
+.lh-icon img { border-radius: 12px; }
+.lh-icon-glyph { font-size: clamp(19px, 2.2vw, 24px); }
+.lh-icon-initial { font-size: clamp(18px, 2.1vw, 23px); }
+.lh-tile:hover .lh-icon { transform: none; }
+
+.lh-tile-label {
+  top: calc(100% + 5px);
+  width: 92px;
+  max-width: 92px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78);
+}
+.lh-tile:hover .lh-tile-label { color: #fff; }
+
+/* 编辑态的拖拽手柄改成深色半透明小圆点，落在方块内右上角 */
+.lh-tile-drag {
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: rgba(42, 42, 42, 0.62);
+  color: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.lh-tile-drag svg { width: 13px; height: 13px; }
+
+/* --------------------------------------------------------- 5. 文件夹 */
+.lh-folder {
+  border-radius: 16px;
+  background: rgba(42, 42, 42, 0.42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 220ms var(--ease-out), background 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.lh-folder:hover {
+  transform: translateY(-2px);
+  background: rgba(42, 42, 42, 0.5);
+  box-shadow: 0 0 20px 8px rgba(0, 0, 0, 0.22);
+}
+:root[data-theme="dark"] .lh-folder,
+:root[data-theme="light"] .lh-folder { background: rgba(42, 42, 42, 0.42); }
+:root[data-theme="dark"] .lh-folder:hover,
+:root[data-theme="light"] .lh-folder:hover { background: rgba(42, 42, 42, 0.52); }
+.lh-folder.is-drag-over {
+  background: rgba(42, 42, 42, 0.62);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 0 24px 10px rgba(0, 0, 0, 0.26);
+}
+.lh-folder--1x1 { border-radius: 15px; }
+.lh-folder--2x1,
+.lh-folder--1x2 { border-radius: 15px; }
+
+.lh-folder-mini .lh-icon,
+.lh-folder .lh-icon.is-compact {
+  width: calc(var(--lh-cell) * 0.52);
+  height: calc(var(--lh-cell) * 0.52);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.lh-folder-mini .lh-icon-glyph,
+.lh-folder .lh-icon.is-compact .lh-icon-glyph { font-size: 17px; }
+.lh-folder-mini .lh-icon-initial,
+.lh-folder .lh-icon.is-compact .lh-icon-initial { font-size: 16px; }
+
+.lh-folder-name {
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78);
+}
+.lh-folder-more {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.lh-folder-cell.is-empty { background: rgba(255, 255, 255, 0.07); }
+
+/* ------------------------------------------- 6. 右下角常驻操作按钮组 */
+.sun-dock {
+  position: fixed;
+  z-index: 45;
+  right: clamp(12px, 2vw, 22px);
+  bottom: clamp(18px, 3vh, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: lh-rise var(--dur-slow) var(--ease-out) both;
+}
+.sun-dock-btn {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(42, 42, 42, 0.6);
+  box-shadow: 0 0 10px 2px rgba(0, 0, 0, 0.2);
+  color: rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.sun-dock-btn:hover { background: rgba(42, 42, 42, 0.78); transform: translateY(-1px); }
+.sun-dock-btn:active { transform: scale(0.96); }
+.sun-dock-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+.sun-dock-btn--wide {
+  width: auto;
+  height: 42px;
+  padding: 0 12px;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.sun-dock-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+.sun-dock-dot--lan { background: #57d69b; }
+.sun-dock-dot--wan { background: #7ea6ff; }
+.sun-dock-dot--probing { background: #f0c05a; }
+.sun-dock-dot--unknown { background: rgba(255, 255, 255, 0.45); }
+
+/* 提示气泡与空状态：深玻璃底，避免在壁纸上突兀 */
+.lh-state,
+.lh-results-bar {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 30, 36, 0.56);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+}
+.lh-state-title { color: #fff; }
+.lh-state-desc { color: rgba(255, 255, 255, 0.78); }
+.lh-results-count { color: rgba(255, 255, 255, 0.9); }
+.lh-results-count b { color: #9db8ff; }
+.lh-results-clear { color: #9db8ff; }
+
+/* 骨架屏也贴合深色底 */
+.lh-skeleton-icon,
+.lh-skeleton-line { background: rgba(255, 255, 255, 0.14); }
+
+/* ---------------------------------------------------------- 7. 编辑态 */
+.lh-app.is-editing .sun-head { padding-bottom: 4px; }
+.lh-app.is-editing .lh-main { padding-top: 8px; }
+.lh-edit-indicator {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------------------------------------------------------- 8. 移动端 */
+@media (max-width: 640px) {
+  .sun-head { padding-top: 28px; }
+  .sun-dock {
+    right: 10px;
+    bottom: 14px;
+    gap: 8px;
+  }
+  .sun-dock-btn { width: 38px; height: 38px; border-radius: 12px; }
+  .sun-dock-btn--wide { height: 38px; padding: 0 10px; }
+  .lh-content { margin-top: 22px; }
+  .lh-tile-label { width: 80px; max-width: 80px; font-size: 12px; }
+}
+
+/* ---------------------------------------------------- 9. 左下角版本足迹 */
+.sun-footer {
+  position: fixed;
+  z-index: 40;
+  bottom: clamp(14px, 2vh, 22px);
+  left: clamp(14px, 2vw, 24px);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.sun-footer-link { color: inherit; text-decoration: none; }
+.sun-footer-link:hover { color: #fff; }
+@media (max-width: 640px) { .sun-footer { bottom: 8px; font-size: 10.5px; } }
+
+/* ------------------------------------------------- 10. sun-panel 分组宫格 */
+.sun-group { margin: 0 0 clamp(26px, 4vh, 40px); }
+.sun-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px 2px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-shadow: 2px 2px 14px rgba(0, 0, 0, 0.72);
+}
+.sun-group-count {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* 标签回到常规流内：行高随内容增长，不再压到下一行图标上 */
+.lh-grid { grid-auto-rows: auto; row-gap: 24px; }
+.lh-tile {
+  display: flex;
+  width: 100%;
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+}
+.lh-tile-label {
+  position: static;
+  width: calc(var(--lh-cell) + 20px);
+  max-width: 112px;
+  transform: none;
+  margin-top: 5px;
+}
+
+/* ------------------------------------------------ 11. 收尾：去重复、修标签 */
+/* 分组标题已经承担了「我的书签」，不再重复一层分区标题 */
+.lh-section-label { display: none !important; }
+/* 旧的 iTab 页脚文案（design.css 的 .lh-main::after）在壁纸版首页显得多余 */
+.lh-main::after { display: none !important; }
+/* 标签宽度跟随格子并省略，移动端不再和相邻标签挤在一起 */
+.lh-tile-label {
+  width: calc(var(--lh-cell) + var(--lh-gap) - 4px);
+  max-width: calc(var(--lh-cell) + var(--lh-gap) - 4px);
+  padding: 0 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-main { padding-bottom: 132px; }

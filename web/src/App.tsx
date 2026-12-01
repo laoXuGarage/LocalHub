@@ -34,6 +34,8 @@ import { FolderTile } from './components/FolderTile'
 import { FolderOverlay } from './components/FolderOverlay'
 import { FolderDialog } from './components/FolderDialog'
 import { HomeHero } from './components/HomeHero'
+import { SunHeader } from './components/SunHeader'
+import { HomeSections } from './components/HomeSections'
 import { SpotlightSearch } from './components/SpotlightSearch'
 import { AccountSheet } from './components/AccountSheet'
 import { Toast, type ToastMessage, type ToastTone } from './components/Toast'
@@ -68,9 +70,8 @@ import {
   type Layouts,
 } from './editor'
 import {
-  BrandMark,
   FolderIcon,
-  GithubIcon,
+  NetworkIcon,
   PencilIcon,
   PlusIcon,
   RefreshIcon,
@@ -85,6 +86,8 @@ type Snapshot = { bookmarks: DraftBookmark[]; layouts: Layouts; deletedIDs: numb
 const emptyLayouts: Layouts = { desktop: [], mobile: [] }
 
 const PROJECT_URL = 'https://github.com/laoXuGarage/LocalHub'
+
+const NETWORK_ORDER: NetworkMode[] = ['auto', 'lan', 'wan']
 
 function initialDevice(): LayoutDevice {
   if (typeof window === 'undefined') return 'desktop'
@@ -123,6 +126,8 @@ export default function App() {
   const autoStatus: AutoNetworkStatus | null = auto.result?.status ?? null
   const bookmarkAddress = bookmarkAddressMode(networkMode, autoStatus, autoProbing)
   const networkEntry = networkEntryState(networkMode, autoStatus, autoProbing)
+  // 右下角常驻按钮只在 AUTO → LAN → WAN 之间循环，完整说明见网络设置面板。
+  const nextNetworkMode = NETWORK_ORDER[(NETWORK_ORDER.indexOf(networkMode) + 1) % NETWORK_ORDER.length]
   const versionLabel = appVersion
     ? appVersion === 'dev'
       ? 'dev'
@@ -818,91 +823,7 @@ export default function App() {
       </div>
       <div className="lh-grain" aria-hidden="true" />
 
-      <header className="lh-topbar-wrap" aria-label="顶部导航栏">
-        <div className="lh-topbar">
-          <a className="lh-brand" href="/" aria-label="LocalHub 首页">
-            <BrandMark size={32} />
-            <span className="lh-brand-name">LocalHub</span>
-            <span className="lh-brand-tag">Home</span>
-          </a>
-          <div className="lh-topbar-right">
-            {loadState === 'error' && (
-              <button type="button" className="lh-icon-btn" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
-                <RefreshIcon size={17} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="lh-version"
-              onClick={() => openSettings('system', true)}
-              aria-label={`当前版本 ${versionLabel}，点击检查更新`}
-              title="版本信息 · 检查更新"
-            >
-              <span className="lh-version-dot" aria-hidden="true" />
-              {versionLabel}
-            </button>
-            <a
-              className="lh-icon-btn"
-              href={PROJECT_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="打开 LocalHub GitHub 项目"
-              title="GitHub · laoXuGarage/LocalHub"
-            >
-              <GithubIcon size={17} />
-            </a>
-            <div
-              className="lh-network"
-              role="group"
-              aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}`}
-            >
-              {(['auto', 'lan', 'wan'] as NetworkMode[]).map((mode) => {
-                const active = networkMode === mode
-                const label = mode === 'auto' ? 'AUTO' : mode.toUpperCase()
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={`lh-network-opt${active ? ' is-active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => changeNetworkMode(mode)}
-                    title={
-                      mode === 'auto'
-                        ? `自动识别网络（当前 ${networkEntry.label}）`
-                        : `使用 ${label} 地址打开书签`
-                    }
-                  >
-                    {label}
-                    {mode === 'auto' && active && autoStatus && (
-                      <span className="lh-network-auto-state" aria-hidden="true">
-                        {autoStatus === 'lan' ? 'LAN' : autoStatus === 'wan' ? 'WAN' : '?'}
-                      </span>
-                    )}
-                    {mode === 'auto' && active && (
-                      <span className={`lh-network-dot lh-network-dot--${networkEntry.tone}`} aria-hidden="true" />
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-            {isAdmin && loadState === 'ready' && !editing && (
-              <button
-                type="button"
-                className="lh-icon-btn lh-icon-btn--accent"
-                onClick={beginEditing}
-                aria-label="编辑首页"
-                title="编辑首页"
-              >
-                <PencilIcon size={16} />
-              </button>
-            )}
-            <button type="button" className="lh-icon-btn" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
-              <SettingsIcon size={17} />
-            </button>
-          </div>
-        </div>
-      </header>
-
+      <SunHeader />
 
       <main className="lh-main">
         {!editing && (
@@ -1000,7 +921,11 @@ export default function App() {
             </div>
           )}
 
-          {loadState === 'ready' && visibleTiles.length > 0 && (
+          {loadState === 'ready' && visibleTiles.length > 0 && !editing && !isSearching && (
+            <HomeSections tiles={visibleTiles} addressMode={bookmarkAddress} />
+          )}
+
+          {loadState === 'ready' && visibleTiles.length > 0 && (editing || isSearching) && (
             <div className="lh-grid" aria-label={preview ? '首页预览' : isSearching ? '搜索结果' : '书签列表'}>
               {visibleTiles.map((tile, index) => {
                 if (tile.type === 'folder') {
@@ -1040,6 +965,34 @@ export default function App() {
           )}
         </section>
       </main>
+
+      <footer className="sun-footer">
+        <a className="sun-footer-link" href={PROJECT_URL} target="_blank" rel="noreferrer" title="打开 LocalHub GitHub 项目">
+          {versionLabel}
+        </a>
+      </footer>
+
+      <div className="sun-dock" role="toolbar" aria-label="首页操作">
+        <button
+          type="button"
+          className="sun-dock-btn sun-dock-btn--wide"
+          onClick={() => changeNetworkMode(nextNetworkMode)}
+          title={`当前网络模式 ${networkModeLabel(networkMode)}（${networkEntry.label}），点击切换为 ${networkModeLabel(nextNetworkMode)}`}
+          aria-label={`网络模式 ${networkModeLabel(networkMode)}，点击切换`}
+        >
+          <NetworkIcon size={15} />
+          <span>{networkMode === 'auto' ? 'AUTO' : networkMode.toUpperCase()}</span>
+          <span className={`sun-dock-dot sun-dock-dot--${networkEntry.tone}`} aria-hidden="true" />
+        </button>
+        {isAdmin && loadState === 'ready' && !editing && (
+          <button type="button" className="sun-dock-btn" onClick={beginEditing} title="编辑首页" aria-label="编辑首页">
+            <PencilIcon size={17} />
+          </button>
+        )}
+        <button type="button" className="sun-dock-btn" onClick={() => openSettings()} title="系统设置" aria-label="打开系统设置">
+          <SettingsIcon size={18} />
+        </button>
+      </div>
 
 
       {openFolder && openFolderBookmarks.length > 0 && (
