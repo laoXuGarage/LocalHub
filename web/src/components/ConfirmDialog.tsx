@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CloseIcon } from './Icons'
+import { AlertIcon, InfoIcon } from './Icons'
 
 export type ConfirmRequest = {
   title: string
@@ -10,6 +10,9 @@ export type ConfirmRequest = {
 }
 
 export function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest; onCancel: () => void }) {
+  const danger = request.tone === 'danger'
+  const Icon = danger ? AlertIcon : InfoIcon
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCancel()
@@ -19,20 +22,16 @@ export function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest; 
   }, [onCancel])
 
   return (
-    <div className="confirm-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
-      <div className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-        <header className="confirm-head">
-          <h2 id="confirm-title">{request.title}</h2>
-          <button type="button" className="sheet-close" aria-label="关闭确认框" onClick={onCancel}>
-            <CloseIcon size={17} />
-          </button>
-        </header>
-        <p>{request.message}</p>
-        <footer className="confirm-actions">
+    <div className="lh-confirm-layer" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
+      <div className="lh-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+        <span className="lh-confirm-icon"><Icon size={21} /></span>
+        <h2 className="lh-confirm-title" id="confirm-title">{request.title}</h2>
+        <p className="lh-confirm-desc" id="confirm-desc">{request.message}</p>
+        <footer className="lh-confirm-actions">
           <button type="button" className="quiet-button" onClick={onCancel}>取消</button>
           <button
             type="button"
-            className={`primary-button${request.tone === 'danger' ? ' danger-button' : ''}`}
+            className={`primary-button${danger ? ' danger-button' : ''}`}
             onClick={() => {
               request.onConfirm()
               onCancel()

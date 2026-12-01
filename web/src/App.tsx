@@ -14,6 +14,8 @@ import {
   uploadBookmarkIcon,
 } from './api'
 import type { AuthStatus, AutoNetworkStatus, Bookmark, BookmarkInput, LayoutDevice, LayoutResponse, NetworkMode, Role, ThemeMode } from './types'
+import { searchBookmarks } from './search'
+import { filterHomeTiles, folderCountOf } from './homeView'
 import { applyTheme, persistTheme, readTheme, watchSystemTheme } from './theme'
 import { explainError } from './errors'
 import {
@@ -31,6 +33,8 @@ import { IconTile } from './components/IconTile'
 import { FolderTile } from './components/FolderTile'
 import { FolderOverlay } from './components/FolderOverlay'
 import { FolderDialog } from './components/FolderDialog'
+import { HomeHero } from './components/HomeHero'
+import { SpotlightSearch } from './components/SpotlightSearch'
 import { AccountSheet } from './components/AccountSheet'
 import { Toast, type ToastMessage, type ToastTone } from './components/Toast'
 import { BookmarkDrawer } from './components/BookmarkDrawer'
@@ -70,6 +74,7 @@ import {
   PencilIcon,
   PlusIcon,
   RefreshIcon,
+  SearchIcon,
   SettingsIcon,
   WifiOffIcon,
 } from './components/Icons'
@@ -156,6 +161,9 @@ export default function App() {
   const [openFolder, setOpenFolder] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<string | null>(null)
   const [folderSizes, setFolderSizes] = useState<FolderSizeMap>(() => readFolderSizes())
+  // 首页即时搜索 + 全局命令面板（⌘K / Ctrl+K / /）
+  const [homeQuery, setHomeQuery] = useState('')
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   const historyRef = useRef<Snapshot[]>([])
   const historyIndexRef = useRef(0)
@@ -228,6 +236,27 @@ export default function App() {
     const timer = window.setTimeout(() => setToast(null), 3200)
     return () => window.clearTimeout(timer)
   }, [toast])
+
+  // 全局搜索快捷键：⌘K / Ctrl+K 任意场景可用，/ 仅在非输入态可用。
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing = Boolean(
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable),
+      )
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen(true)
+        return
+      }
+      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault()
+        setPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -335,6 +364,20 @@ export default function App() {
   const currentEntries = (editing ? layouts : viewLayouts)[device]
   const sourceDrafts = editing ? drafts : viewDrafts
   const homeTiles = useMemo(() => buildHomeTiles(sourceDrafts, currentEntries), [sourceDrafts, currentEntries])
+
+  // 首页即时搜索：命中文件夹名时展示整个文件夹，其余命中项平铺为独立图标。
+  const trimmedHomeQuery = homeQuery.trim()
+  const isSearching = !editing && trimmedHomeQuery.length > 0
+  const searchMatches = useMemo(
+    () => (isSearching ? searchBookmarks(sourceDrafts, trimmedHomeQuery) : []),
+    [isSearching, sourceDrafts, trimmedHomeQuery],
+  )
+  const visibleTiles = useMemo(
+    () => (isSearching ? filterHomeTiles(homeTiles, searchMatches, trimmedHomeQuery) : homeTiles),
+    [isSearching, homeTiles, searchMatches, trimmedHomeQuery],
+  )
+
+  const folderCount = useMemo(() => folderCountOf(homeTiles), [homeTiles])
   const openFolderBookmarks = useMemo(
     () => (openFolder ? sourceDrafts.filter((item) => folderNameOf(item) === openFolder) : []),
     [openFolder, sourceDrafts],
@@ -379,6 +422,8 @@ export default function App() {
   const beginEditing = useCallback(() => {
     if (!isAdmin) return
     setNetworkOpen(false)
+    setPaletteOpen(false)
+    setHomeQuery('')
     resetEditor(bookmarks, serverLayout)
   }, [isAdmin, bookmarks, serverLayout])
 
@@ -744,158 +789,190 @@ export default function App() {
   const currentSize = drawer.initial ? findEntry(layouts[device], drawer.initial.key)?.size : undefined
 
   return (
-    <div className={`app-shell${editing ? ' is-editing' : ''}`}>
-      <div className="ambient ambient-one" aria-hidden="true" />
-      <div className="ambient ambient-two" aria-hidden="true" />
+    <div className={`lh-app${editing ? ' is-editing' : ''}`}>
+      <div className="lh-wallpaper" aria-hidden="true">
+        <span className="lh-orb lh-orb--1" />
+        <span className="lh-orb lh-orb--2" />
+        <span className="lh-orb lh-orb--3" />
+        <span className="lh-orb lh-orb--4" />
+      </div>
+      <div className="lh-grain" aria-hidden="true" />
 
-      <header className="topbar" aria-label="顶部栏">
-        <div className="topbar-inner">
-          <div className="brand">
-            <BrandMark size={34} />
-            <div className="brand-copy">
-              <strong>LocalHub</strong>
-              <span>Home</span>
-            </div>
-          </div>
-          <div className="topbar-actions">
+      <header className="lh-topbar-wrap" aria-label="顶部导航栏">
+        <div className="lh-topbar">
+          <a className="lh-brand" href="/" aria-label="LocalHub 首页">
+            <BrandMark size={32} />
+            <span className="lh-brand-name">LocalHub</span>
+            <span className="lh-brand-tag">Home</span>
+          </a>
+          <div className="lh-topbar-right">
             {loadState === 'error' && (
-              <button type="button" className="icon-button" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
-                <RefreshIcon size={18} />
+              <button type="button" className="lh-icon-btn" onClick={() => refresh()} aria-label="重新加载书签" title="重新加载">
+                <RefreshIcon size={17} />
               </button>
             )}
-            {!editing && (
-              <div
-                className="network-segment"
-                role="group"
-                aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}`}
-              >
-                {(['auto', 'lan', 'wan'] as NetworkMode[]).map((mode) => {
-                  const active = networkMode === mode
-                  const label = mode === 'auto' ? 'AUTO' : mode.toUpperCase()
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`network-segment-option${active ? ' is-active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => changeNetworkMode(mode)}
-                      title={
-                        mode === 'auto'
-                          ? `自动识别网络（当前 ${networkEntry.label}）`
-                          : `使用 ${label} 地址打开书签`
-                      }
-                    >
-                      {label}
-                      {mode === 'auto' && active && (
-                        <span className={`network-state-dot network-state-dot--${networkEntry.tone}`} aria-hidden="true" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+            <button type="button" className="lh-icon-btn lh-topbar-search" onClick={() => setPaletteOpen(true)} aria-label="打开全局搜索" title="全局搜索（⌘K / Ctrl+K）">
+              <SearchIcon size={17} />
+            </button>
             <button
               type="button"
-              className="version-entry topbar-chip"
+              className="lh-version"
               onClick={() => openSettings('system', true)}
               aria-label={`当前版本 ${versionLabel}，点击检查更新`}
-              title="检查更新"
+              title="版本信息 · 检查更新"
             >
+              <span className="lh-version-dot" aria-hidden="true" />
               {versionLabel}
             </button>
             <a
-              className="icon-button project-link"
+              className="lh-icon-btn"
               href={PROJECT_URL}
               target="_blank"
               rel="noreferrer"
               aria-label="打开 LocalHub GitHub 项目"
               title="GitHub · laoXuGarage/LocalHub"
             >
-              <GithubIcon size={18} />
+              <GithubIcon size={17} />
             </a>
+            <div
+              className="lh-network"
+              role="group"
+              aria-label={`网络模式 ${networkModeLabel(networkMode)}，当前 ${networkEntry.label}`}
+            >
+              {(['auto', 'lan', 'wan'] as NetworkMode[]).map((mode) => {
+                const active = networkMode === mode
+                const label = mode === 'auto' ? 'AUTO' : mode.toUpperCase()
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`lh-network-opt${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => changeNetworkMode(mode)}
+                    title={
+                      mode === 'auto'
+                        ? `自动识别网络（当前 ${networkEntry.label}）`
+                        : `使用 ${label} 地址打开书签`
+                    }
+                  >
+                    {label}
+                    {mode === 'auto' && active && (
+                      <span className={`lh-network-dot lh-network-dot--${networkEntry.tone}`} aria-hidden="true" />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
             {isAdmin && loadState === 'ready' && !editing && (
               <button
                 type="button"
-                className="icon-button edit-entry"
+                className="lh-icon-btn lh-icon-btn--accent"
                 onClick={beginEditing}
                 aria-label="编辑首页"
                 title="编辑首页"
               >
-                <PencilIcon size={18} />
+                <PencilIcon size={16} />
               </button>
             )}
-            <button type="button" className="icon-button settings-entry" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
-              <SettingsIcon size={18} />
+            <button type="button" className="lh-icon-btn" onClick={() => openSettings()} aria-label="打开系统设置" title="系统设置">
+              <SettingsIcon size={17} />
             </button>
           </div>
         </div>
       </header>
 
 
-      <main className="main-content">
-        <section className="content-inner" aria-label="书签">
-          {editing && (
-            <div className="editing-indicator">{preview ? '预览模式' : '编辑模式'}</div>
+      <main className="lh-main">
+        {!editing && (
+          <HomeHero
+            query={homeQuery}
+            onQueryChange={setHomeQuery}
+            onOpenPalette={() => setPaletteOpen(true)}
+            total={sourceDrafts.length}
+            folderCount={folderCount}
+            networkLabel={networkEntry.label}
+          />
+        )}
+
+        {editing && <div className="lh-edit-indicator">{preview ? '预览模式' : '编辑模式'}</div>}
+
+        {editing && (
+          <EditToolbar
+            device={device}
+            onDeviceChange={setDevice}
+            dirty={isDirty}
+            preview={preview}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            saving={saving}
+            onAdd={() => setDrawer({ open: true, initial: null })}
+            onUndo={undo}
+            onRedo={redo}
+            onPreview={() => setPreview((value) => !value)}
+            onCancel={requestCancel}
+            onSave={persistEditor}
+          />
+        )}
+
+        <section className="lh-content" aria-label="书签">
+          {loadState === 'ready' && !isSearching && visibleTiles.length > 0 && (
+            <div className="lh-section-label">我的书签</div>
           )}
 
-          {editing && (
-            <EditToolbar
-              device={device}
-              onDeviceChange={setDevice}
-              dirty={isDirty}
-              preview={preview}
-              canUndo={canUndo}
-              canRedo={canRedo}
-              saving={saving}
-              onAdd={() => setDrawer({ open: true, initial: null })}
-              onUndo={undo}
-              onRedo={redo}
-              onPreview={() => setPreview((value) => !value)}
-              onCancel={requestCancel}
-              onSave={persistEditor}
-            />
+          {isSearching && (
+            <div className="lh-results-bar" role="status">
+              <span className="lh-results-count">
+                找到 <b>{searchMatches.length}</b> 个与「{trimmedHomeQuery}」相关的书签
+              </span>
+              <button type="button" className="lh-results-clear" onClick={() => setHomeQuery('')}>清除搜索</button>
+            </div>
           )}
 
           {loadState === 'loading' && (
-            <div className="bookmark-grid skeleton-grid" aria-busy="true" aria-label="正在加载书签">
-              {Array.from({ length: 8 }, (_, index) => (
-                <div className="bookmark-card skeleton-card" data-size={index === 0 ? 'large' : 'medium'} key={index}>
-                  <span className="skeleton-icon" />
-                  <span className="skeleton-name" />
+            <div className="lh-skeleton-grid" aria-busy="true" aria-label="正在加载书签">
+              {Array.from({ length: 10 }, (_, index) => (
+                <div className="lh-skeleton" key={index}>
+                  <span className="lh-skeleton-icon" />
+                  <span className="lh-skeleton-line" />
                 </div>
               ))}
             </div>
           )}
 
           {loadState === 'error' && (
-            <div className="state-card" role="alert">
-              <span className="state-icon">
-                <WifiOffIcon size={28} />
-              </span>
-              <h2>无法加载书签</h2>
-              <p>连接服务失败，或当前会话已失效。</p>
-              <button type="button" className="primary-button" onClick={() => refresh()}>
-                <RefreshIcon size={17} />
+            <div className="lh-state" role="alert">
+              <span className="lh-state-icon"><WifiOffIcon size={28} /></span>
+              <h2 className="lh-state-title">无法加载书签</h2>
+              <p className="lh-state-desc">连接服务失败，或当前会话已失效。</p>
+              <button type="button" className="primary-button lh-state-action" onClick={() => refresh()}>
+                <RefreshIcon size={16} />
                 重新加载
               </button>
             </div>
           )}
 
-          {loadState === 'ready' && homeTiles.length === 0 && (
-            <div className="state-card">
-              <span className="state-icon">
-                <FolderIcon size={30} />
+          {loadState === 'ready' && visibleTiles.length === 0 && (
+            <div className="lh-state">
+              <span className="lh-state-icon">
+                {isSearching ? <SearchIcon size={28} /> : <FolderIcon size={28} />}
               </span>
-              <h2>{editing ? '还没有书签' : currentRole === 'admin' ? '书签库还是空的' : '暂时没有公开书签'}</h2>
-              <p>
-                {editing
-                  ? '新增书签后，它会以中号卡片加入桌面和移动端布局。'
-                  : currentRole === 'admin'
-                    ? '点击右上角设置图标，在「外观」里进入编辑首页后添加第一枚书签。'
-                    : '管理员公开书签后，会显示在这里。'}
+              <h2 className="lh-state-title">
+                {isSearching ? '没有找到匹配的书签' : editing ? '还没有书签' : currentRole === 'admin' ? '书签库还是空的' : '暂时没有公开书签'}
+              </h2>
+              <p className="lh-state-desc">
+                {isSearching
+                  ? `换一个关键词试试，或按 ⌘K / Ctrl+K 打开全局搜索。`
+                  : editing
+                    ? '新增书签后，它会以中号卡片加入桌面和移动端布局。'
+                    : currentRole === 'admin'
+                      ? '点击顶栏的铅笔图标进入首页编辑，添加第一枚书签。'
+                      : '管理员公开书签后，会显示在这里。'}
               </p>
-              {editing && (
-                <button type="button" className="primary-button" onClick={() => setDrawer({ open: true, initial: null })}>
+              {isSearching && (
+                <button type="button" className="quiet-button lh-state-action" onClick={() => setHomeQuery('')}>清除搜索</button>
+              )}
+              {editing && !isSearching && (
+                <button type="button" className="primary-button lh-state-action" onClick={() => setDrawer({ open: true, initial: null })}>
                   <PlusIcon size={16} />
                   新增书签
                 </button>
@@ -903,9 +980,9 @@ export default function App() {
             </div>
           )}
 
-          {loadState === 'ready' && homeTiles.length > 0 && (
-            <div className={`home-grid${editing && !preview ? ' is-editing-grid' : ''}`} aria-label={preview ? '首页预览' : '书签列表'}>
-              {homeTiles.map((tile) => {
+          {loadState === 'ready' && visibleTiles.length > 0 && (
+            <div className="lh-grid" aria-label={preview ? '首页预览' : isSearching ? '搜索结果' : '书签列表'}>
+              {visibleTiles.map((tile, index) => {
                 if (tile.type === 'folder') {
                   return (
                     <FolderTile
@@ -916,6 +993,7 @@ export default function App() {
                       size={folderSizeFor(folderSizes, device, tile.name, tile.bookmarks.length)}
                       editing={editing && !preview}
                       dragOver={mergeTarget === `f:${tile.name}`}
+                      index={index}
                       onOpen={() => setOpenFolder(tile.name)}
                       onManage={() => setFolderDialog(tile.name)}
                     />
@@ -930,6 +1008,7 @@ export default function App() {
                     editing={editing && !preview}
                     dragOver={dragOverKey === tile.key}
                     mergeHint={mergeTarget === `b:${tile.key}`}
+                    index={index}
                     onEdit={() => setDrawer({ open: true, initial: tile.bookmark as DraftBookmark })}
                     onDragStart={(event) => startDrag(tile.key, event)}
                   />
@@ -937,7 +1016,6 @@ export default function App() {
               })}
             </div>
           )}
-
         </section>
       </main>
 
@@ -995,6 +1073,14 @@ export default function App() {
           onOpenBackup={() => { setSettingsOpen(false); openBackup() }}
           onOpenAccount={() => { setSettingsOpen(false); openAccount() }}
           onRefreshApp={refresh}
+        />
+      )}
+      {paletteOpen && (
+        <SpotlightSearch
+          bookmarks={sourceDrafts}
+          addressMode={bookmarkAddress}
+          initialQuery={homeQuery}
+          onClose={() => setPaletteOpen(false)}
         />
       )}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}

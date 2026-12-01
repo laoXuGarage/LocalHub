@@ -35,7 +35,7 @@ export function applyTheme(mode: ThemeMode): ResolvedTheme {
   root.dataset.themeMode = mode
   root.style.colorScheme = resolved
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (meta) meta.content = resolved === 'dark' ? '#0c0d12' : '#f4f5f9'
+  if (meta) meta.content = resolved === 'dark' ? '#0a0c13' : '#f4f6fb'
   return resolved
 }
 

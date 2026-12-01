@@ -111,6 +111,10 @@ LOCALHUB_DATA_DIR=/tmp/localhub-data PUID=$(id -u) PGID=$(id -g) ./localhub
 
 # 前端热更新（/health 与 /api 代理到 11050）
 cd web && npm install && npm run dev
+
+# 无 Go 后端时的 UI 预览（构建产物 + 内存模拟 API）
+cd web && npm run build && npm run preview:ui
+# 打开 http://127.0.0.1:4173
 ```
 
 测试：

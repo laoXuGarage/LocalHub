@@ -1,32 +1,16 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Bookmark } from '../types'
-import { bookmarkHref, bookmarkTarget, hueFor, iconKind, iconSource, iconText, initialLetter } from '../lib'
+import { bookmarkHref, bookmarkTarget } from '../lib'
 import type { BookmarkAddressMode } from '../network'
 import { searchBookmarks } from '../search'
-import { BookmarkIcon, CloseIcon, SearchIcon } from './Icons'
+import { BookmarkIcon } from './BookmarkIcon'
+import { ArrowRightIcon, BookmarkIcon as BookmarkGlyph, CloseIcon, SearchIcon, SparkleIcon } from './Icons'
 
 type Props = {
   bookmarks: Bookmark[]
   addressMode: BookmarkAddressMode
+  initialQuery?: string
   onClose: () => void
-}
-
-function ResultIcon({ bookmark }: { bookmark: Bookmark }) {
-  const [imageFailed, setImageFailed] = useState(false)
-  const kind = imageFailed ? 'fallback' : iconKind(bookmark)
-  const src = iconSource(bookmark)
-
-  return (
-    <span className={`spotlight-result-icon bookmark-icon bookmark-icon--${kind}`} aria-hidden="true">
-      {kind === 'image' ? (
-        <img src={src} alt="" loading="lazy" decoding="async" draggable={false} referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />
-      ) : kind === 'glyph' ? (
-        <span className="bookmark-glyph">{iconText(bookmark)}</span>
-      ) : (
-        <span className="bookmark-initial">{initialLetter(bookmark.name)}</span>
-      )}
-    </span>
-  )
 }
 
 function openBookmark(bookmark: Bookmark, addressMode: BookmarkAddressMode, onClose: () => void) {
@@ -41,8 +25,8 @@ function openBookmark(bookmark: Bookmark, addressMode: BookmarkAddressMode, onCl
   }
 }
 
-export function SpotlightSearch({ bookmarks, addressMode, onClose }: Props) {
-  const [query, setQuery] = useState('')
+export function SpotlightSearch({ bookmarks, addressMode, initialQuery = '', onClose }: Props) {
+  const [query, setQuery] = useState(initialQuery)
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -56,15 +40,14 @@ export function SpotlightSearch({ bookmarks, addressMode, onClose }: Props) {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     inputRef.current?.focus()
+    inputRef.current?.select()
     return () => {
       document.body.style.overflow = previousOverflow
       opener?.focus()
     }
   }, [])
 
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [deferredQuery])
+  useEffect(() => { setActiveIndex(0) }, [deferredQuery])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -96,13 +79,13 @@ export function SpotlightSearch({ bookmarks, addressMode, onClose }: Props) {
   }
 
   return (
-    <div className="spotlight-veil" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="spotlight-panel" role="dialog" aria-modal="true" aria-label="搜索书签">
-        <div className="spotlight-input-row">
-          <SearchIcon size={21} className="spotlight-search-glyph" />
+    <div className="lh-veil" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="lh-palette" role="dialog" aria-modal="true" aria-label="搜索书签">
+        <div className="lh-palette-input-row">
+          <SearchIcon size={20} />
           <input
             ref={inputRef}
-            className="spotlight-input"
+            className="lh-palette-input"
             type="search"
             value={query}
             placeholder="搜索书签名称、描述或 URL"
@@ -116,49 +99,41 @@ export function SpotlightSearch({ bookmarks, addressMode, onClose }: Props) {
             onKeyDown={handleInputKeyDown}
           />
           {query ? (
-            <button type="button" className="spotlight-clear" aria-label="清空搜索" title="清空搜索" onClick={() => setQuery('')}>
-              <CloseIcon size={15} />
+            <button type="button" className="lh-palette-clear" aria-label="清空搜索" title="清空搜索" onClick={() => setQuery('')}>
+              <CloseIcon size={14} />
             </button>
           ) : null}
-          <button type="button" className="spotlight-esc" aria-label="关闭搜索" title="关闭搜索" onClick={onClose}>
-            Esc
-          </button>
+          <button type="button" className="lh-palette-esc" aria-label="关闭搜索" title="关闭搜索" onClick={onClose}>Esc</button>
         </div>
 
-        <div className="spotlight-body" ref={listRef}>
+        <div className="lh-palette-body" ref={listRef}>
           {trimmedQuery === '' ? (
-            <div className="spotlight-initial">
-              <span className="spotlight-initial-icon">
-                <SearchIcon size={23} />
-              </span>
+            <div className="lh-palette-initial">
+              <SparkleIcon size={26} />
               <strong>搜索全部书签</strong>
-              <p>输入名称、描述或 URL，支持中文、English 与部分匹配。</p>
+              <p>输入名称、描述或 URL，支持中文、English 与部分匹配。<br />↑↓ 选择 · Enter 打开 · Esc 关闭</p>
             </div>
           ) : results.length === 0 ? (
-            <div className="spotlight-empty" role="status">
-              <span className="spotlight-empty-icon">
-                <BookmarkIcon size={24} />
-              </span>
+            <div className="lh-palette-empty" role="status">
+              <BookmarkGlyph size={26} />
               <strong>没有找到匹配的书签</strong>
               <p>没有名称、描述或 URL 包含「{trimmedQuery}」的书签。</p>
             </div>
           ) : (
             <>
-              <div className="spotlight-meta">
+              <div className="lh-palette-meta">
                 <span>{results.length} 个结果</span>
-                <span className="spotlight-hint">↑↓ 选择 · Enter 打开</span>
+                <span className="lh-palette-hint">↑↓ 选择 · Enter 打开</span>
               </div>
-              <div className="spotlight-results" role="listbox" aria-label="搜索结果">
+              <div className="lh-palette-results" role="listbox" aria-label="搜索结果">
                 {results.map((bookmark, index) => {
                   const href = bookmarkHref(bookmark, addressMode)
                   const active = index === activeIndex
-                  const style = { '--card-hue': String(hueFor(bookmark.id)) } as React.CSSProperties
                   return (
                     <a
                       key={bookmark.id}
-                      className={`spotlight-result${active ? ' is-active' : ''}${href ? '' : ' is-disabled'}`}
+                      className={`lh-palette-result${active ? ' is-active' : ''}${href ? '' : ' is-disabled'}`}
                       data-search-index={index}
-                      style={style}
                       role="option"
                       aria-selected={active}
                       aria-disabled={!href}
@@ -169,8 +144,10 @@ export function SpotlightSearch({ bookmarks, addressMode, onClose }: Props) {
                       }}
                       onMouseEnter={() => setActiveIndex(index)}
                     >
-                      <ResultIcon bookmark={bookmark} />
-                      <span className="spotlight-result-name">{bookmark.name}</span>
+                      <BookmarkIcon bookmark={bookmark} compact />
+                      <span className="lh-palette-name">{bookmark.name}</span>
+                      <span className="lh-palette-url">{href || '无可用地址'}</span>
+                      <ArrowRightIcon size={15} className="lh-palette-enter" />
                     </a>
                   )
                 })}

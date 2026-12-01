@@ -1,4 +1,4 @@
-import { CloseIcon } from './Icons'
+import { AlertIcon, CheckCircleIcon, CloseIcon, InfoIcon } from './Icons'
 
 export type ToastTone = 'info' | 'success' | 'error'
 
@@ -9,15 +9,23 @@ export type ToastMessage = {
   detail?: string
 }
 
+const toneIcons = {
+  info: InfoIcon,
+  success: CheckCircleIcon,
+  error: AlertIcon,
+}
+
 export function Toast({ toast, onClose }: { toast: ToastMessage; onClose: () => void }) {
+  const Icon = toneIcons[toast.tone]
   return (
-    <div className={`toast toast--${toast.tone}${toast.detail ? ' toast--detailed' : ''}`} role="status" aria-live="polite">
-      <div className="toast-copy">
+    <div className={`lh-toast lh-toast--${toast.tone}`} role="status" aria-live="polite" key={toast.id}>
+      <span className="lh-toast-icon"><Icon size={17} /></span>
+      <div className="lh-toast-copy">
         <span>{toast.text}</span>
         {toast.detail && <small>{toast.detail}</small>}
       </div>
-      <button type="button" className="toast-close" onClick={onClose} aria-label="关闭提示">
-        <CloseIcon size={15} />
+      <button type="button" className="lh-toast-close" onClick={onClose} aria-label="关闭提示">
+        <CloseIcon size={14} />
       </button>
     </div>
   )

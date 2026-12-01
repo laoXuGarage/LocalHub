@@ -281,20 +281,92 @@ export function TrashIcon(props: IconProps) {
   )
 }
 
+export function GripIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9" cy="7" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="7" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="12" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="17" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="17" r="1.15" fill="currentColor" stroke="none" />
+    </Svg>
+  )
+}
+
+export function CheckCircleIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.3 2.6 2.7 5.4-5.8" />
+    </Svg>
+  )
+}
+
+export function AlertIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4.5M12 17h.01" />
+    </Svg>
+  )
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.6h.01" />
+    </Svg>
+  )
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Svg>
+  )
+}
+
+export function LayersIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+    </Svg>
+  )
+}
+
+export function SparkleIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.3l-1.8-5.7L4.5 10.8 10.2 9 12 3.5Z" />
+      <path d="M19 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" />
+    </Svg>
+  )
+}
+
 export function BrandMark({ size = 36 }: { size?: number }) {
   const rawId = useId()
   const gradientId = `brand-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="brand-mark">
       <defs>
-        <linearGradient id={gradientId} x1="4" y1="4" x2="36" y2="36">
-          <stop offset="0" stopColor="#7c8cff" />
-          <stop offset="1" stopColor="#9b5cf6" />
+        <linearGradient id={gradientId} x1="4" y1="3" x2="36" y2="37">
+          <stop offset="0" stopColor="#6ea8ff" />
+          <stop offset="0.52" stopColor="#5c7cf6" />
+          <stop offset="1" stopColor="#a276f2" />
+        </linearGradient>
+        <linearGradient id={`${gradientId}-gloss`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".34" />
+          <stop offset="0.52" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect x="3" y="3" width="34" height="34" rx="11" fill={`url(#${gradientId})`} />
-      <path d="M12 14.5h16M12 20h10M12 25.5h13" stroke="white" strokeOpacity=".92" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="28.5" cy="25.5" r="2.1" fill="white" fillOpacity=".92" />
+      <rect x="3" y="3" width="34" height="34" rx="11.5" fill={`url(#${gradientId})`} />
+      <rect x="3" y="3" width="34" height="34" rx="11.5" fill={`url(#${gradientId}-gloss)`} />
+      <path d="M12 14.5h16M12 20h10M12 25.5h13" stroke="white" strokeOpacity=".95" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="28.5" cy="25.5" r="2.1" fill="white" fillOpacity=".95" />
     </svg>
   )
 }

@@ -1,22 +1,27 @@
 import { useState } from 'react'
 import type { Bookmark } from '../types'
-import { iconKind, iconSource, iconText, initialLetter } from '../lib'
+import { hueFor, iconKind, iconSource, iconText, initialLetter } from '../lib'
 
 type Props = {
   bookmark: Bookmark
   compact?: boolean
 }
 
-/** 统一的图标渲染：真实图片、emoji/字形、首字母兜底三态。 */
+/** 统一的书签图标：真实图片 / emoji 字形 / 首字母渐变三态，色相按 ID 稳定。 */
 export function BookmarkIcon({ bookmark, compact = false }: Props) {
   const [imageFailed, setImageFailed] = useState(false)
   const previewSrc = 'iconPreview' in bookmark ? (bookmark as Bookmark & { iconPreview?: string }).iconPreview : undefined
   const kind = imageFailed ? 'fallback' : previewSrc ? 'image' : iconKind(bookmark)
   const glyph = iconText(bookmark)
   const src = previewSrc || iconSource(bookmark)
+  const style = { '--card-hue': String(hueFor(bookmark.id || 0)) } as React.CSSProperties
 
   return (
-    <span className={`bookmark-icon bookmark-icon--${kind}${compact ? ' is-compact' : ''}`} aria-hidden="true">
+    <span
+      className={`lh-icon lh-icon--${kind}${compact ? ' is-compact' : ''}`}
+      style={style}
+      aria-hidden="true"
+    >
       {kind === 'image' ? (
         <img
           src={src}
@@ -28,9 +33,9 @@ export function BookmarkIcon({ bookmark, compact = false }: Props) {
           onError={() => setImageFailed(true)}
         />
       ) : kind === 'glyph' ? (
-        <span className="bookmark-glyph">{glyph}</span>
+        <span className="lh-icon-glyph">{glyph}</span>
       ) : (
-        <span className="bookmark-initial">{initialLetter(bookmark.name)}</span>
+        <span className="lh-icon-initial">{initialLetter(bookmark.name)}</span>
       )}
     </span>
   )
